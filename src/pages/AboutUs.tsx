@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Check } from 'lucide-react';
 import api from '../api/axios';
 
 interface CmsContent {
@@ -10,16 +11,36 @@ interface CmsContent {
   body?: string;
 }
 
-const DEFAULT_HEADING = 'About Us';
-const DEFAULT_SUB_HEADING = 'Your Own Online CASTing Agency';
+const DEFAULT_HEADING = 'Your own online casting agency.';
+const DEFAULT_CARD_TITLE = 'A modern style talent agency.';
 const DEFAULT_BODY = `
-  <p><span class="font-black" style="color:#3835A4">Yoocasta</span>, Your Own Online CASTing Agency, is a modern style talent agency! A Talent platform that connects you, the talented, beautiful, inspiring and aspiring individuals that you are, with Casting Directors, Producers, Directors, Photographers or other industry professionals.</p>
-  <p>Yoocasta aims to help the media professionals get what they deserve in every aspect. We aim to provide the best castings &amp; job opportunities to all our talents with a good monitory reward that they deserve.</p>
-  <p>With an ever-increasing database of talents and the job opportunities in the Region, we aim to place our talents (Experienced or Freshers) in commercial work in India, UAE and MENA every year and make it easy to enter the industry of Acting, modelling, Events or other entertainment related work.</p>
-  <p>New to acting / modeling or your field of interest? Nothing to worry, we provide ample of opportunities for you to get kick start with the Journey.</p>
-  <p>Yoocasta is your own online platform, which gives you, the talent, all the control! You decide what you put on your profile and which impression you want to leave on a casting professional. You choose which opportunities to pursue and which to decline, and most importantly, you get the payment you deserve on the <strong style="color:#C6007E">NEXT WORKING DAY</strong>.</p>
-  <p>Fresher or Experienced, Yoocasta provides you the opportunities to learn and work! Self-grooming, learning at every moment every day, is a key to success. There are No shortcuts and you need to start from somewhere. And here we are for you to start with. All there is left to do is, sign up and put that passion to work!</p>
+  <p>Yoocasta, your own online casting agency, is a modern style talent agency. It is a talent platform that connects you, the talented, beautiful, inspiring and aspiring individuals that you are, with casting directors, producers, directors, photographers and other industry professionals.</p>
+  <p>Yoocasta aims to help media professionals get what they deserve in every aspect. We provide the best castings and job opportunities to all our talents, with the monetary reward they deserve.</p>
+  <p>With an ever-increasing database of talents and job opportunities in the region, we place experienced talent and freshers in commercial work in India, the UAE and MENA every year, and make it easy to enter acting, modelling, events and other entertainment work.</p>
+  <p>Yoocasta is your own online platform and gives you all the control. You decide what goes on your profile, which opportunities to pursue and which to decline, and you get paid on the next working day.</p>
 `;
+
+const FEATURES = [
+  {
+    title: 'You are in control',
+    desc: 'Decide what goes on your profile and which opportunities to take.',
+  },
+  {
+    title: 'Paid on time',
+    desc: 'Next working day payment on Premium Plus projects.',
+  },
+  {
+    title: 'Built for the Gulf',
+    desc: 'Placing talent in commercial work across the UAE, India and MENA.',
+  },
+];
+
+const STATS = [
+  { value: '240,000+', label: 'Verified GCC portfolios' },
+  { value: '1,850+', label: 'Corporate accounts' },
+  { value: '8,200+', label: 'Campaigns completed' },
+  { value: 'AED 84M+', label: 'Placed with talents' },
+];
 
 export default function AboutUs() {
   const [cms, setCms] = useState<CmsContent>({});
@@ -47,31 +68,62 @@ export default function AboutUs() {
   }, []);
 
   const heading = cms.pageHeading || DEFAULT_HEADING;
-  const subHeading = cms.subHeading || DEFAULT_SUB_HEADING;
+  const cardTitle = cms.subHeading || DEFAULT_CARD_TITLE;
   const body = cms.body || DEFAULT_BODY;
 
   return (
-    <div className="w-full bg-white py-16 min-h-screen relative overflow-hidden">
-      <div className="absolute right-0 top-0 h-96 w-96 rounded-full bg-[#3835A4]/[0.03] filter blur-[120px] pointer-events-none" />
-      <div className="absolute left-0 bottom-0 h-96 w-96 rounded-full bg-[#C6007E]/[0.02] filter blur-[120px] pointer-events-none" />
-
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-12">
-          <h2 className="font-display text-4xl sm:text-5xl font-black text-neutral-900 tracking-tight leading-none mb-4">
+    <div className="bg-white font-jakarta text-[#0B1E6B]">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-[#0B1E6B]">
+        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
+        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+        <div className="relative mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-[70px] pt-16">
+          <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">About us</div>
+          <h1 className="mt-3 max-w-[1200px] font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
             {heading}
-          </h2>
-          {subHeading && (
-            <p className="text-sm text-neutral-400 font-medium max-w-xl mx-auto">
-              {subHeading}
-            </p>
-          )}
+          </h1>
         </div>
+      </section>
 
-        <div
-          className="cms-body space-y-6 text-sm text-neutral-600 leading-relaxed font-medium"
-          dangerouslySetInnerHTML={{ __html: body }}
-        />
+      {/* Intro */}
+      <section>
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-start gap-12 px-[clamp(20px,5.5vw,80px)] pt-[72px]">
+          <div className="flex-1 basis-[360px] rounded-[36px] bg-[#FF4FA3] p-11 lg:sticky lg:top-28 lg:self-start">
+            <div className="font-grotesque text-[36px] font-extrabold leading-[1.05] tracking-[-1px] text-[#0B1E6B] sm:text-[44px]">
+              {cardTitle}
+            </div>
+          </div>
+          <div
+            className="min-w-0 flex-[2_1_520px] text-[16px] leading-[1.75] text-[#0B1E6B] [&_p]:mb-[18px] [&_p]:text-[17px] [&_p:last-child]:mb-0 [&_strong]:font-bold"
+            dangerouslySetInnerHTML={{ __html: body }}
+          />
+        </div>
+      </section>
+
+      {/* Feature cards */}
+      <div className="mx-auto grid max-w-[1440px] grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-[22px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-14">
+        {FEATURES.map((f) => (
+          <div key={f.title} className="rounded-[28px] border-2 border-[#0B1E6B] bg-white p-7">
+            <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#FF4FA3]">
+              <Check className="h-6 w-6 text-[#0B1E6B]" strokeWidth={2.5} />
+            </div>
+            <div className="mt-[18px] font-grotesque text-[24px] font-extrabold text-[#0B1E6B]">{f.title}</div>
+            <p className="mt-2 text-[15px] leading-[1.6] text-[#4A5588]">{f.desc}</p>
+          </div>
+        ))}
       </div>
+
+      {/* Stats */}
+      <section className="bg-[#FFEAF4]">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-7 px-[clamp(20px,5.5vw,80px)] py-14 text-center">
+          {STATS.map((s) => (
+            <div key={s.label}>
+              <div className="font-grotesque text-[36px] font-extrabold text-[#0B1E6B] sm:text-[48px]">{s.value}</div>
+              <div className="mt-1.5 font-semibold text-[#0B1E6B]">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

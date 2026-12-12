@@ -20,3 +20,6 @@ export const uploadTradeLicense = (file: File) => {
     headers: { 'Content-Type': 'multipart/form-data' }
   });
 };
+
+export const downloadZCard = (talentIds: string[]) =>
+  api.post('/recruiter/z-card', { talentIds }, { responseType: 'blob' });

@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Phone, Mail, MapPin } from 'lucide-react';
+import { Fragment, useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { Check, Mail, MapPin, Phone } from 'lucide-react';
 import api from '../api/axios';
 
 interface CmsContent {
@@ -13,11 +13,32 @@ interface CmsContent {
   email?: string;
 }
 
-const DEFAULT_HEADING = 'Contact Us';
-const DEFAULT_SUB_HEADING = "Get in touch with us. We'd love to hear from you.";
+const DEFAULT_HEADING = 'Keep in touch.';
+const DEFAULT_SUB_HEADING = 'Questions about casting, plans or hiring? Send us a message.';
 const DEFAULT_ADDRESS = 'Yoocasta FZE LLC\nSharjah Publishing City, UAE';
-const DEFAULT_PHONE = '+971582224178 | 048848938';
+const DEFAULT_PHONE = '+971 58 222 4178 · 04 884 8938';
 const DEFAULT_EMAIL = 'casting@yoocasta.com\nmanagement@yoocasta.com';
+
+const fieldClass =
+  'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] font-semibold text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588] focus:border-[#C71E7B]';
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
+const pinkButton =
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#FF4FA3] px-10 py-[15px] text-[15px] font-extrabold text-[#0B1E6B] no-underline transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100';
+const outlineButton =
+  'inline-flex cursor-pointer items-center justify-center rounded-full border-2 border-[#0B1E6B] bg-white px-[26px] py-[13px] text-[14px] font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]';
+
+const lines = (raw: string) => raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+
+function InfoRow({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-3.5">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#FF4FA3] text-[#0B1E6B]">
+        {icon}
+      </span>
+      <span className="min-w-0 text-[15px] leading-[1.5] [overflow-wrap:anywhere]">{children}</span>
+    </div>
+  );
+}
 
 export default function ContactUs() {
   const [cms, setCms] = useState<CmsContent>({});
@@ -50,15 +71,17 @@ export default function ContactUs() {
 
   const heading = cms.pageHeading || DEFAULT_HEADING;
   const subHeading = cms.subHeading || DEFAULT_SUB_HEADING;
-  const address = cms.address || DEFAULT_ADDRESS;
-  const phone = cms.phone || DEFAULT_PHONE;
-  const email = cms.email || DEFAULT_EMAIL;
+  const addressLines = lines(cms.address || DEFAULT_ADDRESS);
+  const company = addressLines.length > 1 ? addressLines[0] : 'Yoocasta FZE LLC';
+  const addressText = addressLines.length > 1 ? addressLines.slice(1).join('\n') : addressLines[0] || '';
+  const phoneParts = (cms.phone || DEFAULT_PHONE).split(/\r?\n|\||·/).map((s) => s.trim()).filter(Boolean);
+  const emails = lines((cms.email || DEFAULT_EMAIL).replace(/\s*\|\s*/g, '\n'));
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
@@ -74,106 +97,103 @@ export default function ContactUs() {
   };
 
   return (
-    <div className="w-full bg-white py-16 min-h-screen relative overflow-hidden">
-      <div className="absolute right-0 top-0 h-96 w-96 rounded-full bg-[#3835A4]/[0.03] filter blur-[120px] pointer-events-none" />
-      <div className="absolute left-0 bottom-0 h-96 w-96 rounded-full bg-[#C6007E]/[0.02] filter blur-[120px] pointer-events-none" />
-
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-12">
-          <h2 className="font-display text-4xl sm:text-5xl font-black text-neutral-900 tracking-tight leading-none mb-4">
+    <div className="overflow-x-clip bg-white font-jakarta text-[#0B1E6B]" style={{ minHeight: '100vh' }}>
+      {/* HERO */}
+      <section className="relative overflow-hidden bg-[#0B1E6B]">
+        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[380px] w-[380px] rounded-full bg-[#FF4FA3] opacity-90 sm:h-[460px] sm:w-[460px]" />
+        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[360px] w-[360px] rounded-full bg-white opacity-10 sm:h-[440px] sm:w-[440px]" />
+        <div className="relative mx-auto max-w-[1440px] px-5 pb-[120px] pt-12 sm:px-8 lg:px-20 lg:pt-16">
+          <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Contact us</div>
+          <h1 className="m-0 mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
             {heading}
-          </h2>
+          </h1>
           {subHeading && (
-            <p className="text-sm text-neutral-400 font-medium max-w-xl mx-auto">
-              {subHeading}
-            </p>
+            <p className="m-0 mt-[18px] max-w-[620px] text-[16px] leading-[1.6] text-white sm:text-[18px]">{subHeading}</p>
           )}
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-          {/* Form */}
-          <div>
+      {/* FORM + CONTACT DETAILS (overlap the hero) */}
+      <section className="relative z-10">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-stretch gap-7 px-5 pb-24 sm:px-8 lg:px-20" style={{ marginTop: '-64px' }}>
+          <div
+            className="flex min-w-0 flex-[1_1_560px] flex-col rounded-[32px] bg-white p-6 shadow-[0_14px_40px_rgba(11,30,107,0.18)] sm:p-9"
+            style={{ border: '2px solid #0B1E6B' }}
+          >
             {submitted ? (
-              <div className="bg-green-50 border border-green-200 rounded-2xl p-8 text-center">
-                <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-7 h-7 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" /></svg>
-                </div>
-                <h3 className="text-sm font-black text-green-800">Message Sent!</h3>
-                <p className="text-xs text-green-600 font-medium mt-1">We will get back to you soon.</p>
-                <button onClick={() => setSubmitted(false)} className="mt-4 text-xs font-bold text-[#3835A4] hover:underline">Send another message</button>
+              <div role="status" className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
+                <span className="flex h-[84px] w-[84px] items-center justify-center rounded-full bg-[#FF4FA3]">
+                  <Check className="h-10 w-10 text-[#0B1E6B]" strokeWidth={2.4} />
+                </span>
+                <h2 className="m-0 mt-5 font-grotesque text-[30px] font-extrabold leading-tight text-[#0B1E6B]">Message sent</h2>
+                <p className="m-0 mt-2.5 max-w-[380px] text-[15px] leading-[1.6] text-[#4A5588]">We will get back to you soon.</p>
+                <button type="button" onClick={() => setSubmitted(false)} className={`${outlineButton} mt-6`}>
+                  Send another message
+                </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div>
-                  <label className="block text-[10px] font-black tracking-widest text-neutral-400 uppercase mb-1.5">Name</label>
-                  <input type="text" name="name" value={form.name} onChange={handleChange} required className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm font-medium text-neutral-900 outline-none focus:border-[#3835A4] transition-colors bg-neutral-50" placeholder="Your name" />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-black tracking-widest text-neutral-400 uppercase mb-1.5">Email</label>
-                  <input type="email" name="email" value={form.email} onChange={handleChange} required className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm font-medium text-neutral-900 outline-none focus:border-[#3835A4] transition-colors bg-neutral-50" placeholder="your@email.com" />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-black tracking-widest text-neutral-400 uppercase mb-1.5">Subject</label>
-                  <input type="text" name="subject" value={form.subject} onChange={handleChange} required className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm font-medium text-neutral-900 outline-none focus:border-[#3835A4] transition-colors bg-neutral-50" placeholder="Subject" />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-black tracking-widest text-neutral-400 uppercase mb-1.5">Message</label>
-                  <textarea name="message" value={form.message} onChange={handleChange} required rows={5} className="w-full px-4 py-3 rounded-xl border border-neutral-200 text-sm font-medium text-neutral-900 outline-none focus:border-[#3835A4] transition-colors bg-neutral-50 resize-none" placeholder="Your message..." />
-                </div>
-                {error && <p className="text-xs text-[#C6007E] font-medium">{error}</p>}
-                <button type="submit" disabled={loading} className="w-full py-3.5 rounded-2xl text-xs font-black tracking-widest uppercase bg-gradient-to-r from-[#3835A4] to-[#C6007E] text-white hover:opacity-90 transition-opacity shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+              <form onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
+                <label className="block min-w-0">
+                  <span className={labelClass}>Full name (required)</span>
+                  <input type="text" name="name" autoComplete="name" value={form.name} onChange={handleChange} required placeholder="Your name" className={fieldClass} />
+                </label>
+                <label className="block min-w-0">
+                  <span className={labelClass}>Email (required)</span>
+                  <input type="email" name="email" autoComplete="email" value={form.email} onChange={handleChange} required placeholder="you@example.com" className={fieldClass} />
+                </label>
+                <label className="block min-w-0">
+                  <span className={labelClass}>Subject (required)</span>
+                  <input type="text" name="subject" value={form.subject} onChange={handleChange} required placeholder="How can we help?" className={fieldClass} />
+                </label>
+                <label className="block min-w-0">
+                  <span className={labelClass}>Message (required)</span>
+                  <textarea name="message" value={form.message} onChange={handleChange} required rows={5} placeholder="Write your message" className={`${fieldClass} resize-y`} />
+                </label>
+                {error && (
+                  <p role="alert" className="m-0 rounded-2xl border-2 border-[#C71E7B] bg-[#FFEAF4] px-4 py-3 text-[14px] font-bold text-[#C71E7B]">
+                    {error}
+                  </p>
+                )}
+                <button type="submit" disabled={loading} className={`${pinkButton} self-start`}>
                   {loading ? (
                     <>
-                      <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg>
+                      <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-[#0B1E6B]/25 border-t-[#0B1E6B]" />
                       Sending...
                     </>
-                  ) : 'Send Message'}
+                  ) : 'Send'}
                 </button>
               </form>
             )}
           </div>
 
-          {/* Contact Info */}
-          <div className="space-y-6">
-            <div className="bg-neutral-50 border border-neutral-200 rounded-2xl p-6 space-y-5">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[#3835A4]/10 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5 text-[#3835A4]" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-black tracking-widest text-neutral-400 uppercase mb-0.5">Address</p>
-                  <p className="text-sm font-medium text-neutral-700 whitespace-pre-line">{address}</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[#3835A4]/10 flex items-center justify-center shrink-0">
-                  <Phone className="w-5 h-5 text-[#3835A4]" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-black tracking-widest text-neutral-400 uppercase mb-0.5">Phone</p>
-                  <p className="text-sm font-medium text-neutral-700 whitespace-pre-line">{phone}</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[#3835A4]/10 flex items-center justify-center shrink-0">
-                  <Mail className="w-5 h-5 text-[#3835A4]" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-black tracking-widest text-neutral-400 uppercase mb-0.5">Email</p>
-                  <p className="text-sm font-medium text-neutral-700 whitespace-pre-line">{email}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-gradient-to-br from-[#3835A4] to-[#C6007E] rounded-2xl p-6 text-white">
-              <h3 className="text-sm font-black mb-1">Yoocasta FZE LLC</h3>
-              <p className="text-xs text-white/70 font-medium">We're here to help you with any questions about our platform, memberships, or casting services.</p>
-            </div>
-          </div>
+          <aside
+            aria-label="Contact details"
+            className="flex min-w-0 flex-[1_1_340px] flex-col gap-[22px] rounded-[32px] bg-[#0B1E6B] p-6 text-white sm:p-9"
+          >
+            <h2 className="m-0 font-grotesque text-[26px] font-extrabold leading-tight">{company}</h2>
+            {addressText && (
+              <InfoRow icon={<MapPin className="h-5 w-5" />}>
+                <span className="whitespace-pre-line">{addressText}</span>
+              </InfoRow>
+            )}
+            {phoneParts.length > 0 && (
+              <InfoRow icon={<Phone className="h-5 w-5" />}>
+                {phoneParts.map((part, i) => (
+                  <Fragment key={part}>
+                    {i > 0 && <span aria-hidden="true"> · </span>}
+                    <a href={`tel:${part.replace(/[^\d+]/g, '')}`} className="text-white no-underline hover:underline">{part}</a>
+                  </Fragment>
+                ))}
+              </InfoRow>
+            )}
+            {emails.map((email) => (
+              <InfoRow key={email} icon={<Mail className="h-5 w-5" />}>
+                <a href={`mailto:${email}`} className="text-white no-underline hover:underline">{email}</a>
+              </InfoRow>
+            ))}
+          </aside>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

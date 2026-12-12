@@ -1,8 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Search } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
-import { getCachedVideoUrl, getCachedVideoUrlSync } from '../utils/videoCache';
 import { getCachedCms, setCachedCms } from '../utils/cmsCache';
 
 const CATEGORIES = [
@@ -17,20 +15,16 @@ const LOCATIONS = [
   '`Ajman, United Arab Emirates', 'Al Fujayrah, United Arab Emirates',
 ];
 
+const HERO_PORTRAIT = '/home/762f745a88a6b4bcc24d2b9fbc6ae38e.jpg';
+
 export default function Hero() {
   const navigate = useNavigate();
+  const [mode, setMode] = useState<'talent' | 'jobs'>('talent');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedLocation, setSelectedLocation] = useState('');
   const [selectedGender, setSelectedGender] = useState('');
   const [keyword, setKeyword] = useState('');
-
-  const DEFAULT_VIDEO = 'https://pub-9a6daccdd56649a4bb690162026e4c5d.r2.dev/casting_video/casting_video_10107.mp4';
   const [cms, setCms] = useState<any>(() => getCachedCms('home'));
-  const [videoSrc, setVideoSrc] = useState<string | null>(() => {
-    const cached = getCachedCms('home');
-    return getCachedVideoUrlSync(cached?.videoUrl || DEFAULT_VIDEO);
-  });
-  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const applyMeta = (d: any) => {
@@ -62,20 +56,10 @@ export default function Hero() {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    const url = cms?.videoUrl || DEFAULT_VIDEO;
-    if (getCachedVideoUrlSync(url)) return;
-    getCachedVideoUrl(url);
-  }, [cms?.videoUrl]);
-
-  const subHeading = cms?.subHeading || 'Apply to unlimited jobs at';
-  const heading = cms?.pageHeading || 'AED 20 ONLY';
-  const description = cms?.pageDescription || 'Register or Login to become Premium!';
-  const bottomHeading = cms?.bottomHeading || 'Connecting Talents & Opportunities';
-  const bottomDescription = cms?.bottomDescription || 'Your own online casting agency';
-  const rawVideoUrl = cms?.videoUrl || DEFAULT_VIDEO;
-  const heroVideo = videoSrc || rawVideoUrl;
-  const cmsLoaded = cms !== null;
+  const subHeading = cms?.subHeading || 'Apply to unlimited jobs';
+  const heading = cms?.pageHeading || 'for AED 20 only';
+  const description = cms?.pageDescription
+    || 'Connecting talent and opportunities across the UAE and the Gulf. Direct bookings, escrow-protected payments and zero agency percentages.';
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,142 +71,141 @@ export default function Hero() {
       const cityName = selectedLocation.split(',')[0].trim();
       params.set('city', cityName);
     }
-    navigate(`/browse-talents?${params.toString()}`);
+    const base = mode === 'jobs' ? '/browse-jobs' : '/browse-talents';
+    navigate(`${base}?${params.toString()}`);
   };
 
+  const inputCls =
+    'w-full rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-[#4A5588] outline-none';
+
   return (
-    <div className="relative min-h-[58vh] lg:min-h-[64vh] w-full overflow-hidden flex flex-col justify-center items-center text-stone-900 px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
-      
-      {/* CSS Injection for smooth wave text animation */}
-    <style>{`
-  @keyframes shimmer {
-    0% { background-position: -200% 0; filter: drop-shadow(0 0 3px rgba(255,237,36,0.2)); }
-    40% { background-position: 0% 0; filter: drop-shadow(0 0 25px rgba(255,255,255,1)) drop-shadow(0 0 50px rgba(255,237,36,0.6)) drop-shadow(0 0 80px rgba(198,0,126,0.3)); }
-    60% { background-position: 0% 0; filter: drop-shadow(0 0 25px rgba(255,255,255,1)) drop-shadow(0 0 50px rgba(255,237,36,0.6)) drop-shadow(0 0 80px rgba(198,0,126,0.3)); }
-    100% { background-position: 200% 0; filter: drop-shadow(0 0 3px rgba(255,237,36,0.2)); }
-  }
-  .shimmer-char {
-    display: inline-block;
-    color: transparent;
-    background: linear-gradient(120deg, #FFED24 0%, #FFED24 30%, #ffffff 50%, #FFED24 70%, #FFED24 100%);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    animation: shimmer 2.2s ease-in-out infinite;
-  }
-`}</style>
+    <section id="top" className="relative overflow-hidden bg-[#0B1E6B] font-jakarta text-white">
+      <div className="pointer-events-none absolute -right-[140px] -top-[160px] h-[560px] w-[560px] rounded-full bg-[#FF4FA3] opacity-90" />
+      <div className="pointer-events-none absolute -bottom-[240px] -left-[180px] h-[520px] w-[520px] rounded-full bg-white opacity-10" />
 
-      {/* Full Screen Background Video with very subtle pink overlay */}
-      <div className="absolute inset-0 z-0 overflow-hidden" style={{ background: 'linear-gradient(135deg, #FDEFF6 0%, #F8DFEF 100%)' }}>
-        {cmsLoaded && heroVideo && (
-          <video
-            ref={videoRef}
-            key={rawVideoUrl}
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover opacity-70"
-            src={heroVideo}
-          />
-        )}
-        <div className="absolute inset-0 bg-black/30" /> 
-      </div>
+      <div className="relative mx-auto flex max-w-[1440px] flex-col items-stretch gap-8 px-5 pb-16 pt-10 sm:px-8 sm:gap-12 lg:flex-row lg:items-center lg:px-20 lg:pb-24 lg:pt-[72px]">
+        <div className="min-w-0 w-full flex-1 basis-full lg:basis-[560px]">
+          <div className="inline-flex items-center gap-2.5 rounded-full bg-white px-4 py-2.5 text-[12px] font-extrabold text-[#0B1E6B] sm:text-[13px]">
+            <span className="inline-block h-2.5 w-2.5 flex-none rounded-full bg-[#FF4FA3]" />
+            <span className="text-left">{subHeading} {heading}</span>
+          </div>
 
-      {/* Main Content (Centered) */}
-      <div className="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center space-y-7">
-        
-        {/* Typography */}
-        <div className="space-y-4 max-w-4xl">
-          {subHeading && (
-            <p className="font-display text-sm sm:text-base font-bold text-white tracking-wide" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}>
-              {subHeading}
-            </p>
-          )}
-          <h1 className="font-display text-3xl sm:text-5xl lg:text-[56px] font-black tracking-[0.08em] leading-none" style={{ filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.4))' }}>
-            <span className="inline-block">
-              {heading.split("").map((char, i) => (
-                <span key={i} className="shimmer-char" style={{ animationDelay: `${i * 0.12}s` }}>
-                  {char === " " ? "\u00A0" : char}
-                </span>
-              ))}
-            </span>
+          <h1 className="mt-6 font-grotesque text-[38px] font-extrabold leading-[0.98] tracking-[-1.5px] text-white sm:mt-7 sm:text-[56px] sm:tracking-[-2px] lg:text-[92px] lg:tracking-[-3px]">
+            Your own online <span className="text-[#FF4FA3]">casting agency.</span>
           </h1>
-          {description && (
-            <p className="font-display text-sm sm:text-base font-bold text-white tracking-wide" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.5)' }}>
-              {description}
-            </p>
-          )}
-          <div className="pt-4 space-y-1">
-            <p className="font-display text-3xl sm:text-4xl font-black text-[#FFED24] tracking-wider capitalize" style={{ textShadow: '0 2px 12px rgba(0,0,0,0.4)' }}>
-              {bottomHeading}
-            </p>
-            <p className="text-[10px] text-white/80 font-medium tracking-[0.2em]" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.5)' }}>
-              {bottomDescription}
-            </p>
+
+          <p className="mt-5 max-w-[520px] text-base leading-relaxed text-white sm:mt-7 sm:text-[19px]">
+            {description}
+          </p>
+
+          <div className="mt-7 max-w-[620px] rounded-[22px] bg-white p-3.5 shadow-[0_24px_60px_rgba(8,22,100,0.35)] sm:mt-9 sm:rounded-[28px] sm:p-[18px]">
+            <div className="mb-3.5 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setMode('talent')}
+                className={`rounded-full px-[22px] py-2.5 text-sm font-extrabold ${
+                  mode === 'talent' ? 'bg-[#0B1E6B] text-white' : 'bg-white text-[#0B1E6B] shadow-[inset_0_0_0_2px_#0B1E6B]'
+                }`}
+              >
+                Talent
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('jobs')}
+                className={`rounded-full px-[22px] py-2.5 text-sm font-extrabold ${
+                  mode === 'jobs' ? 'bg-[#0B1E6B] text-white' : 'bg-white text-[#0B1E6B] shadow-[inset_0_0_0_2px_#0B1E6B]'
+                }`}
+              >
+                Jobs
+              </button>
+            </div>
+
+            <form onSubmit={handleSearchSubmit} className="flex flex-wrap items-center gap-2.5">
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className={`${inputCls} basis-full cursor-pointer shadow-[inset_0_0_0_1.5px_#0B1E6B] sm:basis-[150px] sm:flex-1`}
+              >
+                <option value="">Any specialization</option>
+                {CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+
+              <select
+                value={selectedLocation}
+                onChange={(e) => setSelectedLocation(e.target.value)}
+                className={`${inputCls} basis-full cursor-pointer shadow-[inset_0_0_0_1.5px_#0B1E6B] sm:basis-[130px] sm:flex-1`}
+              >
+                <option value="">All locations</option>
+                {LOCATIONS.map((loc) => (
+                  <option key={loc} value={loc}>{loc}</option>
+                ))}
+              </select>
+
+              {mode === 'talent' && (
+                <select
+                  value={selectedGender}
+                  onChange={(e) => setSelectedGender(e.target.value)}
+                  className={`${inputCls} basis-full cursor-pointer shadow-[inset_0_0_0_1.5px_#0B1E6B] sm:basis-[110px] sm:flex-1`}
+                >
+                  <option value="">Any gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+              )}
+
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder={mode === 'jobs' ? 'Search jobs...' : 'Search talents...'}
+                className={`${inputCls} basis-full shadow-[inset_0_0_0_1.5px_#0B1E6B] placeholder:text-[#4A5588]/70 sm:basis-[150px] sm:flex-1`}
+              />
+
+              <button
+                type="submit"
+                className="w-full flex-none rounded-2xl bg-[#FF4FA3] px-[30px] py-[15px] text-[15px] font-extrabold text-[#0B1E6B] hover:opacity-90 sm:w-auto"
+              >
+                Search
+              </button>
+            </form>
           </div>
         </div>
 
-        {/* Search Bar */}
-        <div className="max-w-4xl w-full bg-white/80 backdrop-blur-xl rounded-2xl border border-[#f5d0e3] p-3 shadow-lg shadow-[#C6007E]/5">
-          <form onSubmit={handleSearchSubmit}>
-            <div className="flex items-center gap-2">
-              <div className="flex-1 bg-[#fef1f5] rounded-xl border border-[#f5d0e3] focus-within:border-[#C6007E] transition-colors px-3 py-2">
-                  <select
-                    value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="w-full bg-transparent text-xs text-stone-900 font-black focus:outline-none cursor-pointer"
-                  >
-                    <option value="" className="bg-white">Any Specialization</option>
-                    {CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat} className="bg-white">{cat}</option>
-                    ))}
-                  </select>
-              </div>
-              <div className="flex-1 bg-[#fef1f5] rounded-xl border border-[#f5d0e3] focus-within:border-[#C6007E] transition-colors px-3 py-2">
-                  <select
-                    value={selectedLocation}
-                    onChange={(e) => setSelectedLocation(e.target.value)}
-                    className="w-full bg-transparent text-xs text-stone-900 font-black focus:outline-none cursor-pointer"
-                  >
-                    <option value="" className="bg-white">All Locations</option>
-                    {LOCATIONS.map((loc) => (
-                      <option key={loc} value={loc} className="bg-white">{loc}</option>
-                    ))}
-                  </select>
-              </div>
-              <div className="flex-1 bg-[#fef1f5] rounded-xl border border-[#f5d0e3] focus-within:border-[#C6007E] transition-colors px-3 py-2">
-                  <select
-                    value={selectedGender}
-                    onChange={(e) => setSelectedGender(e.target.value)}
-                    className="w-full bg-transparent text-xs text-stone-900 font-black focus:outline-none cursor-pointer"
-                  >
-                    <option value="" className="bg-white">All Genders</option>
-                    <option value="male" className="bg-white">Male</option>
-                    <option value="female" className="bg-white">Female</option>
-                  </select>
-              </div>
-              <div className="flex-[2] bg-[#fef1f5] rounded-xl border border-[#f5d0e3] focus-within:border-[#C6007E] transition-colors px-3 py-2 flex items-center gap-2">
-                <Search className="h-4 w-4 text-[#C6007E] shrink-0" />
-                <input
-                  type="text"
-                  placeholder="Search talents..."
-                  value={keyword}
-                  onChange={(e) => setKeyword(e.target.value)}
-                  className="w-full bg-transparent text-xs text-stone-900 font-bold focus:outline-none placeholder-stone-400"
-                />
-              </div>
-              <button
-                type="submit"
-                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#C6007E] to-[#3835A4] hover:opacity-90 text-white transition-all duration-300 px-5 py-2.5 shadow-lg shadow-[#C6007E]/20"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-            </div>
-          </form>
-        </div>
+        <div className="relative flex w-full min-w-0 flex-col items-center gap-4 lg:min-h-[560px] lg:flex-1 lg:basis-[440px] lg:justify-center">
+          <div className="relative aspect-square w-full max-w-[400px] overflow-hidden rounded-[22px] border-[5px] border-white bg-[#0B1E6B] sm:rounded-[28px] sm:border-[6px] lg:absolute lg:left-1/2 lg:top-5 lg:w-[400px] lg:-translate-x-1/2 lg:mt-0">
+            <img
+              src={HERO_PORTRAIT}
+              alt="Featured talent"
+              className="block h-full w-full object-cover"
+              style={{ objectPosition: '50% 15%' }}
+              referrerPolicy="no-referrer"
+            />
+          </div>
 
+          <div className="flex w-full max-w-[400px] flex-wrap justify-between gap-3 lg:hidden">
+            <div className="rounded-[16px] bg-white px-4 py-3 shadow-[0_18px_40px_rgba(8,22,100,0.3)]">
+              <div className="font-grotesque text-[26px] font-extrabold leading-none text-[#0B1E6B]">240,000+</div>
+              <div className="mt-1 text-[11px] font-bold text-[#4A5588]">Verified GCC portfolios</div>
+            </div>
+            <div className="rotate-[-4deg] rounded-[16px] bg-[#FF4FA3] px-4 py-3 shadow-[0_18px_40px_rgba(8,22,100,0.3)]">
+              <div className="font-grotesque text-[22px] font-extrabold leading-none text-[#0B1E6B]">AED 84M+</div>
+              <div className="mt-1 text-[11px] font-extrabold text-[#0B1E6B]">Placed with talents</div>
+            </div>
+          </div>
+
+          <div className="absolute bottom-5 left-0 hidden rounded-[20px] bg-white px-5 py-4 shadow-[0_18px_40px_rgba(8,22,100,0.3)] lg:block">
+            <div className="font-grotesque text-[34px] font-extrabold leading-none text-[#0B1E6B]">240,000+</div>
+            <div className="mt-1 text-[13px] font-bold text-[#4A5588]">Verified GCC portfolios</div>
+          </div>
+
+          <div className="absolute bottom-0 right-2.5 hidden rotate-[-4deg] rounded-[20px] bg-[#FF4FA3] px-5 py-4 shadow-[0_18px_40px_rgba(8,22,100,0.3)] lg:block">
+            <div className="font-grotesque text-[30px] font-extrabold leading-none text-[#0B1E6B]">AED 84M+</div>
+            <div className="mt-1 text-[13px] font-extrabold text-[#0B1E6B]">Placed with talents</div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

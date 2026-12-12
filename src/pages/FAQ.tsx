@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Minus } from 'lucide-react';
 import api from '../api/axios';
 
 interface CmsContent {
@@ -48,21 +49,28 @@ const companyFaqs = [
   { q: 'I have confirmed/selected the talents. What Next?', a: 'Great News! Someone from Yoocasta team shall get in touch with you to proceed further with the project. Alternatively, please feel free to call us on 971582224178 or send us an email at support@yoocasta.com.' },
 ];
 
-function FaqItem({ q, a }: { q: string; a: string }) {
-  const [open, setOpen] = useState(false);
+function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean; onToggle: () => void }) {
   return (
-    <div className="border border-neutral-200 rounded-2xl overflow-hidden">
+    <div
+      className="rounded-[24px] border-2 border-[#0B1E6B] px-6 py-6 sm:px-7"
+      style={{ background: open ? '#FFEAF4' : '#ffffff' }}
+    >
       <button
-        onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-neutral-800 hover:bg-neutral-50 transition-colors"
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-4 text-left text-[19px] font-extrabold text-[#0B1E6B]"
       >
         <span>{q}</span>
-        <ChevronDown className={`w-4 h-4 shrink-0 text-neutral-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <span
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+          style={{ background: open ? '#0B1E6B' : '#FF4FA3' }}
+        >
+          {open ? <Minus className="h-[18px] w-[18px] text-white" /> : <Plus className="h-[18px] w-[18px] text-[#0B1E6B]" />}
+        </span>
       </button>
       {open && (
-        <div className="px-5 pb-4 text-sm text-neutral-600 leading-relaxed font-medium whitespace-pre-line border-t border-neutral-100 pt-3">
-          {a}
-        </div>
+        <p className="mt-3.5 whitespace-pre-line text-[16px] leading-[1.7] text-[#0B1E6B]">{a}</p>
       )}
     </div>
   );
@@ -70,6 +78,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 
 export default function FAQ() {
   const [tab, setTab] = useState<'talents' | 'company'>('talents');
+  const [openIndex, setOpenIndex] = useState(0);
   const [cms, setCms] = useState<CmsContent>({});
 
   const parseFaqs = (raw?: string): Faq[] => {
@@ -103,59 +112,90 @@ export default function FAQ() {
     return () => { active = false; };
   }, []);
 
-  const heading = cms.pageHeading || 'Frequently Asked Questions';
-  const subHeading = cms.subHeading || 'Find answers to common questions about Yoocasta.';
+  const heading = cms.pageHeading || 'Got questions?';
+  const subHeading = cms.subHeading;
   const effectiveTalentFaqs = parseFaqs(cms.talentFaqs);
   const effectiveCompanyFaqs = parseFaqs(cms.companyFaqs);
-  const faqs = (tab === 'talents' ? (effectiveTalentFaqs.length > 0 ? effectiveTalentFaqs : talentFaqs) : (effectiveCompanyFaqs.length > 0 ? effectiveCompanyFaqs : companyFaqs));
+  const faqs = tab === 'talents'
+    ? (effectiveTalentFaqs.length > 0 ? effectiveTalentFaqs : talentFaqs)
+    : (effectiveCompanyFaqs.length > 0 ? effectiveCompanyFaqs : companyFaqs);
+
+  const switchTab = (next: 'talents' | 'company') => {
+    setTab(next);
+    setOpenIndex(0);
+  };
 
   return (
-    <div className="w-full bg-white py-16 min-h-screen relative overflow-hidden">
-      <div className="absolute right-0 top-0 h-96 w-96 rounded-full bg-[#3835A4]/[0.03] filter blur-[120px] pointer-events-none" />
-      <div className="absolute left-0 bottom-0 h-96 w-96 rounded-full bg-[#C6007E]/[0.02] filter blur-[120px] pointer-events-none" />
-
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-12">
-          <h2 className="font-display text-4xl sm:text-5xl font-black text-neutral-900 tracking-tight leading-none mb-4">
+    <div className="bg-white font-jakarta">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-[#0B1E6B]">
+        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
+        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+        <div className="relative mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-[70px] pt-16">
+          <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">FAQ and support</div>
+          <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
             {heading}
-          </h2>
+          </h1>
           {subHeading && (
-            <p className="text-sm text-neutral-400 font-medium max-w-xl mx-auto">
-              {subHeading}
-            </p>
+            <p className="mt-4 max-w-[640px] text-[17px] leading-[1.6] text-white/80">{subHeading}</p>
           )}
         </div>
+      </section>
 
-        {/* Tabs */}
-        <div className="flex items-center gap-2 bg-neutral-100/80 p-1.5 rounded-2xl border border-neutral-250/30 w-fit mx-auto mb-10">
-          <button
-            onClick={() => setTab('talents')}
-            className={`relative px-5 py-2.5 rounded-xl text-xs font-black tracking-wider transition-all cursor-pointer ${
-              tab === 'talents'
-                ? 'bg-gradient-to-r from-[#3835A4] to-[#C6007E] text-white shadow-md'
-                : 'text-neutral-500 hover:text-[#3835A4]'
-            }`}
-          >
-            Talents
-          </button>
-          <button
-            onClick={() => setTab('company')}
-            className={`relative px-5 py-2.5 rounded-xl text-xs font-black tracking-wider transition-all cursor-pointer ${
-              tab === 'company'
-                ? 'bg-gradient-to-r from-[#3835A4] to-[#C6007E] text-white shadow-md'
-                : 'text-neutral-500 hover:text-[#3835A4]'
-            }`}
-          >
-            Company
-          </button>
-        </div>
+      {/* FAQ list */}
+      <section>
+        <div className="mx-auto max-w-[960px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-14">
+          <div className="flex justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => switchTab('talents')}
+              className="rounded-full px-[18px] py-[9px] text-[14px] font-bold text-[#0B1E6B]"
+              style={
+                tab === 'talents'
+                  ? { background: '#FF4FA3', border: '2px solid #FF4FA3' }
+                  : { background: '#ffffff', border: '2px solid #0B1E6B' }
+              }
+            >
+              Talents
+            </button>
+            <button
+              type="button"
+              onClick={() => switchTab('company')}
+              className="rounded-full px-[18px] py-[9px] text-[14px] font-bold text-[#0B1E6B]"
+              style={
+                tab === 'company'
+                  ? { background: '#FF4FA3', border: '2px solid #FF4FA3' }
+                  : { background: '#ffffff', border: '2px solid #0B1E6B' }
+              }
+            >
+              Company
+            </button>
+          </div>
 
-        <div className="space-y-3">
-          {faqs.map((faq, i) => (
-            <FaqItem key={i} q={faq.q} a={faq.a} />
-          ))}
+          <div className="mt-8 flex flex-col gap-3.5">
+            {faqs.map((faq, i) => (
+              <FaqItem
+                key={faq.q + i}
+                q={faq.q}
+                a={faq.a}
+                open={openIndex === i}
+                onToggle={() => setOpenIndex((prev) => (prev === i ? -1 : i))}
+              />
+            ))}
+          </div>
+
+          {/* Still need help */}
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-[#0B1E6B] px-7 py-7 text-white sm:px-8">
+            <div className="font-grotesque text-[24px] font-extrabold">Still need help?</div>
+            <Link
+              to="/contact"
+              className="rounded-full bg-[#FF4FA3] px-7 py-[13px] font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+            >
+              Contact support
+            </Link>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

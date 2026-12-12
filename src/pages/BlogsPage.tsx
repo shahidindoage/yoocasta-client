@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Calendar, ArrowUpRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import api from '../api/axios';
 
 interface BlogPost {
@@ -14,19 +13,38 @@ interface BlogPost {
   image: string;
 }
 
-interface Category {
-  id: number;
-  name: string;
-}
-
 const CATEGORIES: Record<number, string> = {
   1: 'Actors & Extras',
   3: 'Dancers',
   11: 'MC/RJ/VJ/Voice Over',
 };
 
+const PAGE_SIZE = 9;
+
+const pillClass =
+  'inline-flex cursor-pointer items-center rounded-full border-2 border-[#0B1E6B] px-5 py-2.5 text-[14px] font-extrabold transition-colors';
+const pageButton =
+  'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-3 font-extrabold transition-colors';
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const stripHtml = (html: string) => (html || '').replace(new RegExp('<[^>]*>', 'g'), ' ').replace(/\s+/g, ' ').trim();
+
+// Page numbers with gaps: 1 … 4 5 6 … 20
+const pageList = (current: number, total: number): (number | 'gap')[] => {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  const pages: (number | 'gap')[] = [1];
+  if (start > 2) pages.push('gap');
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (end < total - 1) pages.push('gap');
+  pages.push(total);
+  return pages;
+};
+
 export default function BlogsPage() {
-  const navigate = useNavigate();
   const blogsCacheKey = (cat: number | null, pg: number) => `blogs_page_${cat ?? 'all'}_${pg}`;
   const [cms, setCms] = useState<{ metaTitle?: string; metaDescription?: string; pageHeading?: string; pageDescription?: string }>({});
   const [blogs, setBlogs] = useState<BlogPost[]>(() => {
@@ -48,14 +66,7 @@ export default function BlogsPage() {
     } catch {}
     return 1;
   });
-
-  useEffect(() => {
-    setPage(1);
-  }, [selectedCategory]);
-
-  useEffect(() => {
-    fetchBlogs();
-  }, [selectedCategory, page]);
+  const gridRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -79,26 +90,29 @@ export default function BlogsPage() {
     return () => { active = false; };
   }, []);
 
-  const fetchBlogs = async () => {
-    if (!sessionStorage.getItem(blogsCacheKey(selectedCategory, page))) setLoading(true);
-    try {
-      const params: any = { page, limit: 9 };
-      if (selectedCategory) params.categoryId = selectedCategory;
-      const res = await api.get('/blogs', { params });
-      if (res.data?.success && res.data?.data?.blogs) {
-        const data = res.data.data.blogs;
-        const pages = res.data.data.pagination?.totalPages || 1;
-        setBlogs(data);
-        setTotalPages(pages);
-        sessionStorage.setItem(blogsCacheKey(selectedCategory, page), JSON.stringify(data));
-        sessionStorage.setItem(`blogs_pagination_${selectedCategory ?? 'all'}_${page}`, JSON.stringify(pages));
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      if (!sessionStorage.getItem(blogsCacheKey(selectedCategory, page))) setLoading(true);
+      try {
+        const params: any = { page, limit: PAGE_SIZE };
+        if (selectedCategory) params.categoryId = selectedCategory;
+        const res = await api.get('/blogs', { params });
+        if (res.data?.success && res.data?.data?.blogs) {
+          const data = res.data.data.blogs;
+          const pages = res.data.data.pagination?.totalPages || 1;
+          setBlogs(data);
+          setTotalPages(pages);
+          sessionStorage.setItem(blogsCacheKey(selectedCategory, page), JSON.stringify(data));
+          sessionStorage.setItem(`blogs_pagination_${selectedCategory ?? 'all'}_${page}`, JSON.stringify(pages));
+        }
+      } catch {
+        setBlogs([]);
+      } finally {
+        setLoading(false);
       }
-    } catch {
-      setBlogs([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+    fetchBlogs();
+  }, [selectedCategory, page]);
 
   const getImageUrl = (image: string) => {
     if (!image) return 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=650';
@@ -109,7 +123,7 @@ export default function BlogsPage() {
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '';
     try {
-      return new Date(dateStr).toLocaleDateString('en-US', {
+      return new Date(dateStr).toLocaleDateString('en-GB', {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -119,189 +133,187 @@ export default function BlogsPage() {
     }
   };
 
+  const pickCategory = (id: number | null) => {
+    setSelectedCategory(id);
+    setPage(1);
+  };
+
+  const goToPage = (next: number) => {
+    if (next < 1 || next > totalPages || next === page) return;
+    setPage(next);
+    gridRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  };
+
   const categoryEntries = Object.entries(CATEGORIES).map(([id, name]) => ({
     id: Number(id),
     name,
   }));
 
-  const mobileStart = Math.max(1, page - 1);
-  const mobilePages: number[] = [];
-  for (let p = mobileStart; p <= Math.min(mobileStart + 1, totalPages); p++) mobilePages.push(p);
-  const mobileLastShown = mobilePages[mobilePages.length - 1];
-  const showMobileDots = totalPages - mobileLastShown > 1;
-  const showMobileLast = totalPages > mobileLastShown;
-
   return (
-    <div className="w-full bg-white py-12 border-b border-[#f2f2f2] min-h-screen relative overflow-hidden">
-      <div className="absolute right-0 top-0 h-96 w-96 rounded-full bg-[#3835A4]/[0.03] filter blur-[120px] pointer-events-none" />
-      <div className="absolute left-0 bottom-0 h-96 w-96 rounded-full bg-[#C6007E]/[0.02] filter blur-[120px] pointer-events-none" />
+    <div className="overflow-x-clip bg-white font-jakarta text-[#0B1E6B]" style={{ minHeight: '100vh' }}>
+      <style>{`
+        @keyframes blshimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .bl-shimmer { background: linear-gradient(90deg, #FFEAF4 25%, #FFD1E8 50%, #FFEAF4 75%); background-size: 200% 100%; animation: blshimmer 1.4s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .bl-shimmer { animation: none; } }
+      `}</style>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="max-w-2xl mb-12">
-          <h2 className="font-display text-3xl font-black text-neutral-900 sm:text-5xl tracking-tight leading-none mb-4">
-            {cms.pageHeading || 'Our Work'}
-          </h2>
-          <p className="text-sm text-neutral-500 leading-relaxed font-medium">
-            {cms.pageDescription || 'Browse our portfolio of casting projects, talent spotlights, and industry insights from the Yoocasta team.'}
+      {/* HERO */}
+      <section className="relative overflow-hidden bg-[#0B1E6B]">
+        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[380px] w-[380px] rounded-full bg-[#FF4FA3] opacity-90 sm:h-[460px] sm:w-[460px]" />
+        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[360px] w-[360px] rounded-full bg-white opacity-10 sm:h-[440px] sm:w-[440px]" />
+        <div className="relative mx-auto max-w-[1440px] px-5 pb-20 pt-12 sm:px-8 lg:px-20 lg:pt-16">
+          <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Our work</div>
+          <h1 className="m-0 mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
+            {cms.pageHeading || 'Campaigns we cast.'}
+          </h1>
+          <p className="m-0 mt-[18px] max-w-[620px] text-[16px] leading-[1.6] text-white sm:text-[18px]">
+            {cms.pageDescription || 'A look at the brands and productions our talents have starred in.'}
           </p>
         </div>
+      </section>
 
-        <div className="flex flex-wrap items-center gap-2 bg-neutral-100/80 p-1.5 rounded-2xl border border-neutral-250/30 w-fit mb-10">
-          <button
-            onClick={() => setSelectedCategory(null)}
-            className={`relative px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-              selectedCategory === null
-                ? 'bg-gradient-to-r from-[#C6007E] to-[#3835A4] text-white shadow-md'
-                : 'text-neutral-500 hover:text-[#3835A4]'
-            }`}
-          >
-            All
-          </button>
-          {categoryEntries.map((cat) => (
+      {/* CATEGORY FILTER + ARTICLES */}
+      <section ref={gridRef} aria-busy={loading} className="scroll-mt-28 pb-24 pt-11">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-20">
+          <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2.5">
             <button
-              key={cat.id}
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`relative px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                selectedCategory === cat.id
-                  ? 'bg-gradient-to-r from-[#C6007E] to-[#3835A4] text-white shadow-md'
-                  : 'text-neutral-500 hover:text-[#3835A4]'
-              }`}
+              type="button"
+              onClick={() => pickCategory(null)}
+              aria-pressed={selectedCategory === null}
+              className={`${pillClass} ${selectedCategory === null ? 'bg-[#0B1E6B] text-white' : 'bg-white text-[#0B1E6B] hover:bg-[#FFEAF4]'}`}
             >
-              {cat.name}
+              All work
             </button>
-          ))}
-        </div>
-
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="rounded-[2rem] overflow-hidden bg-neutral-100 animate-pulse h-[420px]" />
+            {categoryEntries.map((cat) => (
+              <button
+                type="button"
+                key={cat.id}
+                onClick={() => pickCategory(cat.id)}
+                aria-pressed={selectedCategory === cat.id}
+                className={`${pillClass} ${selectedCategory === cat.id ? 'bg-[#0B1E6B] text-white' : 'bg-white text-[#0B1E6B] hover:bg-[#FFEAF4]'}`}
+              >
+                {cat.name}
+              </button>
             ))}
           </div>
-        ) : blogs.length === 0 ? (
-          <div className="text-center py-24">
-            <p className="text-neutral-400 font-medium">No articles found.</p>
-          </div>
-        ) : (
-          <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
-            <AnimatePresence mode="popLayout">
-              {blogs.map((blog, index) => (
-                <motion.div
-                  key={blog.id}
-                  layout
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.35, delay: index * 0.05 }}
-                  onClick={() => navigate(`/blogs/${blog.id}`)}
-                  className="bg-white flex flex-col rounded-[2rem] overflow-hidden shadow-sm hover:shadow-xl cursor-pointer group h-full border border-neutral-200/80 hover:border-[#3835A4]/30 transition-all duration-500 relative"
-                >
-                  <div className="absolute inset-2.5 border border-white/0 rounded-[1.5rem] pointer-events-none z-20 group-hover:border-neutral-900/10 transition-all duration-500" />
 
-                  <div className="h-56 w-full overflow-hidden bg-neutral-100 relative shrink-0">
+          <div className="mt-9 grid gap-[26px]" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))' }}>
+            {loading ? (
+              Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} aria-hidden="true" className="overflow-hidden rounded-[28px] border-2 border-[#0B1E6B]/15 bg-white">
+                  <div className="bl-shimmer h-[210px]" />
+                  <div className="space-y-3.5 px-6 pb-[26px] pt-[22px]">
+                    <div className="bl-shimmer h-7 w-1/2 rounded-full" />
+                    <div className="bl-shimmer h-7 w-5/6 rounded-full" />
+                    <div className="bl-shimmer h-16 w-full rounded-2xl" />
+                  </div>
+                </div>
+              ))
+            ) : blogs.length === 0 ? (
+              <div className="rounded-[28px] bg-[#FFEAF4] px-7 py-12 text-center" style={{ gridColumn: '1 / -1' }}>
+                <div className="font-grotesque text-[24px] font-extrabold leading-tight text-[#0B1E6B]">Nothing here yet</div>
+                <p className="m-0 mt-2 text-[15px] text-[#4A5588]">
+                  {selectedCategory === null
+                    ? 'New work will appear here as soon as it is published.'
+                    : 'No articles in this category yet. Try another category or view all work.'}
+                </p>
+                {selectedCategory !== null && (
+                  <button
+                    type="button"
+                    onClick={() => pickCategory(null)}
+                    className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-[#FF4FA3] px-5 py-3 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+                  >
+                    View all work
+                  </button>
+                )}
+              </div>
+            ) : (
+              blogs.map((blog) => (
+                <article
+                  key={blog.id}
+                  className="group relative flex min-w-0 flex-col overflow-hidden rounded-[28px] border-2 border-[#0B1E6B] bg-white transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-2 hover:shadow-[0_18px_34px_rgba(11,30,107,0.28)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  <div className="h-[210px] shrink-0 bg-[#0B1E6B]">
                     <img
                       src={getImageUrl(blog.image)}
-                      alt={blog.title}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-103"
+                      alt={blog.title || 'Article photo'}
+                      className="h-full w-full object-cover"
                       referrerPolicy="no-referrer"
                       loading="lazy"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/60 via-transparent to-transparent" />
-                    <span className="absolute top-5 left-5 bg-white/95 backdrop-blur-sm text-neutral-900 text-[9px] font-mono font-black tracking-widest capitalize py-1.5 px-3.5 rounded-xl border border-neutral-250/20 shadow-md">
-                      {blog.category}
+                  </div>
+
+                  <div className="flex flex-1 flex-col px-6 pb-[26px] pt-[22px]">
+                    <div className="flex flex-wrap items-center gap-2.5 text-[12px] font-extrabold">
+                      <span className="rounded-full bg-[#FFEAF4] px-3 py-1.5 text-[#C71E7B]">{blog.category}</span>
+                      {blog.date && <span className="text-[#4A5588]">{formatDate(blog.date)}</span>}
+                    </div>
+                    <h3 className="m-0 mt-3.5 font-grotesque text-[22px] font-extrabold leading-[1.2] text-[#0B1E6B]">
+                      {/* The link stretches over the whole card, so the card itself is clickable. */}
+                      <Link
+                        to={`/blogs/${blog.id}`}
+                        className="text-[#0B1E6B] no-underline outline-none transition-colors after:absolute after:inset-0 after:rounded-[26px] hover:text-[#C71E7B] focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-[#C71E7B]"
+                      >
+                        {blog.title || 'Untitled'}
+                      </Link>
+                    </h3>
+                    {stripHtml(blog.description) && (
+                      <p className="m-0 mt-2.5 line-clamp-3 text-[14px] leading-[1.6] text-[#4A5588]">{stripHtml(blog.description)}</p>
+                    )}
+                    <span className="mt-auto inline-flex items-center gap-1.5 pt-[18px] font-extrabold text-[#C71E7B] transition-colors group-hover:text-[#0B1E6B]">
+                      Read more
+                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2.6} />
                     </span>
                   </div>
-
-                  <div className="p-7 sm:p-8 flex flex-col flex-grow justify-between bg-white relative">
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-4 text-[9px] font-mono tracking-wider font-bold text-neutral-400">
-                        <span className="flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" /> {formatDate(blog.date)}</span>
-                      </div>
-
-                      <h3 className="font-display text-xl sm:text-2xl font-black text-neutral-900 group-hover:text-[#3835A4] transition-colors tracking-tight line-clamp-1 leading-tight">
-                        {blog.title}
-                      </h3>
-                    </div>
-
-                    <div className="mt-8 pt-5 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500 font-bold group-hover:text-neutral-900 transition-colors duration-300">
-                      <span className="text-[9px] tracking-[0.25em] font-mono font-black">Read Article</span>
-                      <div className="p-1.5 rounded-xl bg-neutral-50 border border-neutral-200/60 group-hover:bg-gradient-to-br group-hover:from-[#C6007E] group-hover:to-[#3835A4] group-hover:text-white group-hover:border-transparent transition-all duration-300">
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        )}
-
-        {!loading && blogs.length > 0 && totalPages > 1 && (
-          <div className="flex items-center justify-center gap-3 mt-14">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
-              className="px-4 py-2 rounded-xl text-xs font-black tracking-wider transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-            >
-              Previous
-            </button>
-            {/* Desktop: all pages */}
-            <div className="hidden md:flex items-center gap-2">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setPage(p)}
-                  className={`w-9 h-9 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                    p === page
-                      ? 'bg-gradient-to-r from-[#C6007E] to-[#3835A4] text-white shadow-md'
-                      : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-            {/* Mobile: pages ending at current + dots + last number */}
-            <div className="flex md:hidden items-center gap-2">
-              {mobilePages.map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setPage(p)}
-                  className={`w-9 h-9 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                    p === page
-                      ? 'bg-gradient-to-r from-[#C6007E] to-[#3835A4] text-white shadow-md'
-                      : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-              {showMobileDots && (
-                <span className="text-neutral-400 font-black px-1">...</span>
-              )}
-              {showMobileLast && (
-                <button
-                  onClick={() => setPage(totalPages)}
-                  className={`w-9 h-9 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                    totalPages === page
-                      ? 'bg-gradient-to-r from-[#C6007E] to-[#3835A4] text-white shadow-md'
-                      : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
-                  }`}
-                >
-                  {totalPages}
-                </button>
-              )}
-            </div>
-            <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              className="px-4 py-2 rounded-xl text-xs font-black tracking-wider transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-            >
-              Next
-            </button>
+                </article>
+              ))
+            )}
           </div>
-        )}
-      </div>
+
+          {!loading && blogs.length > 0 && totalPages > 1 && (
+            <nav aria-label="Article pages" className="mt-12 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => goToPage(page - 1)}
+                disabled={page === 1}
+                className={`${pageButton} gap-1 border-2 border-[#0B1E6B] bg-white pl-3 pr-4 text-[#0B1E6B] hover:bg-[#FFEAF4] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white`}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Previous
+              </button>
+              {pageList(page, totalPages).map((p, i) =>
+                p === 'gap' ? (
+                  <span key={`gap-${i}`} aria-hidden="true" className="px-1 font-extrabold text-[#4A5588]">…</span>
+                ) : (
+                  <button
+                    type="button"
+                    key={p}
+                    onClick={() => goToPage(p)}
+                    aria-label={`Page ${p}`}
+                    aria-current={p === page ? 'page' : undefined}
+                    className={`${pageButton} ${
+                      p === page
+                        ? 'bg-[#0B1E6B] text-white'
+                        : 'border-2 border-[#0B1E6B] bg-white text-[#0B1E6B] hover:bg-[#FFEAF4]'
+                    }`}
+                  >
+                    {p}
+                  </button>
+                )
+              )}
+              <button
+                type="button"
+                onClick={() => goToPage(page + 1)}
+                disabled={page === totalPages}
+                className={`${pageButton} gap-1 border-2 border-[#0B1E6B] bg-white pl-4 pr-3 text-[#0B1E6B] hover:bg-[#FFEAF4] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white`}
+              >
+                Next
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </nav>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

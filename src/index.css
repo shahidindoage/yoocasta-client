@@ -1,10 +1,20 @@
-@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Open Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Quicksand", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Open Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Homepage design system (Main.dc.html) */
+  --font-grotesque: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #0B1E6B;
+  --color-ink-soft: #4A5588;
+  --color-brand: #FF4FA3;
+  --color-brand-soft: #FFD1E8;
+  --color-blush: #FFEAF4;
+  --color-raspberry: #C71E7B;
   
   /* Trendy #C6007E (Pink/Magenta) scale mapped to Amber */
   --color-amber-50: #fff0f6;
@@ -124,12 +134,65 @@ body {
   100% {
     transform: translateX(-50%);
   }
-}
-
-.animate-marquee {
+}.animate-marquee {
   display: flex;
   width: max-content;
   animation: marquee-scroll 35s linear infinite;
+}
+
+/* Homepage (Main.dc.html) marquee */
+@keyframes ycmarq {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Talent pool (Talents.dc.html) cards */
+.tc { transition: transform 0.22s ease; isolation: isolate; }
+.tc:hover { transform: translateY(-10px); }
+.tc .ph { transition: box-shadow 0.22s ease, border-color 0.22s ease; }
+.tc:hover .ph { box-shadow: 0 18px 34px rgba(11, 30, 107, 0.3); border-color: #ff4fa3 !important; }
+.tc .zc { opacity: 0; transform: translateY(-4px); transition: opacity 0.2s ease, transform 0.2s ease; }
+.tc:hover .zc { opacity: 1; transform: translateY(0); }
+@media (hover: none) { .tc .zc { opacity: 1; transform: none; } }
+
+/* Homepage hard-brutalist card hover */
+.yc-lift {
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.yc-lift:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 34px rgba(11, 30, 107, 0.28);
+}
+
+/* Homepage deadline sticker */
+.yc-sticker {
+  position: absolute;
+  right: -6px;
+  top: 14px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 12px;
+  border-radius: 12px;
+  background: #ff4fa3;
+  color: #0b1e6b;
+  border: 2px solid #0b1e6b;
+  font-size: 13px;
+  font-weight: 800;
+  transform: rotate(4deg);
+  box-shadow: 4px 4px 0 #0b1e6b;
+}
+.yc-sticker-last {
+  background: #0b1e6b;
+  color: #ffffff;
+  border-color: #ff4fa3;
+  box-shadow: 4px 4px 0 #ff4fa3;
+  animation: ycpulse 1.6s ease-in-out infinite;
+}
+@keyframes ycpulse {
+  0%, 100% { transform: rotate(4deg) scale(1); }
+  50% { transform: rotate(4deg) scale(1.07); }
 }
 
 

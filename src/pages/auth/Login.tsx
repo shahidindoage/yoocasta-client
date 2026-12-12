@@ -14,6 +14,10 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
+const inputClass =
+  'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-3 text-[15px] text-[#0B1E6B] outline-none transition placeholder:text-[#0B1E6B]/30 focus:border-[#FF4FA3] focus:ring-2 focus:ring-[#FF4FA3]/30';
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
+
 const Login = () => {
   const navigate = useNavigate();
   const { setAuth } = useAuthStore();
@@ -33,7 +37,6 @@ const Login = () => {
       const { user, accessToken, refreshToken } = res.data.data;
       setAuth(user, accessToken, refreshToken);
 
-      // Redirect based on role
       if (user.role === 'TALENT') navigate('/dashboard/talent');
       else if (user.role === 'RECRUITER') navigate('/dashboard/recruiter');
       else navigate('/');
@@ -45,137 +48,95 @@ const Login = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-neutral-50 text-neutral-900 flex flex-col justify-center items-center p-4 md:p-8 font-sans selection:bg-fuchsia-600 selection:text-white relative overflow-hidden">
-      
-      {/* Absolute fine-line abstract background aesthetics */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.02]">
-        <div className="absolute left-1/4 top-0 w-px h-full bg-black" />
-        <div className="absolute left-3/4 top-0 w-px h-full bg-black" />
-      </div>
+    <section className="relative overflow-hidden bg-[#0B1E6B] font-jakarta">
+      <div className="pointer-events-none absolute -right-[100px] -top-[140px] h-[420px] w-[420px] rounded-full bg-[#FF4FA3] opacity-90" />
 
-      {/* Structured Center Box Frame */}
-      <div className="w-full max-w-xl bg-white border border-neutral-200/80 rounded-2xl p-8 md:p-12 shadow-xl shadow-neutral-100/40 relative z-10 space-y-8">
-        
-        {/* Section Title */}
-        <div>
-          <h2 className="text-xl font-black tracking-[0.25em] uppercase text-neutral-950 text-center">
-            Sign In
-          </h2>
-          <p className="text-xs text-neutral-400 font-light mt-1 text-center">
-            Sign in to your account
-          </p>
+      <div className="relative mx-auto flex max-w-[1440px] flex-wrap justify-center px-[clamp(20px,5.5vw,80px)] pb-24 pt-[72px]">
+        {/* Welcome panel */}
+        <div className="flex w-full max-w-[520px] flex-1 basis-[380px] flex-col justify-between gap-[30px] rounded-t-[36px] rounded-b-none bg-[#FFEAF4] p-6 text-[#0B1E6B] sm:p-8 lg:rounded-[36px] lg:rounded-r-none lg:p-12">
+          <div>
+            <div className="font-grotesque text-[40px] font-extrabold leading-[1.02] tracking-[-1.5px] sm:text-[48px]">
+              Welcome back to the spotlight.
+            </div>
+            <p className="mt-4 text-[16px] leading-[1.6] text-[#4A5588]">
+              Log in to apply to casting calls, track your applications and manage your portfolio.
+            </p>
+          </div>
+          <div className="h-[220px] overflow-hidden rounded-[24px]">
+            <img
+              src="/login-side.jpg"
+              alt="Performers on stage under the spotlight"
+              className="block h-full w-full object-cover"
+              style={{ objectPosition: '40% 40%' }}
+            />
+          </div>
         </div>
 
-        {/* Error Callout */}
-        {error && (
-          <div className="p-3 rounded-xl bg-red-50/60 border border-red-100 text-red-600 text-xs font-semibold flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
-            {error}
-          </div>
-        )}
+        {/* Login form */}
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex w-full max-w-[520px] flex-1 basis-[380px] flex-col gap-[18px] rounded-t-none rounded-b-[36px] bg-white p-6 sm:p-8 lg:rounded-[36px] lg:rounded-l-none lg:p-12"
+        >
+          <div className="font-grotesque text-[32px] font-extrabold text-[#0B1E6B]">Log in</div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          
-          {/* Email Input Column */}
-          <div className="space-y-1.5 relative group">
-            <label className="text-[10px] font-extrabold text-neutral-400 group-focus-within:text-neutral-950 tracking-widest uppercase transition-colors duration-200">
-              Email
-            </label>
-            <input
-              type="email"
-              {...register('email')}
-              placeholder="name@agency.com"
-              className={`w-full bg-transparent border-b-2 ${errors.email ? 'border-red-400 focus:border-red-500' : 'border-neutral-100 focus:border-neutral-950'} py-2.5 text-sm text-neutral-900 placeholder-neutral-200 outline-none transition-all duration-200 font-medium`}
-            />
-            {errors.email && (
-              <p className="text-xs text-red-500 font-medium pt-1">{errors.email.message}</p>
-            )}
-          </div>
-
-          {/* Password Input Column */}
-          <div className="space-y-1.5 relative group">
-            <div className="flex justify-between items-center">
-              <label className="text-[10px] font-extrabold text-neutral-400 group-focus-within:text-neutral-950 tracking-widest uppercase transition-colors duration-200">
-                Password
-              </label>
-              <Link 
-                to="/forgot-password" 
-                className="text-xs text-neutral-400 hover:text-fuchsia-600 transition-colors duration-150 font-medium pb-0.5 border-b border-transparent hover:border-fuchsia-600"
-              >
-                Forgot Password?
-              </Link>
+          {error && (
+            <div className="flex items-center gap-2 rounded-[14px] border-2 border-[#FF4FA3]/30 bg-[#FFEAF4] px-4 py-3 text-[13px] font-bold text-[#C71E7B]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C71E7B]" />
+              {error}
             </div>
+          )}
+
+          <label className="block min-w-0">
+            <span className={labelClass}>Email</span>
+            <input type="email" placeholder="you@example.com" {...register('email')} className={inputClass} />
+            {errors.email && <p className="pt-1 text-xs font-medium text-[#C71E7B]">{errors.email.message}</p>}
+          </label>
+
+          <label className="block min-w-0">
+            <span className={labelClass}>Password</span>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
+                placeholder="Your password"
                 {...register('password')}
-                placeholder="••••••••"
-                className={`w-full bg-transparent border-b-2 ${errors.password ? 'border-red-400 focus:border-red-500' : 'border-neutral-100 focus:border-neutral-950'} py-2.5 pr-10 text-sm text-neutral-900 placeholder-neutral-200 outline-none transition-all duration-200 font-medium`}
+                className={`${inputClass} pr-11`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-950 transition-colors cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#0B1E6B]/50 transition hover:text-[#0B1E6B]"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            {errors.password && (
-              <p className="text-xs text-red-500 font-medium pt-1">{errors.password.message}</p>
-            )}
+            {errors.password && <p className="pt-1 text-xs font-medium text-[#C71E7B]">{errors.password.message}</p>}
+          </label>
+
+          <div className="flex justify-between text-[14px] font-bold text-[#0B1E6B]">
+            <span>Remember me</span>
+            <Link to="/forgot-password" className="text-[#C71E7B] hover:underline">
+              Forgot password?
+            </Link>
           </div>
 
-          {/* Action Row Submit Structure */}
-          <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-            
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-neutral-950 hover:bg-neutral-900 disabled:bg-neutral-100 text-white disabled:text-neutral-400 font-bold text-xs tracking-widest uppercase px-8 py-4 rounded-xl transition-all duration-200 active:scale-[0.99] disabled:pointer-events-none group inline-flex items-center gap-3 w-full sm:w-auto justify-center"
-            >
-              {loading ? (
-                <>
-                  <svg className="animate-spin h-3 w-3 text-neutral-400" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                  </svg>
-                  Signing In...
-                </>
-              ) : (
-                <>
-                  Sign In
-                  <span className="text-fuchsia-500 transition-transform group-hover:translate-x-1 duration-150">→</span>
-                </>
-              )}
-            </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="rounded-full bg-[#FF4FA3] px-4 py-4 text-center text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? 'Logging in...' : 'Log in'}
+          </button>
 
-            {/* Account Switcher Footer pills */}
-            <div className="flex flex-col items-start sm:items-end gap-1 shrink-0">
-              <span className="text-neutral-400 text-xs font-light">No account yet?</span>
-              <div className="flex items-center gap-2 mt-1">
-                <Link 
-                  to="/signup/talent" 
-                  className="text-xs font-bold text-neutral-950 border-b border-neutral-950 pb-0.5 hover:text-fuchsia-600 hover:border-fuchsia-600 transition-all duration-150"
-                >
-                  Join as Talent
-                </Link>
-                <span className="text-neutral-300 font-light">/</span>
-                <Link 
-                  to="/signup/recruiter" 
-                  className="text-xs font-bold text-neutral-950 border-b border-neutral-950 pb-0.5 hover:text-purple-600 hover:border-purple-600 transition-all duration-150"
-                >
-                  Recruiter
-                </Link>
-              </div>
-            </div>
-
+          <div className="text-center text-[14px] text-[#0B1E6B]">
+            New here?{' '}
+            <Link to="/signup/talent" className="font-extrabold text-[#C71E7B] hover:underline">
+              Create an account
+            </Link>
           </div>
-
         </form>
-
       </div>
-    </div>
+    </section>
   );
 };
 

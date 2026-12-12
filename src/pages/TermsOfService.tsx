@@ -12,6 +12,31 @@ interface CmsContent {
 const DEFAULT_HEADING = 'Terms of Service';
 const DEFAULT_SUB_HEADING = 'Please read these terms carefully before using our platform.';
 
+// Typography of the terms text. The CMS body and the fallback text use the same tags.
+const legalBodyClass = [
+  // section headings
+  '[&_h3]:m-0 [&_h3]:mt-9 [&_h3]:pb-2.5 [&_h3]:font-grotesque [&_h3]:text-[22px] [&_h3]:font-extrabold [&_h3]:leading-tight [&_h3]:text-[#0B1E6B] sm:[&_h3]:text-[24px] [&_h3:first-child]:mt-0',
+  '[&_h2]:m-0 [&_h2]:mt-10 [&_h2]:font-grotesque [&_h2]:text-[26px] [&_h2]:font-extrabold [&_h2]:leading-tight [&_h2]:text-[#0B1E6B]',
+  // sub-headings inside a section
+  '[&_h4]:m-0 [&_h4]:mt-7 [&_h4]:mb-2 [&_h4]:text-[14px] [&_h4]:font-extrabold [&_h4]:uppercase [&_h4]:tracking-[1.2px] [&_h4]:text-[#C71E7B]',
+  // paragraphs
+  '[&_p]:m-0 [&_p]:mt-3 [&_p]:text-[16px] [&_p]:leading-[1.75] [&_p]:text-[#4A5588]',
+  // bullet lists, marked with a pink dot
+  '[&_ul]:m-0 [&_ul]:mt-3 [&_ul]:list-none [&_ul]:space-y-2 [&_ul]:p-0',
+  '[&_ul>li]:relative [&_ul>li]:pl-6 [&_ul>li]:text-[16px] [&_ul>li]:leading-[1.7] [&_ul>li]:text-[#4A5588]',
+  "[&_ul>li]:before:absolute [&_ul>li]:before:left-0 [&_ul>li]:before:top-[0.6em] [&_ul>li]:before:h-2 [&_ul>li]:before:w-2 [&_ul>li]:before:rounded-full [&_ul>li]:before:bg-[#FF4FA3] [&_ul>li]:before:content-['']",
+  // numbered lists, each item with a numbered circle
+  '[&_ol]:m-0 [&_ol]:mt-3 [&_ol]:list-none [&_ol]:space-y-2.5 [&_ol]:p-0 [&_ol]:[counter-reset:legal]',
+  '[&_ol>li]:relative [&_ol>li]:pl-10 [&_ol>li]:text-[16px] [&_ol>li]:leading-[1.7] [&_ol>li]:text-[#4A5588] [&_ol>li]:[counter-increment:legal]',
+  '[&_ol>li]:before:absolute [&_ol>li]:before:left-0 [&_ol>li]:before:top-0 [&_ol>li]:before:flex [&_ol>li]:before:h-7 [&_ol>li]:before:w-7 [&_ol>li]:before:items-center [&_ol>li]:before:justify-center [&_ol>li]:before:rounded-full [&_ol>li]:before:bg-[#FFEAF4] [&_ol>li]:before:text-[13px] [&_ol>li]:before:font-extrabold [&_ol>li]:before:text-[#C71E7B] [&_ol>li]:before:content-[counter(legal)]',
+  // links and emphasis
+  '[&_a]:font-bold [&_a]:text-[#C71E7B] [&_a]:underline',
+  '[&_strong]:font-extrabold [&_strong]:text-[#0B1E6B]',
+  // date chip and notes
+  '[&_.legal-chip]:m-0 [&_.legal-chip]:mb-2 [&_.legal-chip]:inline-block [&_.legal-chip]:rounded-full [&_.legal-chip]:bg-[#FFEAF4] [&_.legal-chip]:px-4 [&_.legal-chip]:py-1.5 [&_.legal-chip]:text-[13px] [&_.legal-chip]:font-extrabold [&_.legal-chip]:uppercase [&_.legal-chip]:tracking-[1px] [&_.legal-chip]:text-[#C71E7B]',
+  '[&_.legal-note]:m-0 [&_.legal-note]:mt-4 [&_.legal-note]:rounded-2xl [&_.legal-note]:bg-[#FFEAF4] [&_.legal-note]:px-5 [&_.legal-note]:py-4 [&_.legal-note]:text-[15px] [&_.legal-note]:font-semibold [&_.legal-note]:leading-[1.6] [&_.legal-note]:text-[#0B1E6B]',
+].join(' ');
+
 export default function TermsOfService() {
   const [cms, setCms] = useState<CmsContent>({});
   const sections = [
@@ -193,16 +218,46 @@ export default function TermsOfService() {
     },
   ];
 
+  // Fallback text, laid out with the same markup the CMS body uses: headings, paragraphs and
+  // lists. Lines written in capitals inside a section are sub-headings, a line ending in a colon
+  // or a very long line is a lead-in sentence, and "1. … 2. …" lines become a numbered list.
+  const isSubHeading = (item: string) => item.length < 60 && item === item.toUpperCase() && /[A-Z]/.test(item);
+  const isNumbered = (item: string) => /^\d+\.\s/.test(item);
+  const toList = (items: string[]) => {
+    const numbered = items.filter(isNumbered);
+    if (numbered.length >= 2) {
+      const rest = items.filter((item) => !isNumbered(item));
+      return `<ol>${numbered.map((item) => `<li>${item.replace(/^\d+\.\s/, '')}</li>`).join('')}</ol>`
+        + rest.map((item) => `<p${/^note:/i.test(item) ? ' class="legal-note"' : ''}>${item}</p>`).join('');
+    }
+    return `<ul>${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
+  };
+
   const buildDefaultBody = () =>
     sections.map((s) => {
-      if (s.content === null) return `<h3>${s.title}</h3>`;
-      if (Array.isArray(s.content)) {
-        return `<h3>${s.title}</h3><ul>${s.content
-          .filter((item): item is string => item !== null)
-          .map((item) => `<li>${item}</li>`)
-          .join('')}</ul>`;
+      if (s.content === null) return `<p class="legal-chip">${s.title}</p>`;
+      const heading = `<h3>${s.title}</h3>`;
+      if (!Array.isArray(s.content)) {
+        return heading + s.content.split(/\n{2,}/).map((p) => `<p>${p}</p>`).join('');
       }
-      return `<h3>${s.title}</h3><p>${s.content}</p>`;
+      let html = heading;
+      let list: string[] = [];
+      let leadIn = true; // the first line after a heading, a break or a long paragraph
+      const flush = () => {
+        if (!list.length) return;
+        // A list of long paragraphs reads better as plain paragraphs.
+        html += list.every((item) => item.length > 200) ? list.map((item) => `<p>${item}</p>`).join('') : toList(list);
+        list = [];
+      };
+      s.content.forEach((item) => {
+        if (item === null) { flush(); leadIn = true; return; }
+        if (isSubHeading(item)) { flush(); html += `<h4>${item}</h4>`; leadIn = true; return; }
+        if (leadIn && (item.endsWith(':') || item.length > 240)) { flush(); html += `<p>${item}</p>`; return; }
+        leadIn = false;
+        list.push(item);
+      });
+      flush();
+      return html;
     }).join('');
 
   useEffect(() => {
@@ -232,24 +287,33 @@ export default function TermsOfService() {
   const body = cms.body || buildDefaultBody();
 
   return (
-    <div className="w-full bg-white py-16 min-h-screen relative overflow-hidden">
-      <div className="absolute right-0 top-0 h-96 w-96 rounded-full bg-[#3835A4]/[0.03] filter blur-[120px] pointer-events-none" />
-      <div className="absolute left-0 bottom-0 h-96 w-96 rounded-full bg-[#C6007E]/[0.02] filter blur-[120px] pointer-events-none" />
-
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-12">
-          <h2 className="font-display text-4xl sm:text-5xl font-black text-neutral-900 tracking-tight leading-none mb-4">
+    <div className="overflow-x-clip bg-white font-jakarta text-[#0B1E6B]" style={{ minHeight: '100vh' }}>
+      {/* HERO */}
+      <section className="relative overflow-hidden bg-[#0B1E6B]">
+        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[380px] w-[380px] rounded-full bg-[#FF4FA3] opacity-90 sm:h-[460px] sm:w-[460px]" />
+        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[360px] w-[360px] rounded-full bg-white opacity-10 sm:h-[440px] sm:w-[440px]" />
+        <div className="relative mx-auto max-w-[1440px] px-5 pb-[120px] pt-12 sm:px-8 lg:px-20 lg:pt-16">
+          <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Legal</div>
+          <h1 className="m-0 mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
             {heading}
-          </h2>
+          </h1>
           {subHeading && (
-            <p className="text-sm text-neutral-400 font-medium max-w-xl mx-auto">
-              {subHeading}
-            </p>
+            <p className="m-0 mt-[18px] max-w-[620px] text-[16px] leading-[1.6] text-white sm:text-[18px]">{subHeading}</p>
           )}
         </div>
+      </section>
 
-        <div className="cms-body" dangerouslySetInnerHTML={{ __html: body }} />
-      </div>
+      {/* TERMS (overlap the hero) */}
+      <section className="relative z-10">
+        <div className="mx-auto max-w-[1440px] px-5 pb-24 sm:px-8 lg:px-20" style={{ marginTop: '-64px' }}>
+          <div
+            className="mx-auto max-w-[980px] rounded-[32px] bg-white p-6 shadow-[0_14px_40px_rgba(11,30,107,0.18)] sm:p-10 lg:p-12"
+            style={{ border: '2px solid #0B1E6B' }}
+          >
+            <div className={legalBodyClass} dangerouslySetInnerHTML={{ __html: body }} />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

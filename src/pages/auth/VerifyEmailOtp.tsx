@@ -1,8 +1,12 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { MailCheck } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { resendVerification } from '../../api/auth.api';
 import api from '../../api/axios';
+
+const inputClass =
+  'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-3 text-[15px] text-[#0B1E6B] outline-none transition placeholder:text-[#0B1E6B]/30 focus:border-[#FF4FA3] focus:ring-2 focus:ring-[#FF4FA3]/30';
 
 const VerifyEmailOtp = () => {
   const navigate = useNavigate();
@@ -31,6 +35,7 @@ const VerifyEmailOtp = () => {
   const handleResend = async () => {
     if (!user?.email) return;
     try {
+      setError('');
       await resendVerification(user.email);
       setResent(true);
       setTimeout(() => setResent(false), 5000);
@@ -40,101 +45,85 @@ const VerifyEmailOtp = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-neutral-50 text-neutral-900 flex flex-col justify-center items-center p-4 md:p-8 font-sans selection:bg-fuchsia-600 selection:text-white relative overflow-hidden">
-      
-      {/* Absolute fine-line abstract background aesthetics */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.02]">
-        <div className="absolute left-1/4 top-0 w-px h-full bg-black" />
-        <div className="absolute left-3/4 top-0 w-px h-full bg-black" />
-      </div>
+    <section className="relative overflow-hidden bg-[#0B1E6B] font-jakarta">
+      <div className="pointer-events-none absolute -right-[100px] -top-[140px] h-[420px] w-[420px] rounded-full bg-[#FF4FA3] opacity-90" />
 
-      {/* Structured Center Box Frame matching auth framework */}
-      <div className="w-full max-w-xl bg-white border border-neutral-200/80 rounded-2xl p-8 md:p-12 shadow-xl shadow-neutral-100/40 relative z-10 space-y-8">
-        
-        {/* Section Title */}
-        <div>
-          <h2 className="text-xl font-black tracking-[0.25em] text-neutral-950 text-center">
-            Verify Email
-          </h2>
-          <p className="text-xs text-neutral-400 font-light mt-1 text-center">
-            Enter the 6-digit code sent to <strong className="text-neutral-900 font-semibold">{user?.email || 'your email'}</strong>
+      <div className="relative mx-auto max-w-[560px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-16">
+        <div className="text-center text-white">
+          <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Verify email</div>
+          <h1 className="mt-2.5 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] sm:text-[48px]">
+            Check your inbox.
+          </h1>
+          <p className="mt-3.5 text-[17px]">
+            Enter the 6-digit code sent to{' '}
+            <span className="font-extrabold">{user?.email || 'your email'}</span>
           </p>
         </div>
 
-        {/* Dynamic Status Callouts */}
-        {error && (
-          <div className="p-3 rounded-xl bg-red-50/60 border border-red-100 text-red-600 text-xs font-semibold flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
-            {error}
+        <div className="mt-8 rounded-[36px] bg-white p-6 sm:p-10">
+          <div className="mb-6 flex justify-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#FFEAF4]">
+              <MailCheck className="h-7 w-7 text-[#C71E7B]" />
+            </span>
           </div>
-        )}
 
-        {resent && (
-          <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 text-emerald-600 text-xs font-semibold flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
-            Code sent successfully!
-          </div>
-        )}
+          {error && (
+            <div className="mb-[18px] flex items-center gap-2 rounded-[14px] border-2 border-[#FF4FA3]/30 bg-[#FFEAF4] px-4 py-3 text-[13px] font-bold text-[#C71E7B]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C71E7B]" />
+              {error}
+            </div>
+          )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          
-          {/* OTP Input Module */}
-          <div className="space-y-1.5 relative group">
-            <label className="text-[10px] font-extrabold text-neutral-400 group-focus-within:text-neutral-950 tracking-widest transition-colors duration-200">
-              Verification Code
+          {resent && (
+            <div className="mb-[18px] flex items-center gap-2 rounded-[14px] border-2 border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] font-bold text-emerald-700">
+              <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-emerald-500" />
+              A new code has been sent to your email.
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="grid gap-[18px]">
+            <label className="block min-w-0">
+              <span className="mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]">Verification code</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                placeholder="000000"
+                className={`${inputClass} text-center text-lg font-bold tracking-[0.5em]`}
+              />
             </label>
-            <input
-              type="text"
-              maxLength={6}
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              placeholder="000000"
-              className="w-full bg-transparent border-b-2 tracking-[0.5em] text-center border-neutral-100 focus:border-neutral-950 py-2.5 text-lg text-neutral-900 placeholder-neutral-200 outline-none transition-all duration-200 font-bold"
-            />
-          </div>
 
-          {/* Action Row Submit Structure */}
-          <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-            
             <button
               type="submit"
               disabled={loading || otp.length !== 6}
-              className="bg-neutral-950 hover:bg-neutral-900 disabled:bg-neutral-100 text-white disabled:text-neutral-400 font-bold text-xs tracking-widest px-8 py-4 rounded-xl transition-all duration-200 active:scale-[0.99] disabled:pointer-events-none group inline-flex items-center gap-3 w-full sm:w-auto justify-center"
+              className="rounded-full bg-[#FF4FA3] px-4 py-4 text-center text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? (
-                <>
-                  <svg className="animate-spin h-3 w-3 text-neutral-400" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                  </svg>
-                  Verifying...
-                </>
-              ) : (
-                <>
-                  Verify
-                  <span className="text-fuchsia-500 transition-transform group-hover:translate-x-1 duration-150">→</span>
-                </>
-              )}
+              {loading ? 'Verifying...' : 'Verify'}
             </button>
 
-            {/* Resend Logic Anchor */}
-            <div className="flex flex-col items-start sm:items-end gap-0.5">
-              <span className="text-neutral-400 text-xs font-light">Didn't receive the code?</span>
+            <div className="text-center text-[14px] text-[#0B1E6B]">
+              Didn&apos;t receive the code?{' '}
               <button
                 type="button"
                 onClick={handleResend}
-                className="text-xs font-bold text-neutral-950 border-b border-neutral-950 pb-0.5 hover:text-fuchsia-600 hover:border-fuchsia-600 transition-all duration-150 mt-1"
+                className="font-extrabold text-[#C71E7B] hover:underline"
               >
-                Resend Code
+                Resend code
               </button>
             </div>
 
-          </div>
-
-        </form>
-
+            <div className="text-center text-[14px] text-[#0B1E6B]">
+              Wrong account?{' '}
+              <Link to="/login" className="font-extrabold text-[#C71E7B] hover:underline">
+                Back to login
+              </Link>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

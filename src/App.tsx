@@ -4,8 +4,7 @@ import ProtectedRoute from './auth/ProtectedRoute';
 
 // Auth pages
 import Login from './pages/auth/Login';
-import SignupTalent from './pages/auth/SignupTalent';
-import SignupRecruiter from './pages/auth/SignupRecruiter';
+import Signup from './pages/auth/Signup';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import VerifyEmail from './pages/auth/VerifyEmail';
 import VerifyEmailNotice from './pages/auth/VerifyEmailNotice';
@@ -88,8 +87,8 @@ function App() {
           {/* Public routes */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={!isAuthenticated ? <Login /> : (!user?.isEmailVerified ? <Navigate to="/verify-email-otp" /> : <Navigate to={`/dashboard/${user?.role?.toLowerCase()}`} />)} />
-          <Route path="/signup/talent" element={!isAuthenticated ? <SignupTalent /> : (!user?.isEmailVerified ? <Navigate to="/verify-email-otp" /> : <Navigate to="/dashboard/talent" />)} />
-          <Route path="/signup/recruiter" element={!isAuthenticated ? <SignupRecruiter /> : (!user?.isEmailVerified ? <Navigate to="/verify-email-otp" /> : <Navigate to="/dashboard/recruiter" />)} />
+          <Route path="/signup/talent" element={!isAuthenticated ? <Signup /> : (!user?.isEmailVerified ? <Navigate to="/verify-email-otp" /> : <Navigate to="/dashboard/talent" />)} />
+          <Route path="/signup/recruiter" element={!isAuthenticated ? <Signup /> : (!user?.isEmailVerified ? <Navigate to="/verify-email-otp" /> : <Navigate to="/dashboard/recruiter" />)} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/verify-email-otp" element={<VerifyEmailOtp />} />

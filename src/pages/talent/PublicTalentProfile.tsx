@@ -1,24 +1,93 @@
-import { useEffect, useState, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, ExternalLink, Play, Plus, X } from 'lucide-react';
 import { getPublicProfile } from '../../api/talent.api';
+import AudioPlayer from '../../components/AudioPlayer';
+import { getPlans } from '../../api/plans.api';
 import { useAuthStore } from '../../store/authStore';
 
-import {
-  FaTheaterMasks,
-  FaVideo,
-  FaFilm,
-  FaMicrophone,
-  FaPaintBrush,
-  FaCamera,
-  FaMusic,
-  FaPlay,
-  FaPause,
-  FaVolumeUp,
-  FaVolumeMute,
-  IconType,
-} from 'react-icons/fa';
-import { FaPersonDress } from 'react-icons/fa6';
+interface Plan {
+  id: string;
+  name: string;
+  maxPhotos: number;
+  maxVideos: number;
+  maxAudios: number;
+}
 
+interface MediaItem {
+  id: string;
+  type: string;
+  url: string | null;
+  videoLink: string | null;
+  title: string | null;
+  caption: string | null;
+}
+
+interface AttributeItem {
+  id: string;
+  categoryId: string;
+  key: string;
+  value: string;
+}
+
+interface PublicProfile {
+  id: string;
+  username: string;
+  firstName: string | null;
+  lastName: string | null;
+  image: string | null;
+  nationality: { name: string } | null;
+  subscription: { status: string; plan: Plan | null } | null;
+  email: string | null;
+  phone: string | null;
+  talentProfile: {
+    bioDescription: string | null;
+    description: string | null;
+    skillDescription: string | null;
+    gender: string | null;
+    dob: string | null;
+    age: number | null;
+    height: string | null;
+    weight: string | null;
+    chest: string | null;
+    waist: string | null;
+    shoeSize: string | null;
+    hairColor: string | null;
+    hairType: string | null;
+    hairLength: string | null;
+    eyeColor: string | null;
+    bodyStructure: string | null;
+    tattoo: string | null;
+    tattooComment: string | null;
+    whatsappNo: string | null;
+    contactNumber: string | null;
+    contactEmail: string | null;
+    views: number;
+    city: { name: string; country: { name: string } | null } | null;
+    ethnicity: { name: string } | null;
+    categories: { categoryId: string; category: { id: string; name: string } }[];
+    languages: { language: { name: string } }[];
+    dialects: { dialect: { name: string } }[];
+    attributes: AttributeItem[];
+    media: MediaItem[];
+    careerHistory: { id: string; title: string; description: string | null; startDate: string | null; endDate: string | null }[];
+    courses: { id: string; title: string; institution: string | null; year: number | null }[];
+  } | null;
+}
+
+type VideoKind = 'youtube' | 'vimeo' | 'file' | 'image' | 'other';
+
+interface VideoItem {
+  id: string;
+  kind: VideoKind;
+  src: string;
+  title: string | null;
+  thumb: string | null; // preview image; file videos preview themselves
+  duration: number | null; // seconds, when known
+}
+
+const UNLIMITED = 999;
+const TOP_CATEGORY_CHIPS = 3;
 
 const getYoutubeId = (url: string | null | undefined): string | null => {
   const m = (url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
@@ -33,118 +102,85 @@ const getVimeoId = (url: string | null | undefined): string | null => {
 const isDirectVideoUrl = (url: string | null | undefined): boolean =>
   /\.(mp4|webm|ogg|m4v|mov|ogv)(\?.*)?$/i.test((url || '').trim());
 
+// A few legacy rows hold an image (or a non-web format) under a video type.
+const isImageUrl = (url: string | null | undefined): boolean =>
+  /\.(jpe?g|jfif|png|webp|gif|avif|bmp)(\?.*)?$/i.test((url || '').trim());
 
-function AudioCard({ src, title }: { src: string; title?: string }) {
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(1);
-  const [showVolume, setShowVolume] = useState(false);
-  const [progress, setProgress] = useState(0);
+const titleCase = (raw: string | null | undefined) =>
+  (raw || '').trim().replace(/\b\w/g, (c) => c.toUpperCase());
 
-  useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    const handlePlay = () => setPlaying(true);
-    const handlePause = () => setPlaying(false);
-    const handleTime = () => {
-      if (a.duration) setProgress((a.currentTime / a.duration) * 100);
-    };
-    a.addEventListener('play', handlePlay);
-    a.addEventListener('pause', handlePause);
-    a.addEventListener('timeupdate', handleTime);
-    return () => {
-      a.removeEventListener('play', handlePlay);
-      a.removeEventListener('pause', handlePause);
-      a.removeEventListener('timeupdate', handleTime);
-    };
-  }, []);
+const formatTime = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
-  useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = volume;
-  }, [volume]);
+const toNumber = (raw: string | null | undefined): number | null => {
+  const n = parseFloat(raw ?? '');
+  return Number.isFinite(n) ? n : null;
+};
 
-  const togglePlay = () => {
-    const a = audioRef.current;
-    if (!a) return;
-    if (a.paused) a.play();
-    else a.pause();
-  };
+// Measurements are stored as plain numbers; the profile form labels them Height (cm), Weight (kg), Shoe Size (EU).
+const withUnit = (raw: string | null | undefined, unit: string): string | null => {
+  const value = (raw ?? '').trim();
+  if (!value) return null;
+  return /^\d+(\.\d+)?$/.test(value) ? `${value} ${unit}` : value;
+};
 
-  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
-    const a = audioRef.current;
-    const bar = progressRef.current;
-    if (!a || !bar || !a.duration) return;
-    const rect = bar.getBoundingClientRect();
-    const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
-    a.currentTime = ratio * a.duration;
-    setProgress(ratio * 100);
-  };
+const calcAge = (dob: string | null | undefined): number | null => {
+  if (!dob) return null;
+  const born = new Date(dob);
+  if (isNaN(born.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - born.getFullYear();
+  const monthDiff = today.getMonth() - born.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < born.getDate())) age--;
+  return age >= 0 && age < 150 ? age : null;
+};
 
-  return (
-    <div className="relative w-full">
-      <audio ref={audioRef} src={src} preload="metadata" className="hidden" />
-      {title && (
-        <p className="text-[10px] font-black text-stone-800 font-mono truncate mb-1.5">{title}</p>
-      )}
-      <div className="flex items-center gap-2 bg-white border-2 border-[#008dc9] rounded-xl px-2 py-1.5 shadow-sm">
-        <button
-          type="button"
-          onClick={togglePlay}
-          className="w-8 h-8 shrink-0 rounded-full bg-[#008dc9] text-white flex items-center justify-center hover:bg-[#ff24b0] transition-colors cursor-pointer"
-          aria-label={playing ? 'Pause' : 'Play'}
-        >
-          {playing ? <FaPause className="text-[10px]" /> : <FaPlay className="text-[10px] ml-0.5" />}
-        </button>
+// Same format as the talent pool cards (BrowseTalents shortId).
+const shortId = (id: string) => `YC${id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
 
-        <div
-          ref={progressRef}
-          onClick={handleSeek}
-          className="flex-1 h-2 bg-stone-200 rounded-full overflow-hidden cursor-pointer group relative"
-          role="slider"
-          aria-label="Seek"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(progress)}
-        >
-          <div className="h-full bg-[#ff24b0] rounded-full" style={{ width: `${progress}%` }} />
-          <div className="absolute top-[4px] bottom-0 w-2 h-2 rounded-full bg-[#ff24b0] shadow ring-2 ring-white -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity" style={{ left: `calc(${progress}% - 5px)` }} />
-        </div>
+// Only tag-style text ("Runway walking, Posing, Commercial acting") becomes chips; sentences stay a paragraph.
+const splitSkills = (raw: string): string[] | null => {
+  const parts = raw.replace(/\.\s*$/, '').split(/[,;\n]+/).map((p) => p.trim()).filter(Boolean);
+  const looksLikeList = parts.length >= 2 && parts.every((p) => p.length <= 30 && !/[.!?]/.test(p));
+  return looksLikeList ? parts : null;
+};
 
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setShowVolume((v) => !v)}
-            onMouseEnter={() => setShowVolume(true)}
-            className="w-8 h-8 shrink-0 flex items-center justify-center text-stone-600 hover:text-[#008dc9] transition-colors cursor-pointer"
-            aria-label="Volume"
-          >
-            {volume === 0 ? <FaVolumeMute className="text-sm" /> : <FaVolumeUp className="text-sm" />}
-          </button>
-          {showVolume && (
-            <div
-              className="absolute bottom-full mb-2 right-0 z-50 bg-white border-2 border-[#008dc9] rounded-lg p-2 shadow-xl flex items-center justify-center"
-              onMouseLeave={() => setShowVolume(false)}
-            >
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
-                value={volume}
-                onChange={(e) => setVolume(Number(e.target.value))}
-                style={{ writingMode: 'vertical-lr', direction: 'rtl', height: '88px', accentColor: '#008dc9' }}
-                className="cursor-pointer"
-                aria-label="Volume slider"
-              />
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
+const ATTRIBUTE_LABELS: Record<string, string> = {
+  singing_language: 'Singing Language',
+  style_of_songs: 'Style of Songs',
+  singer_individual_or_band: 'Individual or Band',
+  style_of_dance: 'Style of Dance',
+  dancer_individual_or_band: 'Individual or Band',
+  camera_worked_on: 'Cameras Worked On',
+  photography_types: 'Photography Types',
+  director_types_of_project: 'Types of Projects',
+  director_assistant_level: 'Role Level',
+  cinematographer_cameras: 'Cameras Worked On',
+  cinematographer_project_types: 'Types of Projects',
+  makeup_project_types: 'Types of Projects',
+  makeup_or_hairstylist: 'Specialization',
+  voiceover_project_types: 'Types of Projects',
+  voiceover_role_type: 'Role Type',
+};
 
+// Used only when an attribute's categoryId is not among the talent's current categories.
+const ATTRIBUTE_CATEGORY_FALLBACK: Record<string, string> = {
+  singing_language: 'Singers',
+  style_of_songs: 'Singers',
+  singer_individual_or_band: 'Singers',
+  style_of_dance: 'Dancers',
+  dancer_individual_or_band: 'Dancers',
+  camera_worked_on: 'Photographers',
+  photography_types: 'Photographers',
+  director_types_of_project: 'Directors',
+  director_assistant_level: 'Directors',
+  cinematographer_cameras: 'Cinematographers / Videographers',
+  cinematographer_project_types: 'Cinematographers / Videographers',
+  makeup_project_types: 'Makeup & Hairstylists',
+  makeup_or_hairstylist: 'Makeup & Hairstylists',
+  voiceover_project_types: 'MC/RJ/VJ/Voice Over',
+  voiceover_role_type: 'MC/RJ/VJ/Voice Over',
+};
 
 const ATTRIBUTE_VALUE_LABELS: Record<string, Record<string, string>> = {
   makeup_or_hairstylist: {
@@ -161,735 +197,1051 @@ const ATTRIBUTE_VALUE_LABELS: Record<string, Record<string, string>> = {
     tv_presenter: 'TV Presenter',
   },
 };
-// Maps each raw attribute key -> { category, subGroup? }
-// subGroup is the sub-heading shown under the category (e.g. "Types of Project").
-// Omit subGroup for keys that render as direct features under the category.
-const KEY_CONFIG: Record<string, { category: string; subGroup?: string }> = {
-  singing_language: { category: 'Singers', subGroup: 'Singing Language' },
-  style_of_songs: { category: 'Singers', subGroup: 'Style of Songs' },
-  singer_individual_or_band: { category: 'Singers' }, // direct feature, no sub-group
 
-  style_of_dance: { category: 'Dancers', subGroup: 'Style of Dance' },
-  dancer_individual_or_band: { category: 'Dancers' },
-
-  camera_worked_on: { category: 'Photographers', subGroup: 'Camera Worked On' },
-  photography_types: { category: 'Photographers', subGroup: 'Types of Project' },
-
-  director_types_of_project: { category: 'Directors', subGroup: 'Types of Project' },
-  director_assistant_level: { category: 'Directors', subGroup: 'Role Level' },
-
-  cinematographer_cameras: { category: 'Cinematographers / Videographers', subGroup: 'Camera Worked On' },
-  cinematographer_project_types: { category: 'Cinematographers / Videographers', subGroup: 'Types of Project' },
-
-  makeup_project_types: { category: 'Makeup & Hairstylists', subGroup: 'Types of Project' },
-  makeup_or_hairstylist: { category: 'Makeup & Hairstylists' },
-
-  voiceover_project_types: { category: 'MC/RJ/VJ/Voice Over', subGroup: 'Types of Project' },
-  voiceover_role_type: { category: 'MC/RJ/VJ/Voice Over' },
-};
-
-const CATEGORY_ICONS_PROFILE: Record<string, IconType> = {
-  'Singers': FaMusic,
-  'Dancers': FaPersonDress,
-  'Photographers': FaCamera,
-  'Directors': FaFilm,
-  'Cinematographers / Videographers': FaVideo,
-  'Makeup & Hairstylists': FaPaintBrush,
-  'MC/RJ/VJ/Voice Over': FaMicrophone,
-};
-const DEFAULT_CATEGORY_ICON_PROFILE: IconType = FaTheaterMasks;
 // Fields where: 0 = not present/not answered, 1 = Individual, >1 = Band/Troupe
 const INDIVIDUAL_OR_GROUP_FIELDS: Record<string, { individual: string; group: string }> = {
   singer_individual_or_band: { individual: 'Individual', group: 'Band' },
   dancer_individual_or_band: { individual: 'Individual', group: 'Troupe' },
 };
 
-const humanizeToken = (token: string) =>
-  token
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-
 const formatAttributeValue = (key: string, rawValue: string): string | null => {
-  if (!rawValue) return null;
+  const raw = (rawValue || '').trim();
+  if (!raw) return null;
 
-  // Special numeric-coded fields: 0 = not present, 1 = Individual, >1 = group
   const groupConfig = INDIVIDUAL_OR_GROUP_FIELDS[key];
-  if (groupConfig && /^\d+$/.test(rawValue.trim())) {
-    const num = parseInt(rawValue.trim(), 10);
+  if (groupConfig && /^\d+$/.test(raw)) {
+    const num = parseInt(raw, 10);
     if (num === 0) return null; // "0 mean not show (not present)"
-    if (num === 1) return groupConfig.individual;
-    return groupConfig.group; // any value > 1
+    return num === 1 ? groupConfig.individual : groupConfig.group;
   }
 
-  const tokens = rawValue.split(',').map((v) => v.trim()).filter(Boolean);
   const labelMap = ATTRIBUTE_VALUE_LABELS[key];
+  const formatted = raw
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean)
+    .map((token) => labelMap?.[token.toLowerCase()] || titleCase(token));
 
-  const formatted = tokens.map((token) => {
-    if (labelMap?.[token.toLowerCase()]) return labelMap[token.toLowerCase()];
-    return humanizeToken(token);
-  });
-
-  return formatted.join(', ');
+  return formatted.length ? formatted.join(', ') : null;
 };
-type FeatureGroups = Record<string,
-  {
-    direct: { key: string; value: string }[]; // features with no subGroup
-    subGroups: Record<string, { key: string; value: string }[]>; // subGroup label -> features
-  }
->;
 
-const groupAttributesByCategory = (attributes: any[]): FeatureGroups => {
-  const groups: FeatureGroups = {};
-
-  for (const attr of attributes) {
-    const displayValue = formatAttributeValue(attr.key, attr.value);
-    if (displayValue === null) continue;
-
-    const config = KEY_CONFIG[attr.key] || { category: 'Other' };
-    if (!groups[config.category]) groups[config.category] = { direct: [], subGroups: {} };
-
-    const values = displayValue.split(',').map(v => v.trim()).filter(Boolean);
-
-    if (config.subGroup) {
-      if (!groups[config.category].subGroups[config.subGroup]) {
-        groups[config.category].subGroups[config.subGroup] = [];
-      }
-      values.forEach(v => groups[config.category].subGroups[config.subGroup].push({ key: attr.key, value: v }));
-    } else {
-      values.forEach(v => groups[config.category].direct.push({ key: attr.key, value: v }));
-    }
-  }
-
-  return groups;
+const toVideoItem = (m: MediaItem): VideoItem | null => {
+  const src = (m.videoLink || m.url || '').trim();
+  if (!src) return null;
+  const kind: VideoKind = getYoutubeId(src)
+    ? 'youtube'
+    : getVimeoId(src)
+      ? 'vimeo'
+      : isDirectVideoUrl(src) || !/^https?:\/\//i.test(src)
+        ? 'file'
+        : isImageUrl(src)
+          ? 'image'
+          : 'other';
+  return { id: m.id, kind, src, title: (m.title || m.caption || '').trim() || null, thumb: null, duration: null };
 };
+
+const VIDEO_TYPE_LABEL: Record<VideoKind, string> = {
+  youtube: 'YouTube',
+  vimeo: 'Vimeo',
+  file: 'Uploaded',
+  image: 'Image file',
+  other: 'Link',
+};
+
+const telHref = (raw: string) => `tel:${raw.replace(/[^\d+]/g, '')}`;
+
+// Plans rarely change: fetch once per page load and reuse across profile views.
+let plansCache: Plan[] | null = null;
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+
+function VideoSurface({ item, onDuration }: { item: VideoItem; onDuration?: (id: string, seconds: number) => void }) {
+  if (item.kind === 'youtube') {
+    return (
+      <img
+        src={`https://i.ytimg.com/vi/${getYoutubeId(item.src)}/hqdefault.jpg`}
+        alt=""
+        loading="lazy"
+        className="absolute inset-0 block h-full w-full object-cover"
+      />
+    );
+  }
+  if (item.kind === 'vimeo' && item.thumb) {
+    return <img src={item.thumb} alt="" loading="lazy" className="absolute inset-0 block h-full w-full object-cover" />;
+  }
+  if (item.kind === 'file') {
+    return (
+      <video
+        src={item.src}
+        preload="metadata"
+        muted
+        playsInline
+        tabIndex={-1}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        onLoadedMetadata={(e) => {
+          const seconds = e.currentTarget.duration;
+          if (Number.isFinite(seconds) && seconds > 0) onDuration?.(item.id, seconds);
+        }}
+      />
+    );
+  }
+  if (item.kind === 'image') {
+    return <img src={item.src} alt="" loading="lazy" className="absolute inset-0 block h-full w-full object-cover" />;
+  }
+  // Icon and label sit clear of the play button, which is centred on the tile.
+  return (
+    <span className="absolute inset-0 bg-[#0B1E6B] text-white">
+      <ExternalLink className="absolute left-1/2 top-[calc(50%-56px)] h-7 w-7 -translate-x-1/2" />
+      <span className="absolute inset-x-3 top-[calc(50%+44px)] truncate text-center text-[13px] font-bold text-[#FFD1E8]">Preview not available</span>
+    </span>
+  );
+}
+
+const PlayBadge = ({ size, top = '50%' }: { size: number; top?: string }) => (
+  <span
+    className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF4FA3] text-[#0B1E6B]"
+    style={{ width: size, height: size, left: '50%', top }}
+  >
+    <Play style={{ width: size * 0.44, height: size * 0.44, marginLeft: size * 0.08 }} fill="currentColor" />
+  </span>
+);
+
+const navPill = (active: boolean) =>
+  `rounded-full border-2 px-[18px] py-[9px] text-[13px] font-bold transition-colors ${
+    active
+      ? 'border-[#FF4FA3] bg-[#FF4FA3] text-[#0B1E6B]'
+      : 'border-[#0B1E6B] bg-white text-[#0B1E6B] hover:border-[#FF4FA3]'
+  }`;
+
+const detailTile = 'rounded-2xl bg-[#FFEAF4] px-4 py-3.5';
+const tileLabel = 'text-[12px] font-bold text-[#4A5588]';
+const tileValue = 'mt-[3px] text-[16px] font-extrabold text-[#0B1E6B] [overflow-wrap:anywhere]';
+const sectionHeading = 'm-0 font-grotesque text-[24px] font-extrabold leading-tight text-[#0B1E6B]';
+const overlayButton =
+  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF4FA3] text-[#0B1E6B] transition hover:brightness-95 min-[561px]:h-[50px] min-[561px]:w-[50px]';
 
 const PublicTalentProfile = () => {
   const { username } = useParams<{ username: string }>();
-  const [profile, setProfile] = useState<any>(null);
+  const { user } = useAuthStore();
+
+  const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState('Photos');
-  const [showAllHistory, setShowAllHistory] = useState(false);
-  const [showAllCourses, setShowAllCourses] = useState(false);
-  const [showAllPortfolio, setShowAllPortfolio] = useState(false);
-  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
-  const { user } = useAuthStore();
-  const isRecruiter = user?.role === 'RECRUITER';
+  const [castIndex, setCastIndex] = useState(0);
+  const [lightbox, setLightbox] = useState<number | null>(null);
+  const [video, setVideo] = useState<{ item: VideoItem; title: string; typeLabel: string } | null>(null);
+  const [vimeoMeta, setVimeoMeta] = useState<Record<string, { thumb: string | null; duration: number | null }>>({});
+  const [fileDurations, setFileDurations] = useState<Record<string, number>>({});
+  const [topPlan, setTopPlan] = useState<Plan | null>(null);
+  const [activeSection, setActiveSection] = useState('');
 
-  const hasFetched = useRef(false);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  // Guarded by username so React StrictMode's double effect run does not count two profile views.
+  const fetchedFor = useRef<string | null>(null);
+
+  // The section link the visitor last clicked. It keeps the highlight while the page glides to
+  // its section and for as long as that section is the one being read, so the links in between
+  // do not flash on the way and a section shown beside another can still be highlighted.
+  const navLockRef = useRef<string | null>(null);
+  const navQuietTimer = useRef(0);
+  const navJump = useRef<(id: string) => void>(() => {});
 
   useEffect(() => {
-    if (!username) return;
-    if (hasFetched.current) return;
-    hasFetched.current = true;
+    if (fetchedFor.current === username) return;
+    fetchedFor.current = username;
+
+    setProfile(null);
+    setError('');
+    setLoading(true);
+    setCastIndex(0);
+    setLightbox(null);
+    setVideo(null);
+    setVimeoMeta({});
+    setFileDurations({});
+    setActiveSection('');
+
+    if (!username) {
+      setError('Profile not found');
+      setLoading(false);
+      return;
+    }
 
     getPublicProfile(username)
-      .then(res => setProfile(res.data.data))
-      .catch(() => setError('Profile not found or invalid username'))
+      .then((res) => {
+        if (res.data?.data) setProfile(res.data.data);
+        else setError('Profile not found');
+      })
+      .catch(() => setError('Profile not found'))
       .finally(() => setLoading(false));
   }, [username]);
 
-  const calculateAge = (dob: string) => {
-    if (!dob) return '—';
-    const birthDate = new Date(dob);
-    const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const m = today.getMonth() - birthDate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
-    return age;
-  };
+  // Tab title follows the talent; put the previous title back when leaving the page.
+  useEffect(() => {
+    if (!profile) return;
+    const previousTitle = document.title;
+    const displayName = [profile.firstName, profile.lastName].filter((n) => n && n.trim()).join(' ').trim() || profile.username;
+    document.title = `${displayName} — Yoocasta`;
+    return () => {
+      document.title = previousTitle;
+    };
+  }, [profile]);
 
-  const formatTalentId = (id: any) => {
-    if (!id) return '—';
-    const strId = String(id);
-    const lastEight = strId.slice(-8);
-    return `YC${lastEight}`;
-  };
+  const tp = profile?.talentProfile ?? null;
+  const media = tp?.media ?? [];
 
-  const filterPortfolio = (type: string) => {
-    if (!profile?.talentProfile?.media) return [];
-    return profile.talentProfile.media.filter((m: any) => {
-      if (type === 'Photos') return m.type === 'IMAGE';
-      if (type === 'Videos') return m.type === 'ACTING_VIDEO' || m.type === 'VIDEO_LINK' || m.type === 'VIDEO';
-      if (type === 'Casting') return m.type === 'CASTING_VIDEO';
-      if (type === 'Audio') return m.type === 'AUDIO';
-      return false;
+  const photos = media.filter((m) => m.type === 'IMAGE' && m.url);
+  const audios = media.filter((m) => m.type === 'AUDIO' && m.url);
+  const castingVideos = useMemo(
+    () => media.filter((m) => m.type === 'CASTING_VIDEO').map(toVideoItem).filter((v): v is VideoItem => v !== null),
+    [profile] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const videos = useMemo(
+    () => media.filter((m) => ['ACTING_VIDEO', 'VIDEO_LINK', 'VIDEO'].includes(m.type)).map(toVideoItem).filter((v): v is VideoItem => v !== null),
+    [profile] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  // Vimeo has no thumbnail URL we can build ourselves, so ask its public API once per video.
+  useEffect(() => {
+    let active = true;
+    videos
+      .filter((v) => v.kind === 'vimeo' && !vimeoMeta[v.id])
+      .forEach(async (v) => {
+        let meta: { thumb: string | null; duration: number | null } = { thumb: null, duration: null };
+        try {
+          const res = await fetch(`https://vimeo.com/api/v2/video/${getVimeoId(v.src)}.json`);
+          if (res.ok) {
+            const [data] = await res.json();
+            meta = { thumb: data?.thumbnail_large || null, duration: toNumber(String(data?.duration ?? '')) };
+          }
+        } catch {
+          // Keep the placeholder tile when Vimeo cannot be reached.
+        }
+        if (active) setVimeoMeta((prev) => ({ ...prev, [v.id]: meta }));
+      });
+    return () => {
+      active = false;
+    };
+  }, [videos]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    let active = true;
+    const apply = (plans: Plan[]) => {
+      const top = plans.reduce<Plan | null>((best, p) => (!best || p.maxPhotos > best.maxPhotos ? p : best), null);
+      if (active) setTopPlan(top);
+    };
+    if (plansCache) apply(plansCache);
+    else {
+      getPlans()
+        .then((res) => {
+          plansCache = Array.isArray(res.data?.data) ? res.data.data : [];
+          apply(plansCache);
+        })
+        .catch(() => {}); // Without plans we simply show every photo.
+    }
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const overlayOpen = lightbox !== null || video !== null;
+
+  // Lock page scroll and move focus into the overlay while it is open. Keyed on open/closed
+  // only, so paging through photos does not re-capture "hidden" as the overflow to restore.
+  useEffect(() => {
+    if (!overlayOpen) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeBtnRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
+    };
+  }, [overlayOpen]);
+
+  useEffect(() => {
+    if (!overlayOpen) return;
+    document.querySelectorAll('audio').forEach((a) => a.pause());
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightbox(null);
+        setVideo(null);
+      } else if (lightbox !== null && e.key === 'ArrowRight') {
+        setLightbox((lightbox + 1) % photos.length);
+      } else if (lightbox !== null && e.key === 'ArrowLeft') {
+        setLightbox((lightbox - 1 + photos.length) % photos.length);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [overlayOpen, lightbox, photos.length]);
+
+  // Sections the jump links point at; only the ones this profile actually has.
+  const career = tp?.careerHistory ?? [];
+  const courses = tp?.courses ?? [];
+  const bio = (tp?.bioDescription || tp?.description || '').trim();
+  const skills = (tp?.skillDescription || '').trim();
+  const skillTags = skills ? splitSkills(skills) : null;
+  const categories = tp?.categories ?? [];
+
+  const attributeGroups = (() => {
+    const nameById = new Map(categories.map((c) => [c.categoryId, c.category.name]));
+    const orderOf = (name: string) => {
+      const i = categories.findIndex((c) => c.category.name === name);
+      return i === -1 ? categories.length : i;
+    };
+    const rowsByCategory = new Map<string, { label: string; value: string }[]>();
+    for (const attr of tp?.attributes ?? []) {
+      const value = formatAttributeValue(attr.key, attr.value);
+      if (!value) continue;
+      const category = nameById.get(attr.categoryId) || ATTRIBUTE_CATEGORY_FALLBACK[attr.key] || 'Other';
+      if (!rowsByCategory.has(category)) rowsByCategory.set(category, []);
+      rowsByCategory.get(category)!.push({ label: ATTRIBUTE_LABELS[attr.key] || titleCase(attr.key.replace(/_/g, ' ')), value });
+    }
+    return [...rowsByCategory.entries()]
+      .map(([category, rows]) => ({ category, rows }))
+      .sort((a, b) => orderOf(a.category) - orderOf(b.category));
+  })();
+
+  const sections = [
+    { id: 'photos', label: 'Photos', show: photos.length > 0 },
+    { id: 'videos', label: 'Videos', show: videos.length > 0 },
+    { id: 'audios', label: 'Audios', show: audios.length > 0 },
+    { id: 'special-skills', label: 'Special skills', show: !!skills },
+    { id: 'experience', label: 'Experience', show: career.length > 0 },
+    { id: 'course', label: 'Course', show: courses.length > 0 },
+    { id: 'professional-details', label: 'Professional details', show: attributeGroups.length > 0 },
+  ].filter((s) => s.show);
+  const sectionsKey = sections.map((s) => s.id).join('|');
+
+  // Highlight the jump link of the section that is being read. Positions are measured on every
+  // scroll, so the highlight always reflects where the sections really are.
+  useEffect(() => {
+    if (!profile) return;
+    const ids = sectionsKey.split('|').filter(Boolean);
+    let frame = 0;
+    let gliding = false; // the page is still moving to a link that was just clicked
+    const settle = () => {
+      window.clearTimeout(navQuietTimer.current);
+      navQuietTimer.current = 0;
+      gliding = false;
+      schedule();
+    };
+    const update = () => {
+      frame = 0;
+      if (gliding) return;
+      const items = ids
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => !!el)
+        .map((el) => {
+          const rect = el.getBoundingClientRect();
+          return { el, id: el.id, top: rect.top, bottom: rect.bottom };
+        });
+      if (items.length === 0) return;
+      // A section counts as current once its top sits just under the sticky header, which is
+      // also where a clicked link puts it.
+      const line = (parseFloat(getComputedStyle(items[0].el).scrollMarginTop) || 0) + 48;
+      // Sections shown side by side start on the same line. Each such line is one row, read
+      // left to right: the row's current section is the first one that still reaches past the line.
+      const rows: { top: number; ids: string[] }[] = [];
+      items.forEach(({ id, top }) => {
+        const last = rows[rows.length - 1];
+        if (last && top - last.top <= 8) last.ids.push(id);
+        else rows.push({ top, ids: [id] });
+      });
+      let row = rows[0];
+      for (const r of rows) if (r.top <= line) row = r;
+      // At the end of the page the last row can be on screen without ever reaching the top.
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atEnd) row = rows[rows.length - 1];
+      const reachesLine = (id: string) => (items.find((item) => item.id === id)?.bottom ?? 0) > line;
+      let current = row.ids.find(reachesLine) ?? row.ids[row.ids.length - 1];
+      const lock = navLockRef.current;
+      const locked = lock ? items.find((item) => item.id === lock) : undefined;
+      // Scrolling back a little after a jump shows the end of the previous section above it:
+      // the link is kept until its section has moved well down the screen.
+      const peeked = !!locked && locked.top > line && locked.top <= line + window.innerHeight * 0.2;
+      const inView = !!lock && row.ids.includes(lock) && (atEnd || reachesLine(lock));
+      if (lock && (peeked || inView)) current = lock;
+      else navLockRef.current = null;
+      setActiveSection(current);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    navJump.current = (id: string) => {
+      navLockRef.current = id;
+      gliding = true;
+      window.clearTimeout(navQuietTimer.current);
+      navQuietTimer.current = window.setTimeout(settle, 250);
+    };
+    const onScroll = () => {
+      if (gliding) {
+        window.clearTimeout(navQuietTimer.current);
+        navQuietTimer.current = window.setTimeout(settle, 250);
+      }
+      schedule();
+    };
+    const onResize = () => schedule();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => schedule());
+    schedule();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer?.observe(el);
     });
-  };
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      window.clearTimeout(navQuietTimer.current);
+      navJump.current = () => {};
+    };
+  }, [profile, sectionsKey]);
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#fdfbf7]">
-        <div className="relative">
-          <div className="w-16 h-16 border-4 border-[#008dc9] border-t-[#ff24b0] rounded-full animate-spin" />
-          <div className="absolute inset-0 flex items-center justify-center text-[10px] font-black font-mono text-[#008dc9]">GO</div>
-        </div>
-        <span className="mt-4 text-[9px] font-black  text-[#008dc9]/60  font-mono animate-pulse">
-          Rendering Creative Ecosystem...
-        </span>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-white px-5 py-20 font-jakarta text-[#0B1E6B]" role="status">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-[#FFD1E8] border-t-[#FF4FA3]" />
+        <span className="text-[14px] font-bold text-[#4A5588]">Loading profile…</span>
       </div>
     );
   }
 
-  if (error) {
+  if (error || !profile) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#fdfbf7] p-4">
-        <div className="bg-white border-4 border-[#008dc9] p-8 rotate-1 max-w-md text-center space-y-4 shadow-[8px_8px_0px_0px_#ff24b0]">
-          <span className="text-4xl block animate-bounce">⚡</span>
-          <p className="text-sm font-black text-[#008dc9] tracking-wider  font-mono bg-red-100 px-2 py-1 inline-block">
-            {error}
+      <div className="flex min-h-[60vh] items-center justify-center bg-white px-5 py-20 font-jakarta text-[#0B1E6B]">
+        <div className="w-full max-w-md rounded-[28px] border-2 border-[#0B1E6B] bg-[#FFEAF4] p-8 text-center">
+          <div className="font-grotesque text-[28px] font-extrabold leading-tight">Profile not found</div>
+          <p className="mt-2 text-[15px] leading-[1.6] text-[#4A5588]">
+            {error || 'This profile is unavailable.'} The link may be wrong, or the profile may have been removed.
           </p>
-          <Link to="/browse-talents" className="block text-[10px] font-black   bg-[#008dc9] text-white px-6 py-3 transition-transform active:scale-95 hover:-translate-y-0.5">
-            ← Return to Hub
+          <Link
+            to="/browse-talents"
+            className="mt-6 inline-block rounded-full bg-[#FF4FA3] px-6 py-3 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+          >
+            Back to Talent Pool
           </Link>
         </div>
       </div>
     );
   }
 
-  if (!profile) return null;
+  const name = [profile.firstName, profile.lastName].filter((n) => n && n.trim()).join(' ').trim() || profile.username;
+  const plan = profile.subscription?.status === 'ACTIVE' ? profile.subscription.plan : null;
+  const location = [tp?.city?.name, tp?.city?.country?.name].filter(Boolean).join(', ');
+  const categoryNames = categories.map((c) => c.category.name);
+  const hiddenCategoryCount = categoryNames.length - TOP_CATEGORY_CHIPS;
 
-  const tp = profile.talentProfile;
-  const planName = profile.subscription?.plan?.name || 'Basic';
+  const age = calcAge(tp?.dob) ?? tp?.age ?? null;
+  const personalTiles = [
+    { label: 'Age', value: age !== null ? `${age} years` : null },
+    { label: 'Gender', value: titleCase(tp?.gender) || null },
+    { label: 'Ethnicity', value: tp?.ethnicity?.name || null },
+    { label: 'Nationality', value: profile.nationality?.name || null },
+    { label: 'Speaks', value: (tp?.languages ?? []).map((l) => l.language.name).join(', ') || null },
+    { label: 'Dialects', value: (tp?.dialects ?? []).map((d) => d.dialect.name).join(', ') || null },
+  ];
+
+  const tattoo = (tp?.tattoo || '').trim();
+  const physicalTiles = [
+    { label: 'Height', value: withUnit(tp?.height, 'cm') },
+    { label: 'Weight', value: withUnit(tp?.weight, 'kg') },
+    { label: 'Eye color', value: titleCase(tp?.eyeColor) || null },
+    { label: 'Hair type', value: titleCase(tp?.hairType) || null },
+    { label: 'Hair color', value: titleCase(tp?.hairColor) || null },
+    { label: 'Hair length', value: titleCase(tp?.hairLength) || null },
+    { label: 'Body structure', value: titleCase(tp?.bodyStructure) || null },
+    { label: 'Chest', value: withUnit(tp?.chest, 'cm') },
+    { label: 'Waist', value: withUnit(tp?.waist, 'cm') },
+    { label: 'Shoe size', value: withUnit(tp?.shoeSize, 'EU') },
+    { label: 'Tattoos', value: tattoo ? (/^y(es)?$/i.test(tattoo) ? 'Yes' : /^n(o)?$/i.test(tattoo) ? 'No' : titleCase(tattoo)) : null },
+  ];
+  const tattooComment = (tp?.tattooComment || '').trim();
+
+  // Contact details are only sent by the API to internal ("Our Company") recruiters.
+  const whatsapp = (tp?.whatsappNo || '').trim();
+  const contacts = [
+    { label: 'Email', value: profile.email, href: profile.email ? `mailto:${profile.email}` : null, external: false },
+    { label: 'Phone', value: profile.phone, href: profile.phone ? telHref(profile.phone) : null, external: false },
+    { label: 'WhatsApp', value: whatsapp || null, href: whatsapp.replace(/\D/g, '').length >= 8 ? `https://wa.me/${whatsapp.replace(/\D/g, '')}` : null, external: true },
+    { label: 'Contact number', value: tp?.contactNumber || null, href: tp?.contactNumber ? telHref(tp.contactNumber) : null, external: false },
+    { label: 'Contact email', value: tp?.contactEmail || null, href: tp?.contactEmail ? `mailto:${tp.contactEmail}` : null, external: false },
+  ].filter((c) => c.value && c.value.trim());
+  const isGuest = !user;
+
+  const withThumbs = (list: VideoItem[]): VideoItem[] =>
+    list.map((v) => ({
+      ...v,
+      thumb: v.kind === 'vimeo' ? vimeoMeta[v.id]?.thumb ?? null : null,
+      duration: v.kind === 'vimeo' ? vimeoMeta[v.id]?.duration ?? null : v.kind === 'file' ? fileDurations[v.id] ?? null : null,
+    }));
+  const videoViews = withThumbs(videos);
+  const castingViews = withThumbs(castingVideos);
+
+  const recordFileDuration = (id: string, seconds: number) =>
+    setFileDurations((prev) => (prev[id] === seconds ? prev : { ...prev, [id]: seconds }));
+
+  const openVideo = (item: VideoItem, title: string, typeLabel: string) => setVideo({ item, title, typeLabel });
+  const stop = (e: MouseEvent) => e.stopPropagation();
+
+  // The gallery shows up to the largest plan's photo limit; anything beyond opens through View all.
+  const displayCap = topPlan && topPlan.maxPhotos < UNLIMITED ? topPlan.maxPhotos : Infinity;
+  const visiblePhotos = Number.isFinite(displayCap) ? photos.slice(0, displayCap) : photos;
+
+  const planPill = (count: number, limit: number | undefined, noun: string) => {
+    const capped = limit && limit < UNLIMITED && count <= limit ? ` of ${limit}` : '';
+    return `${plan ? `${plan.name} plan · ` : ''}${count}${capped} ${noun}`;
+  };
+
+  const upsell =
+    plan && topPlan && (plan.maxPhotos ?? 0) < topPlan.maxPhotos
+      ? `${topPlan.name} shows up to ${topPlan.maxPhotos}, with a View all button.`
+      : null;
+
+  const safeCastIndex = Math.min(castIndex, Math.max(castingViews.length - 1, 0));
+  const selectedCast = castingViews[safeCastIndex];
+  // Casting videos often share one generic caption ("Casting Video"); fall back to numbered self-tapes.
+  const castTitles = castingViews.map((v) => v.title?.trim() || '');
+  const castLabel = (i: number) => {
+    const t = castTitles[i];
+    const unique = t && t.toLowerCase() !== 'casting video' && castTitles.filter((x) => x.toLowerCase() === t.toLowerCase()).length === 1;
+    if (unique) return t;
+    return castingViews.length > 1 ? `Self-tape ${i + 1}` : 'Self-tape';
+  };
+  const videoTitle = (i: number) => videoViews[i].title || `Video ${i + 1}`;
+  const audioTitle = (i: number) => (audios[i].title || audios[i].caption || '').trim() || `Audio ${i + 1}`;
 
   return (
-    <div className="min-h-screen bg-[#fdfbf7] text-stone-900 selection:bg-[#ff24b0]/30 selection:text-stone-900 pb-32 relative overflow-hidden font-sans">
-      
-      {/* ABSTRACT AVANT-GARDE GRAPHIC LAYERS */}
-      <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-tr from-[#008dc9]/10 to-[#ff24b0]/10 blur-[120px] pointer-events-none -z-10" />
-      <div className="absolute bottom-[10%] right-[-5%] w-[40vw] h-[40vw] rounded-full bg-gradient-to-br from-[#ff24b0]/10 to-cyan-200/40 blur-[100px] pointer-events-none -z-10" />
-      
-      {/* BACKGROUND GRID PATTERN TO EMULATE A DESIGNER'S CANVAS */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#008dc905_1px,transparent_1px),linear-gradient(to_bottom,#008dc905_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none -z-10" />
+    <div className="bg-white font-jakarta text-[#0B1E6B]">
+      <section className="border-b-2 border-[#0B1E6B] bg-[#FFEAF4]">
+        <nav aria-label="Breadcrumb" className="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] py-4 text-[14px] font-bold">
+          <Link to="/" className="text-[#4A5588] transition-colors hover:text-[#0B1E6B]">Home</Link>
+          <span className="text-[#4A5588]"> / </span>
+          <Link to="/browse-talents" className="text-[#4A5588] transition-colors hover:text-[#0B1E6B]">Talent Pool</Link>
+          <span className="text-[#4A5588]"> / </span>
+          <span className="text-[#C71E7B]">{name}</span>
+        </nav>
+      </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-16 space-y-16 relative z-10">
-        
-        {/* ASYMMETRICAL EDITORIAL HERO CANVAS */}
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          
-          {/* STICKY LUXURY AVATAR WRAPPER */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-start lg:sticky lg:top-8">
-            <div className="relative group w-full max-w-[340px]">
-              {/* Brutalist Shadow Offset */}
-              <div className="absolute inset-0 bg-[#008dc9] rounded-[32px] translate-x-3 translate-y-3 transition-transform group-hover:translate-x-4 group-hover:translate-y-4 duration-300" />
-              
-              <div className="relative bg-white border-2 border-[#008dc9] rounded-[32px] p-3 shadow-sm overflow-hidden z-10">
+      <section>
+        <div className="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-9">
+          <div className="flex flex-wrap items-stretch gap-7">
+            {/* Photo card */}
+            <div className="flex min-w-[280px] flex-[0_1_380px] flex-col gap-4 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-[18px] shadow-[0_14px_40px_rgba(11,30,107,0.12)]">
+              <div className="relative flex min-h-[440px] flex-auto flex-col justify-end overflow-hidden rounded-[24px] border-[5px] border-[#FF4FA3] bg-[#0B1E6B]">
                 {profile.image ? (
-                  <img 
-                    src={profile.image} 
-                    alt={profile.firstName} 
-                    className="w-full aspect-[4/5] object-cover rounded-[24px] transition-all duration-700 ease-out" 
+                  <img
+                    src={profile.image}
+                    alt={name}
+                    className="absolute inset-0 block h-full w-full object-cover"
+                    style={{ objectPosition: '50% 25%' }}
                   />
                 ) : (
-                  <div className="w-full aspect-[4/5] bg-stone-100 text-stone-400 flex items-center justify-center font-black text-7xl font-display rounded-[24px]">
-                    {profile.firstName?.[0]}
+                  <div className="absolute inset-0 flex items-center justify-center font-grotesque text-[110px] font-extrabold text-white/70">
+                    {name.charAt(0).toUpperCase()}
                   </div>
                 )}
-                
-                {/* Float Badge */}
-                {profile.isVerified && (
-                  <div className="absolute bottom-6 right-6 bg-[#ff24b0] text-white font-mono text-[10px] font-black  px-3 py-1.5 rounded-full border-2 border-[#008dc9] shadow-md transform rotate-3">
-                    Verified ✓
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+                <span className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(11,30,107,0) 45%, rgba(11,30,107,0.96) 100%)' }} />
 
-          {/* HIGH-END TYPOGRAPHY & IDENTITY CORE */}
-          <div className="lg:col-span-7 space-y-8 text-center lg:text-left">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
-                <span className="font-sans text-[10px] font-black  text-[#ff24b0]  bg-[#ff24b0]/5 px-3 py-1 rounded-md border border-[#ff24b0]/20">
-                  {planName} Tier
-                </span>
-                <span className="font-sans text-[10px] font-bold text-stone-400">//@{profile.username}</span>
-              </div>
-              
-              <h1 className="text-4xl sm:text-6xl font-black tracking-tight  leading-[0.95] font-display text-stone-900">
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#008dc9] via-[#ff24b0] to-amber-500">
-                  {profile.firstName}
-                </span>
-              </h1>
-            </div>
-
-            {/* QUICK STATS AS A KINETIC GRID */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div className="bg-white border-2 border-[#008dc9] p-4 rounded-2xl shadow-[4px_4px_0px_0px_#008dc9] flex flex-col justify-between h-18 text-left transform -rotate-1">
-                <span className="text-[8px] font-black  text-stone-400  font-sans">Profile ID</span>
-                <span className="text-sm font-black font-display text-[#008dc9]">{formatTalentId(profile.id)}</span>
-              </div>
-              <div className="bg-[#ff24b0]/10 border-2 border-[#008dc9] p-4 rounded-2xl shadow-[4px_4px_0px_0px_#008dc9] flex flex-col justify-between h-18 text-left transform rotate-1">
-                <span className="text-[8px] font-black  text-[#ff24b0]  font-sans">Profile Views</span>
-                <span className="text-xl font-black font-display text-[#008dc9]">👁 {tp?.views ?? 0}</span>
-              </div>
-              <div className="col-span-2 sm:col-span-1 bg-white border-2 border-[#008dc9] p-4 rounded-2xl shadow-[4px_4px_0px_0px_#008dc9] flex flex-col justify-between h-18 text-left transform -rotate-1">
-                <span className="text-[8px] font-black  text-stone-400  font-sans">Location</span>
-                <span className="text-xs font-display text-stone-900 truncate block">
-                  {tp?.city?.name ? `${tp.city.name}, ${tp.city.country?.name || ''}` : 'Global Hub'}
-                </span>
-              </div>
-              {isRecruiter && profile.email && (
-                <div className="bg-white border-2 border-[#ff24b0] p-4 rounded-2xl shadow-[4px_4px_0px_0px_#ff24b0] flex flex-col justify-between h-18 text-left transform rotate-1">
-                  <span className="text-[8px] font-black text-[#ff24b0] font-sans">Email</span>
-                  <span className="text-xs font-display text-stone-900 truncate block">{profile.email}</span>
-                </div>
-              )}
-              {isRecruiter && profile.phone && (
-                <div className="col-span-2 sm:col-span-1 bg-white border-2 border-[#ff24b0] p-4 rounded-2xl shadow-[4px_4px_0px_0px_#ff24b0] flex flex-col justify-between h-18 text-left transform -rotate-1">
-                  <span className="text-[8px] font-black text-[#ff24b0] font-sans">Phone</span>
-                  <span className="text-xs font-display text-stone-900 truncate block">{profile.phone}</span>
-                </div>
-              )}
-            </div>
-
-            {/* CATEGORIES DISPLAYED AS HIGH-CONTRAST CHIPS */}
-            <div className="space-y-2 text-left">
-              <span className="block text-[9px] font-black  text-stone-400  font-sans">Categories</span>
-              <div className="flex flex-wrap gap-2">
-                {tp?.categories?.map((c: any) => (
-                  <span key={c.category.id} className="px-4 py-2 bg-[#008dc9] text-white rounded-xl text-[10px] font-display   border border-[#008dc9] hover:bg-transparent hover:text-[#008dc9] transition-all duration-300">
-                     {c.category.name}
+                {plan && (
+                  <span className="absolute right-3 top-3 rounded-full bg-[#FF4FA3] px-3.5 py-[7px] text-[12px] font-extrabold uppercase tracking-[1px] text-[#0B1E6B]">
+                    {plan.name}
                   </span>
-                )) || <span className="text-xs italic font-display text-stone-400">Uncategorized Vector</span>}
-              </div>
-            </div>
+                )}
 
-            {/* NARRATIVE STATEMENT BLOCK */}
-            {tp?.bioDescription && (
-              <div className="text-left relative border-l-4 border-[#ff24b0] pl-6 space-y-2">
-                <span className="text-[9px] font-black  text-stone-400  font-sans block">About</span>
-                <p className="text-sm text-stone-600 font-display leading-relaxed whitespace-pre-line max-w-2xl">
-                  {tp.bioDescription}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-
-
-         {user && (<>
-
-        {/* BRUTALIST GRID BLOCK: BIOMETRICS & SPECS */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          
-          {/* IDENTITY MATRIX GRID */}
-        <div className="lg:col-span-7 bg-white border-2 border-[#008dc9] rounded-[32px] p-6 sm:p-8 shadow-[8px_8px_0px_0px_#008dc9] flex flex-col justify-between space-y-6">
-  <div className="flex items-center justify-between border-b-2 border-[#008dc9] pb-4">
-    <h3 className="text-xs font-black  text-[#008dc9]  font-sans">              Identity</h3>
-  </div>
-
-  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-    {[
-      { label: 'Age', val: calculateAge(tp?.dob) },
-      { label: 'Gender', val: tp?.gender },
-      { label: 'Ethnicity', val: tp?.ethnicity?.name },
-      { label: 'Nationality', val: profile.nationality?.name },
-      { label: 'Languages', val: tp?.languages?.map((l: any) => l.language.name).join(', ') },
-      { label: 'Dialects', val: tp?.dialects?.map((d: any) => d.dialect.name).join(', ') }
-    ].map((item, idx) => (
-      <div key={idx} className="border-b border-stone-200 pb-2">
-        <span className="block text-[8px] font-black  text-stone-400 font-sans tracking-wider">{item.label}</span>
-        <span className="text-xs font-display text-stone-900 mt-0.5 block">{item.val || '—'}</span>
-      </div>
-    ))}
-  </div>
-
-  {/* TECHNICAL EXECUTION DESCRIPTION FOOTER */}
-  {tp?.skillDescription ? (
-    <div className="bg-amber-50 border-2 border-dashed border-amber-400/80 p-4 rounded-2xl mt-4">
-      <span className="block text-[8px] font-black  text-amber-600 font-sans tracking-wider mb-1">Skills</span>
-      <p className="text-xs font-display text-amber-900 leading-relaxed">{tp.skillDescription}</p>
-    </div>
-  ) : (
-    <div className="bg-stone-50 border-2 border-dashed border-stone-200 p-4 rounded-2xl mt-4 text-center">
-      <span className="block text-[8px] font-black  text-stone-400 font-sans tracking-wider mb-1">Skills</span>
-      <p className="text-xs font-display text-stone-400">No skills added yet.</p>
-    </div>
-  )}
-</div>
-
-          {/* PHYSICAL ARCHITECTURE FRAMEWORK */}
-          <div className="lg:col-span-5 bg-[#008dc9] text-stone-100 rounded-[32px] p-6 sm:p-8 shadow-[8px_8px_0px_0px_#ff24b0] flex flex-col justify-between space-y-6">
-            <div className="flex items-center justify-between border-b border-[#008dc9]/30 pb-4">
-              <h3 className="text-xs font-black  text-[#FFF]  font-sans">Physical</h3>
-              {/* <span className="text-white/40 font-mono text-[10px]">SPEC_02</span> */}
-            </div>
-
-            <div className="grid grid-cols-2 gap-x-6 gap-y-4">
-              {[
-      { label: 'Height', val: tp?.height ? `${tp.height} cm` : null },
-      { label: 'Weight', val: tp?.weight ? `${tp.weight} kg` : null },
-      { label: 'Chest', val: tp?.chest ? `${tp.chest} cm` : null },
-      { label: 'Waist', val: tp?.waist ? `${tp.waist} cm` : null },
-      { label: 'Eye Color', val: tp?.eyeColor },
-      { label: 'Shoe Size', val: tp?.shoeSize },
-      { label: 'Hair', val: tp?.hairColor ? `${tp.hairColor} (${tp.hairLength || 'Short'})` : null },
-      { label: 'Body Type', val: tp?.bodyStructure }
-              ].map((item, idx) => (
-                <div key={idx} className="border-b border-white/10 pb-2">
-                  <span className="block text-[8px] font-black  text-white/40 font-sans tracking-wider">{item.label}</span>
-                  <span className="text-xs font-display text-white mt-0.5 block">{item.val || '—'}</span>
+                <div className="relative p-[18px] text-white">
+                  <h1 className="m-0 font-grotesque text-[34px] font-extrabold leading-none tracking-[-1.5px] [overflow-wrap:anywhere] sm:text-[42px] lg:text-[48px]">
+                    {name}
+                  </h1>
+                  <span className="mt-2 block h-1 w-9 rounded-sm bg-[#FF4FA3]" />
+                  <div className="mt-2.5 flex flex-wrap gap-x-3.5 gap-y-1.5 text-[13px] font-bold text-[#FFD1E8]">
+                    <span>ID {shortId(profile.id)}</span>
+                    {location && <span>{location}</span>}
+                    <span>{tp?.views ?? 0} views</span>
+                  </div>
+                  {categoryNames.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {categoryNames.slice(0, TOP_CATEGORY_CHIPS).map((category, i) => (
+                        <span
+                          key={category}
+                          className={`rounded-full px-3 py-[5px] text-[12px] font-extrabold ${i === 0 ? 'bg-[#FF4FA3] text-[#0B1E6B]' : 'bg-white/20 text-white'}`}
+                        >
+                          {category}
+                        </span>
+                      ))}
+                      {hiddenCategoryCount > 0 && (
+                        <span className="rounded-full bg-white/20 px-3 py-[5px] text-[12px] font-extrabold text-white">+{hiddenCategoryCount}</span>
+                      )}
+                    </div>
+                  )}
                 </div>
-              ))}
-            </div>
-
-            {tp?.tattoo && (
-              <div className="pt-2 text-left">
-                <span className="block text-[8px] font-black  text-white/40 font-sans tracking-wider">Tattoos</span>
-                <p className="text-xs font-display text-white mt-0.5 block">{tp.tattoo}</p>
               </div>
-            )}
-          </div>
-        </div>
 
-        {/* HIGH-END SPECTRUM PORTFOLIO FRAMEWORK */}
-        <div className="bg-white border-2 border-[#008dc9] rounded-[40px] p-6 sm:p-10 shadow-[12px_12px_0px_0px_#ff24b0] space-y-8">
-          
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between border-b-2 border-[#008dc9] pb-6 gap-6">
-            <div className="space-y-1">
-              <h3 className="text-lg font-black tracking-tight  font-sans text-stone-900">Portfolio</h3>
-              <p className="text-[10px] font-display text-stone-400">Photos / Videos / Casting / Audio</p>
-            </div>
-            
-            {/* Neo-Brutalist Segment Controller */}
-            <div className="flex flex-wrap bg-stone-100 p-1.5 rounded-2xl border-2 border-[#008dc9] w-full md:w-auto">
-              {['Photos', 'Videos', 'Casting', 'Audio'].map(tab => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`flex-1 md:flex-none px-6 py-2.5 text-[10px] font-bold   rounded-xl transition-all font-display ${
-                    activeTab === tab
-                      ? 'bg-[#008dc9] text-white shadow-md'
-                      : 'text-stone-400 hover:text-[#008dc9]'
-                  }`}
+              {contacts.length > 0 ? (
+                <div className="rounded-[20px] bg-[#FFEAF4] px-[18px] py-4">
+                  <div className="text-[11px] font-extrabold uppercase tracking-[1px] text-[#C71E7B]">Contact details</div>
+                  <div className="mt-1">
+                    {contacts.map((c) => (
+                      <div key={c.label} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-[#0B1E6B]/15 py-2.5 last:border-b-0 last:pb-0">
+                        <span className="shrink-0 text-[12px] font-bold text-[#4A5588]">{c.label}</span>
+                        <a
+                          href={c.href ?? undefined}
+                          target={c.external ? '_blank' : undefined}
+                          rel={c.external ? 'noreferrer' : undefined}
+                          className="text-[14px] font-extrabold text-[#0B1E6B] [overflow-wrap:anywhere] hover:text-[#C71E7B] hover:underline"
+                        >
+                          {c.value}
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : isGuest ? (
+                <Link
+                  to="/signup/recruiter"
+                  className="block rounded-full bg-[#0B1E6B] px-4 py-3.5 text-center text-[14px] font-extrabold text-white transition hover:brightness-110"
                 >
-                  {tab}
-                </button>
-              ))}
+                  Create company profile to contact member
+                </Link>
+              ) : null}
             </div>
-          </div>
-          
-          {/* Dynamic Asset Stream Grid */}
-          {(() => {
-            const items = filterPortfolio(activeTab);
-            const visible = showAllPortfolio ? items : items.slice(0, 4);
-            if (items.length === 0) {
-              return (
-                <div className="py-16 col-span-full text-center bg-stone-50 rounded-3xl border-2 border-dashed border-stone-200">
-                  <span className="text-2xl block mb-2">🪐</span>
-                  <p className="text-xs font-sans text-stone-400 tracking-wider">
-                    No media found in [{activeTab}].
-                  </p>
-                </div>
-              );
-            }
-            return (
-              <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                  {visible.map((item: any) => (
-                    <div key={item.id} className={`group relative aspect-[3/4] bg-stone-50 border-2 border-[#008dc9] rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 ${item.type === 'AUDIO' ? 'overflow-visible z-50' : 'overflow-hidden'}`}>
-                  
-                  {item.type === 'IMAGE' && (
-                    <button onClick={() => setLightboxImage(item.url)} className="w-full h-full block text-left">
-                      <img
-                        src={item.url}
-                        alt=""
-                        className="w-full h-full object-cover opacity-95 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
-                      />
-                    </button>
-                  )}
-                  
-                  {(item.type === 'ACTING_VIDEO' || item.type === 'VIDEO') && (() => {
-                    const url = item.url || '';
-                    const youtubeId = getYoutubeId(url);
-                    const vimeoId = getVimeoId(url);
-                    if (youtubeId) {
-                      return (
-                        <iframe
-                          src={`https://www.youtube.com/embed/${youtubeId}`}
-                          title={item.caption || 'YouTube video'}
-                          className="w-full h-full"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                        />
-                      );
-                    }
-                    if (vimeoId) {
-                      return (
-                        <iframe
-                          src={`https://player.vimeo.com/video/${vimeoId}`}
-                          title={item.caption || 'Vimeo video'}
-                          className="w-full h-full"
-                          allow="autoplay; fullscreen; picture-in-picture"
-                          allowFullScreen
-                        />
-                      );
-                    }
-                    if (isDirectVideoUrl(url)) {
-                      return (
-                        <video src={url} controls className="w-full h-full object-cover bg-stone-950" />
-                      );
-                    }
-                    if (/^https?:\/\//.test(url)) {
-                      return (
-                        <div className="w-full h-full flex flex-col justify-between p-6 bg-[#008dc9] text-white font-mono">
-                          <span className="text-3xl">💎</span>
-                          <div className="space-y-3">
-                            <p className="text-[10px] font-bold leading-relaxed text-white/70">{item.caption || 'External Link'}</p>
-                            <a
-                              href={url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-block text-[9px] font-black bg-[#ff24b0] text-white px-3 py-2 rounded-lg border border-[#008dc9] shadow-[2px_2px_0px_0px_#008dc9]"
-                            >
-                              Open Link →
-                            </a>
-                          </div>
-                        </div>
-                      );
-                    }
-                    return <video src={url} controls className="w-full h-full object-cover bg-stone-950" />;
-                  })()}
-                  
-                  {item.type === 'VIDEO_LINK' && (
-                    <div className="w-full h-full relative bg-stone-950 rounded-2xl overflow-hidden">
-                      {(() => {
-                        const url = item.videoLink || item.url;
-                        const youtubeId = getYoutubeId(url);
-                        const vimeoId = getVimeoId(url);
-                        if (youtubeId) {
-                          return (
-                            <iframe
-                              src={`https://www.youtube.com/embed/${youtubeId}`}
-                              title={item.caption || 'YouTube video'}
-                              className="w-full h-full"
-                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                              allowFullScreen
-                            />
-                          );
-                        }
-                        if (vimeoId) {
-                          return (
-                            <iframe
-                              src={`https://player.vimeo.com/video/${vimeoId}`}
-                              title={item.caption || 'Vimeo video'}
-                              className="w-full h-full"
-                              allow="autoplay; fullscreen; picture-in-picture"
-                              allowFullScreen
-                            />
-                          );
-                        }
-                        return (
-                          <div className="w-full h-full flex flex-col justify-between p-6 bg-[#008dc9] text-white font-mono">
-                            <span className="text-3xl">💎</span>
-                            <div className="space-y-3">
-                              <p className="text-[10px] font-bold leading-relaxed text-white/70">{item.caption || 'External Link'}</p>
-                              <a
-                                href={url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-block text-[9px] font-black bg-[#ff24b0] text-white px-3 py-2 rounded-lg border border-[#008dc9] shadow-[2px_2px_0px_0px_#008dc9]"
-                              >
-                                Open Link →
-                              </a>
-                            </div>
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  )}
-                  
-                  {item.type === 'CASTING_VIDEO' && (
-                    <div className="w-full h-full relative bg-stone-950">
-                      <video src={item.url} controls className="w-full h-full object-cover" />
-                      <span className="absolute top-4 left-4 bg-[#ff24b0] text-white text-[8px] font-black   px-2.5 py-1 rounded-md border border-[#008dc9] shadow-md">
-                        Casting Video
-                      </span>
-                    </div>
-                  )}
-                  
-                  {item.type === 'AUDIO' && (
-                    <div className="w-full h-full flex flex-col justify-between p-5 bg-amber-50 border-2 border-[#008dc9] rounded-xl">
-                      <div className="flex justify-between items-start">
-                        <span className="text-3xl">🔊</span>
-                        <span className="text-[8px] font-black  text-amber-700 bg-amber-200/60 px-2 py-0.5 rounded  font-mono">Audio</span>
-                      </div>
-                      <div className="space-y-3 w-full">
-                        <AudioCard src={item.url} title={item.caption || item.title || 'Untitled Track'} />
-                      </div>
-                    </div>
-                  )}
 
+            {/* Details card */}
+            <div className="min-w-0 flex-[1_1_600px] rounded-[32px] border-2 border-[#0B1E6B] bg-white px-[30px] py-7">
+              <div className={selectedCast ? 'grid items-start gap-7 min-[761px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]' : ''}>
+                {selectedCast && (
+                  <div className="min-w-0">
+                    <h2 className={`${sectionHeading} text-[22px]`}>Casting video</h2>
+                    {castingViews.length > 1 && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {castingViews.map((v, i) => (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => setCastIndex(i)}
+                            aria-pressed={i === safeCastIndex}
+                            className={`rounded-full border-2 px-2.5 py-1 text-[11px] font-extrabold transition-colors ${
+                              i === safeCastIndex
+                                ? 'border-[#FF4FA3] bg-[#FF4FA3] text-[#0B1E6B]'
+                                : 'border-[#0B1E6B] bg-white text-[#0B1E6B] hover:border-[#FF4FA3]'
+                            }`}
+                          >
+                            {castLabel(i)}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => openVideo(selectedCast, castLabel(safeCastIndex), 'Casting video')}
+                      aria-label={`Play casting video: ${castLabel(safeCastIndex)}`}
+                      className="group mx-auto mt-3.5 block w-full max-w-[360px] text-left text-[#0B1E6B] transition-transform duration-200 hover:-translate-y-1.5 min-[761px]:mx-0 min-[761px]:max-w-none"
+                    >
+                      <span className="relative block aspect-square overflow-hidden rounded-[22px] border-4 border-[#0B1E6B] bg-[#0B1E6B] shadow-[0_16px_30px_rgba(11,30,107,0)] transition-shadow duration-200 group-hover:shadow-[0_16px_30px_rgba(11,30,107,0.3)]">
+                        <VideoSurface item={selectedCast} onDuration={recordFileDuration} />
+                        <span className="absolute left-2.5 top-2.5 flex items-center gap-1.5 rounded-full bg-[#FF4FA3] px-2.5 py-[5px] text-[10px] font-extrabold uppercase tracking-[0.6px] text-[#0B1E6B]">
+                          <span className="inline-block h-[7px] w-[7px] rounded-full bg-[#0B1E6B]" />
+                          Casting video
+                        </span>
+                        <PlayBadge size={54} top="44%" />
+                        <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-[rgba(11,30,107,0.92)] to-transparent px-2.5 pb-2 pt-[26px] text-[11px] font-bold text-white">
+                          <Play className="h-3 w-3" fill="currentColor" />
+                          <span>{selectedCast.duration ? formatTime(selectedCast.duration) : 'Play video'}</span>
+                        </span>
+                      </span>
+                      <span className="mt-2 block text-[13px] font-extrabold">{castLabel(safeCastIndex)}</span>
+                    </button>
+                  </div>
+                )}
+
+                <div className="min-w-0">
+                  <h2 className={sectionHeading}>Personal details</h2>
+                  <div className="mt-4 grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+                    {personalTiles.map((tile) => (
+                      <div key={tile.label} className={detailTile}>
+                        <div className={tileLabel}>{tile.label}</div>
+                        <div className={tileValue}>{tile.value || '—'}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-[26px] border-t-2 border-[#0B1E6B]/15 pt-[26px]">
+                <h2 className={sectionHeading}>Physical details</h2>
+                <div className="mt-4 grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))' }}>
+                  {physicalTiles.map((tile) => (
+                    <div key={tile.label} className={detailTile}>
+                      <div className={tileLabel}>{tile.label}</div>
+                      <div className={tileValue}>{tile.value || '—'}</div>
                     </div>
                   ))}
+                  {tattooComment && (
+                    <div className={`${detailTile} col-span-full`}>
+                      <div className={tileLabel}>Tattoo details</div>
+                      <div className={tileValue}>{tattooComment}</div>
+                    </div>
+                  )}
                 </div>
-                {items.length > 4 && (
-                  <button
-                    onClick={() => setShowAllPortfolio(!showAllPortfolio)}
-                    className="mt-6 w-full text-[10px] font-black bg-[#008dc9] text-white px-6 py-3 rounded-xl border-2 border-[#008dc9] shadow-[4px_4px_0px_0px_#ff24b0] transition-transform active:scale-95 hover:-translate-y-0.5"
-                  >
-                    {showAllPortfolio ? 'Show Less ↑' : `Show More (${items.length}) ↓`}
-                  </button>
-                )}
-              </>
-            );
-          })()}
-        </div>
-
-       {/* ROW 1: HISTORICAL PLACEMENT + ACADEMIC, SIDE BY SIDE */}
-<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-
-  {/* Historical Placement */}
-  <div className="bg-white border-2 border-[#008dc9] rounded-[32px] p-6 sm:p-10 shadow-[8px_8px_0px_0px_#008dc9] space-y-8">
-    <div className="flex items-center justify-between border-b-2 border-[#008dc9] pb-4">
-      <h3 className="text-xs font-black  text-[#008dc9]  font-sans">Career History</h3>
-    </div>
-
-    {tp?.careerHistory && tp.careerHistory.length > 0 ? (
-      <div className="grid grid-cols-1 gap-6 relative">
-        {(showAllHistory ? tp.careerHistory : tp.careerHistory.slice(0, 1)).map((ch: any) => (
-          <div key={ch.id} className="bg-[#fdfbf7] border-2 border-[#008dc9] p-6 rounded-2xl relative space-y-2 group transition-transform hover:-translate-y-0.5 hover:bg-white shadow-[4px_4px_0px_0px_#008dc9]">
-            <div className="flex justify-between items-start gap-4">
-              <h4 className="text-sm font-black tracking-tight text-stone-900  font-display">{ch.title}</h4>
-              <span className="text-[8px] font-sans font-black text-[#ff24b0] bg-[#ff24b0]/5 border border-[#ff24b0]/20 px-2 py-0.5 rounded whitespace-nowrap">
-                {ch.startDate ? new Date(ch.startDate).toLocaleDateString(undefined, { year: 'numeric' }) : ''}
-                {ch.endDate ? ` — ${new Date(ch.endDate).toLocaleDateString(undefined, { year: 'numeric' })}` : ' — Pres'}
-              </span>
+              </div>
             </div>
-            {ch.description && (
-              <p className="text-xs text-stone-500 font-medium leading-relaxed pt-1 border-t border-dashed border-stone-200">{ch.description}</p>
-            )}
-          </div>
-        ))}
-        {tp.careerHistory.length > 1 && (
-          <button
-            onClick={() => setShowAllHistory(!showAllHistory)}
-            className="w-full text-[10px] font-black   bg-[#008dc9] text-white px-6 py-3 rounded-xl border-2 border-[#008dc9] shadow-[4px_4px_0px_0px_#ff24b0] transition-transform active:scale-95 hover:-translate-y-0.5"
-          >
-            {showAllHistory ? 'Show Less ↑' : `Show More (${tp.careerHistory.length}) ↓`}
-          </button>
-        )}
-      </div>
-    ) : (
-      <div className="py-10 text-center bg-stone-50 rounded-2xl border-2 border-dashed border-stone-200">
-        <span className="text-2xl block mb-2">🗂️</span>
-        <p className="text-xs font-sans text-stone-400  tracking-wider">No career history added yet.</p>
-      </div>
-    )}
-  </div>
-
-  {/* Academic Matrix & Training */}
-  <div className="bg-white border-2 border-[#008dc9] rounded-[32px] p-6 sm:p-8 space-y-4 shadow-[6px_6px_0px_0px_#008dc9]">
-    <div className="flex items-center gap-2 border-b border-[#008dc9] pb-3">
-      {/* <span className="text-xl">🎓</span> */}
-      <h3 className="text-xs font-black  text-[#008dc9]  font-sans">Education & Training</h3>
-    </div>
-
-    {tp?.courses && tp.courses.length > 0 ? (
-      <div className="space-y-3">
-        {(showAllCourses ? tp.courses : tp.courses.slice(0, 1)).map((c: any) => (
-          <div key={c.id} className="bg-stone-50 border border-stone-200 p-4 rounded-xl flex justify-between items-center gap-4 hover:border-[#008dc9] transition-colors">
-            <div className="space-y-0.5">
-              <strong className="block text-xs font-display text-stone-900  tracking-wide">{c.title}</strong>
-              {c.institution && <span className="block text-[10px] font-sans font-bold text-stone-400">{c.institution}</span>}
-            </div>
-            {c.year && <span className="text-xs font-sans font-black bg-[#008dc9] text-white px-2.5 py-1 rounded-md">{c.year}</span>}
-          </div>
-        ))}
-        {tp.courses.length > 1 && (
-          <button
-            onClick={() => setShowAllCourses(!showAllCourses)}
-            className="w-full text-[10px] font-black   bg-[#008dc9] text-white px-6 py-3 rounded-xl border-2 border-[#008dc9] shadow-[4px_4px_0px_0px_#ff24b0] transition-transform active:scale-95 hover:-translate-y-0.5"
-          >
-            {showAllCourses ? 'Show Less ↑' : `Show More (${tp.courses.length}) ↓`}
-          </button>
-        )}
-      </div>
-    ) : (
-      <div className="py-10 text-center bg-stone-50 rounded-2xl border-2 border-dashed border-stone-200">
-        <span className="text-2xl block mb-2">🎓</span>
-        <p className="text-xs font-sans text-stone-400  tracking-wider">No education or training added yet.</p>
-      </div>
-    )}
-  </div>
-
-</div>
-
-{/* ROW 2: ATTRIBUTES, FULL WIDTH */}
-<div className="bg-white border-2 border-[#008dc9] rounded-[32px] p-6 sm:p-8 space-y-6 shadow-[6px_6px_0px_0px_#ff24b0]">
-  <div className="flex items-center gap-2 border-b border-[#008dc9] pb-3">
-    {/* <span className="text-xl">📋</span> */}
-    <h3 className="text-xs font-black  text-[#008dc9]  font-sans">Professional Details</h3>
-  </div>
-
-  {tp?.attributes && tp.attributes.filter((a: any) => formatAttributeValue(a.key, a.value) !== null).length > 0 ? (
-    Object.entries(groupAttributesByCategory(tp.attributes)).map(([category, { direct, subGroups }]) => {
-      const Icon = CATEGORY_ICONS_PROFILE[category] || DEFAULT_CATEGORY_ICON_PROFILE;
-      return (
-        <div key={category} className="space-y-4">
-          <div className="flex items-center  gap-2">
-            <Icon size={16} color="#008dc9" />
-            <h4 className="text-xs font-black  text-[#008dc9]  font-sans">{category}</h4>
           </div>
 
-          {direct.length > 0 && (
-            <div className="flex flex-wrap gap-2 pl-6">
-              {direct.map((f, idx) => (
-                <span key={`${f.key}-${idx}`} className="flex items-center gap-1.5 text-xs font-black font-display text-[#008dc9] bg-stone-50 border border-stone-200 rounded-lg px-3 py-1.5">
-                  <Icon size={12} color="#008dc9" />
-                  {f.value}
-                </span>
-              ))}
+          {(categoryNames.length > 0 || bio) && (
+            <div className="mt-9 rounded-[32px] bg-[#FFEAF4] px-[34px] py-[30px]">
+              {categoryNames.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {categoryNames.map((category, i) => (
+                    <span
+                      key={category}
+                      className={`rounded-full border-2 px-[18px] py-[9px] text-[14px] font-bold ${
+                        i === 0 ? 'border-[#FF4FA3] bg-[#FF4FA3]' : 'border-[#0B1E6B] bg-white'
+                      }`}
+                    >
+                      {category}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {bio && (
+                <>
+                  <h2 className="m-0 mt-4 font-grotesque text-[24px] font-extrabold leading-tight">About</h2>
+                  <p className="m-0 mt-2.5 max-w-[900px] whitespace-pre-line text-[16px] leading-[1.7]">{bio}</p>
+                </>
+              )}
             </div>
           )}
 
-          {Object.entries(subGroups).map(([subGroupLabel, features]) => (
-            <div key={subGroupLabel} className="pl-6 space-y-2">
-              <span className="block text-[10px] font-bold text-stone-400  tracking-wider">{subGroupLabel}</span>
-              <div className="flex flex-wrap gap-2">
-                {features.map((f, idx) => (
-                  <span key={`${f.key}-${idx}`} className="flex items-center gap-1.5 text-xs font-black font-display text-[#008dc9] bg-stone-50 border border-stone-200 rounded-lg px-3 py-1.5">
-                    <Icon size={12} color="#008dc9" />
-                    {f.value}
-                  </span>
-                ))}
-              </div>
+          {sections.length > 0 && (
+            <nav aria-label="Profile sections" className="mt-7 flex flex-wrap gap-2">
+              {sections.map((s) => (
+                <a
+                  key={s.id}
+                  href={`#${s.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navJump.current(s.id);
+                    setActiveSection(s.id);
+                    document.getElementById(s.id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+                  }}
+                  className={navPill((activeSection || sections[0].id) === s.id)}
+                >
+                  {s.label}
+                </a>
+              ))}
+            </nav>
+          )}
+
+          {(photos.length > 0 || videoViews.length > 0 || audios.length > 0) && (
+            <div className="mt-[22px] flex flex-col gap-6">
+              {photos.length > 0 && (
+                <section id="photos" aria-label="Photos" className="scroll-mt-28 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-[30px]">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="m-0 font-grotesque text-[26px] font-extrabold leading-tight">Photos</h2>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {photos.length > visiblePhotos.length && (
+                        <button
+                          type="button"
+                          onClick={() => setLightbox(0)}
+                          className="rounded-full border-2 border-[#0B1E6B] bg-white px-4 py-[5px] text-[12px] font-extrabold text-[#0B1E6B] transition-colors hover:border-[#FF4FA3]"
+                        >
+                          View all {photos.length}
+                        </button>
+                      )}
+                      <span className="rounded-full bg-[#FFEAF4] px-4 py-[7px] text-[12px] font-extrabold text-[#C71E7B]">
+                        {planPill(photos.length, plan?.maxPhotos, photos.length === 1 ? 'photo' : 'photos')}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mt-5 columns-1 gap-[18px] min-[561px]:columns-2 min-[901px]:columns-3">
+                    {visiblePhotos.map((photo, i) => (
+                      <button
+                        key={photo.id}
+                        type="button"
+                        onClick={() => setLightbox(i)}
+                        aria-label={`Open photo ${i + 1} of ${photos.length}`}
+                        className="group relative mb-[18px] block w-full cursor-pointer overflow-hidden rounded-[22px] border-0 bg-[#FFEAF4] p-0 transition-[transform,box-shadow] duration-200 [break-inside:avoid] hover:-translate-y-1.5 hover:shadow-[0_16px_30px_rgba(11,30,107,0.3)]"
+                      >
+                        <img src={photo.url!} alt={`${name}, photo ${i + 1}`} loading="lazy" className="block h-auto w-full" />
+                        <span className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#FF4FA3] text-[#0B1E6B] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
+                          <Plus className="h-5 w-5" strokeWidth={2.5} />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  {(plan || upsell) && (
+                    <p className="m-0 mt-1.5 text-[13px] text-[#4A5588]">
+                      {plan ? `${plan.name} members can upload up to ${plan.maxPhotos} photos.` : ''}
+                      {upsell && (
+                        <>
+                          {' '}
+                          <Link to="/subscription-plans" className="font-extrabold text-[#C71E7B] hover:underline">
+                            {upsell}
+                          </Link>
+                        </>
+                      )}
+                    </p>
+                  )}
+                </section>
+              )}
+
+              {videoViews.length > 0 && (
+                <section id="videos" aria-label="Videos" className="scroll-mt-28 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-[30px]">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="m-0 font-grotesque text-[26px] font-extrabold leading-tight">Videos</h2>
+                    <span className="rounded-full bg-[#FFEAF4] px-4 py-[7px] text-[12px] font-extrabold text-[#C71E7B]">
+                      {planPill(videoViews.length, plan?.maxVideos, videoViews.length === 1 ? 'video' : 'videos')}
+                    </span>
+                  </div>
+                  <div className="mt-5 grid gap-[22px]" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))' }}>
+                    {videoViews.map((v, i) => (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => openVideo(v, videoTitle(i), VIDEO_TYPE_LABEL[v.kind])}
+                        aria-label={`Play ${videoTitle(i)} (${VIDEO_TYPE_LABEL[v.kind]})`}
+                        className="group block w-full text-left text-[#0B1E6B] transition-transform duration-200 hover:-translate-y-1.5"
+                      >
+                        <span className="relative block aspect-video overflow-hidden rounded-[22px] border-4 border-[#0B1E6B] bg-[#0B1E6B] shadow-[0_16px_30px_rgba(11,30,107,0)] transition-shadow duration-200 group-hover:shadow-[0_16px_30px_rgba(11,30,107,0.3)]">
+                          <VideoSurface item={v} onDuration={recordFileDuration} />
+                          <PlayBadge size={60} />
+                          <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold tracking-[0.5px] text-[#0B1E6B]">
+                            {VIDEO_TYPE_LABEL[v.kind]}
+                          </span>
+                        </span>
+                        <span className="mt-2.5 flex justify-between gap-3 text-[15px] font-extrabold">
+                          <span className="min-w-0 truncate">{videoTitle(i)}</span>
+                          {v.duration !== null && <span className="shrink-0 font-bold text-[#4A5588]">{formatTime(v.duration)}</span>}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {audios.length > 0 && (
+                <section id="audios" aria-label="Audios" className="scroll-mt-28 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-[30px]">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="m-0 font-grotesque text-[26px] font-extrabold leading-tight">Audios</h2>
+                    <span className="rounded-full bg-[#FFEAF4] px-4 py-[7px] text-[12px] font-extrabold text-[#C71E7B]">
+                      {planPill(audios.length, plan?.maxAudios, audios.length === 1 ? 'audio' : 'audios')}
+                    </span>
+                  </div>
+                  <div className="mt-5 flex flex-col gap-3">
+                    {audios.map((a, i) => (
+                      <AudioPlayer key={a.id} src={a.url!} title={audioTitle(i)} />
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
-          ))}
+          )}
+
+          {(skills || career.length > 0 || courses.length > 0 || attributeGroups.length > 0) && (
+            <div className="mt-6 grid items-start gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))' }}>
+              {skills && (
+                <section id="special-skills" className="scroll-mt-28 rounded-[28px] bg-[#FFEAF4] p-7">
+                  <h2 className="m-0 font-grotesque text-[22px] font-extrabold leading-tight">Special skills</h2>
+                  {skillTags ? (
+                    <div className="mt-3.5 flex flex-wrap gap-2">
+                      {skillTags.map((tag) => (
+                        <span key={tag} className="rounded-full bg-white px-4 py-2 text-[14px] font-bold">{tag}</span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="m-0 mt-3.5 whitespace-pre-line text-[15px] leading-[1.7]">{skills}</p>
+                  )}
+                </section>
+              )}
+
+              {career.length > 0 && (
+                <section id="experience" className="scroll-mt-28 rounded-[28px] bg-[#FFEAF4] p-7">
+                  <h2 className="m-0 font-grotesque text-[22px] font-extrabold leading-tight">Experience</h2>
+                  <div className="mt-0.5">
+                    {career.map((job) => {
+                      const from = job.startDate ? new Date(job.startDate).getFullYear() : null;
+                      const to = job.endDate ? new Date(job.endDate).getFullYear() : null;
+                      const years = from && to ? (from === to ? `${from}` : `${from} — ${to}`) : from ? `${from} — Present` : null;
+                      return (
+                        <div key={job.id} className="flex justify-between gap-3 border-b border-[#0B1E6B]/15 py-3">
+                          <div className="min-w-0">
+                            <b className="block font-extrabold">{job.title}</b>
+                            {job.description && <p className="m-0 mt-1 text-[14px] leading-[1.6] text-[#4A5588]">{job.description}</p>}
+                          </div>
+                          {years && <span className="shrink-0 text-[14px] font-bold text-[#4A5588]">{years}</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {courses.length > 0 && (
+                <section id="course" className="scroll-mt-28 rounded-[28px] bg-[#FFEAF4] p-7">
+                  <h2 className="m-0 font-grotesque text-[22px] font-extrabold leading-tight">Course</h2>
+                  <div className="mt-0.5">
+                    {courses.map((course) => (
+                      <div key={course.id} className="flex justify-between gap-3 border-b border-[#0B1E6B]/15 py-3">
+                        <div className="min-w-0">
+                          <b className="block font-extrabold">{course.title}</b>
+                          {course.institution && <span className="mt-0.5 block text-[14px] text-[#4A5588]">{course.institution}</span>}
+                        </div>
+                        {course.year ? <span className="shrink-0 text-[14px] font-bold text-[#4A5588]">{course.year}</span> : null}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {attributeGroups.length > 0 && (
+                <section id="professional-details" className="scroll-mt-28 rounded-[28px] bg-[#FFEAF4] p-7">
+                  <h2 className="m-0 font-grotesque text-[22px] font-extrabold leading-tight">Professional details</h2>
+                  {attributeGroups.map((group) => (
+                    <div key={group.category} className="mt-3.5 first-of-type:mt-2">
+                      <div className="text-[11px] font-extrabold uppercase tracking-[1px] text-[#C71E7B]">{group.category}</div>
+                      {group.rows.map((row, i) => (
+                        <div key={`${row.label}-${i}`} className="flex justify-between gap-3 border-b border-[#0B1E6B]/15 py-3">
+                          <b className="min-w-0 font-extrabold">{row.label}</b>
+                          <span className="min-w-0 text-right text-[14px] font-bold text-[#4A5588]">{row.value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </section>
+              )}
+            </div>
+          )}
         </div>
-      );
-    })
-  ) : (
-    <div className="py-10 text-center bg-stone-50 rounded-2xl border-2 border-dashed border-stone-200">
-      <span className="text-2xl block mb-2">📋</span>
-      <p className="text-xs font-sans text-stone-400  tracking-wider">No professional attributes added yet.</p>
-    </div>
-  )}
-</div>
+      </section>
 
-  </>)}
-
-      </div>
-
-      {lightboxImage && (
+      {lightbox !== null && photos[lightbox] && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 cursor-pointer"
-          onClick={() => setLightboxImage(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Photo viewer"
+          onClick={() => setLightbox(null)}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 overflow-y-auto bg-[rgba(6,18,74,0.94)] p-6"
         >
-          <button
-            onClick={() => setLightboxImage(null)}
-            className="absolute top-4 right-4 text-white text-3xl leading-none hover:opacity-70 z-10"
-          >
-            &times;
-          </button>
-          <img
-            src={lightboxImage}
-            alt="Full size"
-            className="max-w-full max-h-full object-contain rounded-2xl"
-            onClick={e => e.stopPropagation()}
-          />
+          <div className="flex w-full max-w-[1000px] items-center justify-between gap-4 text-white" onClick={stop}>
+            <span className="text-[16px] font-extrabold">{lightbox + 1} / {photos.length}</span>
+            <button ref={closeBtnRef} type="button" onClick={() => setLightbox(null)} aria-label="Close" className={overlayButton}>
+              <X className="h-5 w-5" strokeWidth={2.5} />
+            </button>
+          </div>
+
+          <div className="flex w-full max-w-[1000px] items-center justify-center gap-[18px]" onClick={stop}>
+            {photos.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setLightbox((lightbox - 1 + photos.length) % photos.length)}
+                aria-label="Previous photo"
+                className={overlayButton}
+              >
+                <ChevronLeft className="h-6 w-6" strokeWidth={2.5} />
+              </button>
+            )}
+            <img
+              src={photos[lightbox].url!}
+              alt={`${name}, photo ${lightbox + 1} of ${photos.length}`}
+              className="block max-h-[64vh] min-w-0 max-w-[calc(100%-104px)] rounded-[20px] object-contain min-[561px]:max-w-[calc(100%-140px)]"
+            />
+            {photos.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setLightbox((lightbox + 1) % photos.length)}
+                aria-label="Next photo"
+                className={overlayButton}
+              >
+                <ChevronRight className="h-6 w-6" strokeWidth={2.5} />
+              </button>
+            )}
+          </div>
+
+          {photos.length > 1 && (
+            <div className="flex max-w-full flex-wrap justify-center gap-2.5" onClick={stop}>
+              {photos.map((photo, i) => (
+                <button
+                  key={photo.id}
+                  type="button"
+                  onClick={() => setLightbox(i)}
+                  aria-label={`Photo ${i + 1}`}
+                  aria-current={i === lightbox}
+                  className={`h-14 w-14 overflow-hidden rounded-xl border-[3px] bg-[#0B1E6B] p-0 transition-opacity ${i === lightbox ? 'border-[#FF4FA3] opacity-100' : 'border-transparent opacity-60 hover:opacity-90'}`}
+                >
+                  <img src={photo.url!} alt="" loading="lazy" className="block h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {video && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${video.title} · ${video.typeLabel}`}
+          onClick={() => setVideo(null)}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 overflow-y-auto bg-[rgba(6,18,74,0.94)] p-6"
+        >
+          <div className="flex w-full max-w-[900px] items-center justify-between gap-4 text-white" onClick={stop}>
+            <span className="text-[18px] font-extrabold">{video.title} · {video.typeLabel}</span>
+            <button ref={closeBtnRef} type="button" onClick={() => setVideo(null)} aria-label="Close" className={overlayButton}>
+              <X className="h-5 w-5" strokeWidth={2.5} />
+            </button>
+          </div>
+
+          <div className="relative aspect-video w-full max-w-[900px] overflow-hidden rounded-[22px] bg-[#0B1E6B]" onClick={stop}>
+            {video.item.kind === 'youtube' && (
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${getYoutubeId(video.item.src)}?autoplay=1&rel=0`}
+                title={video.item.title || 'YouTube video'}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="absolute inset-0 h-full w-full border-0"
+              />
+            )}
+            {video.item.kind === 'vimeo' && (
+              <iframe
+                src={`https://player.vimeo.com/video/${getVimeoId(video.item.src)}?autoplay=1`}
+                title={video.item.title || 'Vimeo video'}
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowFullScreen
+                className="absolute inset-0 h-full w-full border-0"
+              />
+            )}
+            {video.item.kind === 'file' && (
+              <video src={video.item.src} controls autoPlay playsInline className="absolute inset-0 h-full w-full bg-black" />
+            )}
+            {video.item.kind === 'image' && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-white">
+                <img src={video.item.src} alt="" className="max-h-[70%] max-w-full rounded-xl object-contain" />
+                <p className="m-0 text-[14px] font-bold">This file is an image, not a playable video.</p>
+              </div>
+            )}
+            {video.item.kind === 'other' && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center text-white">
+                <p className="m-0 text-[15px] font-bold">This video cannot be played in the browser.</p>
+                <a
+                  href={video.item.src}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#FF4FA3] px-5 py-3 text-[14px] font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+                >
+                  <ExternalLink className="h-4 w-4" /> Open in new tab
+                </a>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

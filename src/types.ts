@@ -5,6 +5,8 @@ export interface Talent {
   gender: 'Male' | 'Female' | 'Non-binary';
   categories: string[];
   location: string;
+  country?: string;
+  age?: number | null;
   profileImage: string;
   galleryImages: string[];
   bio: string;

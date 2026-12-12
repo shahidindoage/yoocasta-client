@@ -1,4 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, ChevronLeft, ChevronRight, Film, Music, Play, Plus, X } from 'lucide-react';
+import AudioPlayer from './AudioPlayer';
 import { getMyProfile, uploadPortfolioMedia } from '../api/profile.api';
 import { submitApplication } from '../api/application.api';
 
@@ -12,7 +14,37 @@ interface Props {
 
 const STEPS = ['Contact', 'Images', 'Video Links', 'Acting Video', 'Casting Video', 'Audio'];
 
-export default function ApplicationPopup({ jobId, role, isExpired, onClose, onApplied }: Props) {
+const IMAGE_EXT = /\.(jpe?g|jfif|png|webp|gif|avif|bmp)(\?.*)?$/i;
+const VIDEO_EXT = /\.(mp4|mov|avi|mkv|webm|wmv|flv|m4v|ogv)(\?.*)?$/i;
+
+// A video lives in `videoLink` (pasted links) or in `url` (uploaded files and pasted links).
+const videoSource = (item: any) => String(item?.videoLink || item?.url || '');
+const getYoutubeId = (url: string) =>
+  url.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\/?\?(?:.*&)?v=|v\/|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/)?.[1] ?? null;
+const getVimeoId = (url: string) => url.match(/vimeo\.com\/(?:video\/|channels\/[\w]+\/|groups\/[\w]+\/videos\/)?(\d+)/)?.[1] ?? null;
+const canPlayInPlace = (item: any) => {
+  const src = videoSource(item);
+  return !!getYoutubeId(src) || !!getVimeoId(src) || VIDEO_EXT.test(src);
+};
+
+const overlayClass = 'fixed inset-0 z-50 flex items-center justify-center bg-[rgba(6,18,74,0.8)] p-5 font-jakarta text-[#0B1E6B]';
+const modalClass = 'flex max-h-[92vh] w-full max-w-[720px] flex-col overflow-hidden rounded-[32px] bg-white';
+const inputClass =
+  'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-[15px] py-3 text-[15px] font-semibold text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588] focus:border-[#C71E7B]';
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
+const pinkButton =
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#FF4FA3] px-6 py-3 text-[14px] font-extrabold text-[#0B1E6B] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100';
+const outlineButton =
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-[#0B1E6B] bg-white px-[26px] py-[11px] text-[14px] font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]';
+
+const Spinner = ({ small = false }: { small?: boolean }) => (
+  <span
+    aria-hidden="true"
+    className={`${small ? 'h-3.5 w-3.5 border-2' : 'h-10 w-10 border-4'} animate-spin rounded-full border-[#FFD1E8] border-t-[#FF4FA3]`}
+  />
+);
+
+export default function ApplicationPopup({ role, onClose, onApplied }: Props) {
   const [profile, setProfile] = useState<any>(null);
   const [media, setMedia] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -29,6 +61,7 @@ export default function ApplicationPopup({ jobId, role, isExpired, onClose, onAp
   const [audioId, setAudioId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const plan = profile?.subscription?.plan;
   const limits = {
@@ -64,6 +97,22 @@ export default function ApplicationPopup({ jobId, role, isExpired, onClose, onAp
       .catch(() => setError('Failed to load profile'))
       .finally(() => setLoading(false));
   }, []);
+
+  // Keep the page still behind the form, close on Escape, and start each step at the top.
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  useEffect(() => {
+    contentRef.current?.scrollTo({ top: 0 });
+  }, [step]);
 
   const handleFileUpload = async (accept: string, type: string, callback: (id: string) => void) => {
     const { current, max } = getUploadStatus(type);
@@ -130,68 +179,105 @@ export default function ApplicationPopup({ jobId, role, isExpired, onClose, onAp
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-        <div className="bg-white rounded-3xl p-8 shadow-2xl">
-          <div className="w-10 h-10 border-4 border-[#3835A4] border-t-[#C6007E] rounded-full animate-spin mx-auto" />
+      <div className={overlayClass}>
+        <div className={`${modalClass} items-center px-8 py-10`} role="status" aria-label="Loading application form">
+          <Spinner />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+    <div className={overlayClass} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="apply-role-title"
+        className={modalClass}
+        onClick={e => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="sticky top-0 bg-white z-10 border-b border-stone-100 px-6 py-4 flex items-center justify-between rounded-t-3xl">
-          <div>
-            <h2 className="text-lg font-black tracking-tight text-[#3835A4]">Apply for Role</h2>
-            <p className="text-xs text-stone-500 font-medium mt-0.5">{role.title}</p>
+        <div className="flex shrink-0 items-start justify-between gap-3 px-6 pt-6 sm:px-[30px] sm:pt-[30px]">
+          <div className="min-w-0">
+            <div className="text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">Apply for role</div>
+            <h2 id="apply-role-title" className="m-0 mt-1 font-grotesque text-[26px] font-extrabold leading-[1.15] text-[#0B1E6B] [overflow-wrap:anywhere]">
+              {role.title || 'Untitled role'}
+            </h2>
+            <p className="m-0 mt-1 text-[14px] font-semibold text-[#4A5588]">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
           </div>
-          <button onClick={onClose} className="text-stone-400 hover:text-stone-600 text-xl leading-none">&times;</button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#0B1E6B] bg-white text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
+          >
+            <X className="h-5 w-5" />
+          </button>
         </div>
 
-        {/* Step Dots */}
-        <div className="flex items-center gap-1.5 px-6 py-3 bg-stone-50/50">
-          {STEPS.map((s, i) => (
-            <div key={i} className="flex items-center gap-1.5 flex-1">
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-colors ${
-                i === step ? 'bg-[#C6007E] text-white' : i < step ? 'bg-green-500 text-white' : 'bg-stone-200 text-stone-400'
-              }`}>
-                {i < step ? '✓' : i + 1}
-              </div>
-              {i === step && (
-                <span className="text-[9px] font-bold uppercase tracking-wider text-[#3835A4]">
-                  {s}
-                </span>
-              )}
-              {i < STEPS.length - 1 && <div className="flex-1 h-px bg-stone-200" />}
-            </div>
-          ))}
-        </div>
+        {/* Steps */}
+        <ol aria-label="Application steps" className="mx-6 mt-5 flex shrink-0 items-start sm:mx-[30px]">
+          {STEPS.map((label, i) => {
+            const done = i < step;
+            const current = i === step;
+            return (
+              <li
+                key={label}
+                aria-current={current ? 'step' : undefined}
+                className={`flex items-start ${i < STEPS.length - 1 ? 'flex-1' : ''}`}
+              >
+                <div className="flex flex-col items-center gap-1.5">
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold ${
+                      done
+                        ? 'bg-[#0B1E6B] text-white'
+                        : current
+                        ? 'bg-[#FF4FA3] text-[#0B1E6B] ring-2 ring-[#0B1E6B] ring-offset-2'
+                        : 'border-2 border-[#0B1E6B]/25 text-[#4A5588]'
+                    }`}
+                  >
+                    {done ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
+                  </span>
+                  <span className={`hidden text-center text-[11px] font-bold leading-tight sm:block ${current ? 'text-[#0B1E6B]' : 'text-[#4A5588]'}`}>
+                    {label}
+                  </span>
+                </div>
+                {i < STEPS.length - 1 && (
+                  <span aria-hidden="true" className={`mx-2 mt-[15px] h-0.5 min-w-3 flex-1 rounded-full ${done ? 'bg-[#0B1E6B]' : 'bg-[#0B1E6B]/15'}`} />
+                )}
+              </li>
+            );
+          })}
+        </ol>
 
-        {/* Step Content */}
-        <div className="px-6 py-6 space-y-5">
-          {error && <p className="text-xs font-semibold text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
+        {/* Step content */}
+        <div ref={contentRef} className="mt-5 min-h-0 flex-1 overflow-y-auto px-6 pb-6 sm:px-[30px]">
+          {error && (
+            <p role="alert" className="m-0 mb-4 rounded-2xl border-2 border-[#C71E7B] bg-[#FFEAF4] px-4 py-3 text-[14px] font-bold text-[#C71E7B]">
+              {error}
+            </p>
+          )}
 
-          {/* Step 1: Contact */}
           {step === 0 && (
-            <div className="space-y-4">
-              <p className="text-xs text-stone-500 font-medium">Set your contact numbers for this application</p>
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-extrabold tracking-widest text-stone-400 uppercase">Phone Number *</label>
-                <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+1234567890" className="w-full bg-transparent border-b-2 border-stone-200 py-2.5 text-sm outline-none focus:border-[#3835A4]" />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-[10px] font-extrabold tracking-widest text-stone-400 uppercase">WhatsApp Number *</label>
-                <input value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+1234567890" className="w-full bg-transparent border-b-2 border-stone-200 py-2.5 text-sm outline-none focus:border-[#3835A4]" />
+            <div>
+              <p className="m-0 text-[14px] leading-[1.6] text-[#4A5588]">Confirm the numbers the casting team can reach you on for this application.</p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className={labelClass}>Phone number <span className="text-[#C71E7B]">*</span></span>
+                  <input type="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+1234567890" className={inputClass} />
+                </label>
+                <label className="block">
+                  <span className={labelClass}>WhatsApp number <span className="text-[#C71E7B]">*</span></span>
+                  <input type="tel" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+1234567890" className={inputClass} />
+                </label>
               </div>
             </div>
           )}
 
-          {/* Step 2: Images */}
           {step === 1 && (
             <MediaSelector
-              title="Select Images"
+              kind="image"
+              title="Select images"
               items={media.filter(m => m.type === 'IMAGE')}
               selected={selectedImages}
               onToggle={(id) => setSelectedImages(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])}
@@ -204,10 +290,10 @@ export default function ApplicationPopup({ jobId, role, isExpired, onClose, onAp
             />
           )}
 
-          {/* Step 3: Video Links */}
           {step === 2 && (
             <MediaSelector
-              title="Select Video Links"
+              kind="video"
+              title="Select video links"
               items={media.filter(m => m.type === 'VIDEO_LINK')}
               selected={selectedVideoLinks}
               onToggle={(id) => setSelectedVideoLinks(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])}
@@ -216,11 +302,11 @@ export default function ApplicationPopup({ jobId, role, isExpired, onClose, onAp
             />
           )}
 
-          {/* Step 4: Acting Video */}
           {step === 3 && (
             <MediaSelector
-              title="Select Acting Video"
-              subtitle={isRequired('actingVideoId') ? '* Required for this role' : 'Optional'}
+              kind="video"
+              title="Select acting video"
+              subtitle={isRequired('actingVideoId') ? 'Required for this role' : 'Optional'}
               items={media.filter(m => m.type === 'ACTING_VIDEO' || m.type === 'VIDEO')}
               selected={actingVideoId ? [actingVideoId] : []}
               onToggle={(id) => setActingVideoId(prev => prev === id ? null : id)}
@@ -234,11 +320,11 @@ export default function ApplicationPopup({ jobId, role, isExpired, onClose, onAp
             />
           )}
 
-          {/* Step 5: Casting Video */}
           {step === 4 && (
             <MediaSelector
-              title="Select Casting Video"
-              subtitle={isRequired('castingVideoId') ? '* Required for this role' : 'Optional'}
+              kind="video"
+              title="Select casting video"
+              subtitle={isRequired('castingVideoId') ? 'Required for this role' : 'Optional'}
               items={media.filter(m => m.type === 'CASTING_VIDEO' || m.type === 'VIDEO')}
               selected={castingVideoId ? [castingVideoId] : []}
               onToggle={(id) => setCastingVideoId(prev => prev === id ? null : id)}
@@ -252,10 +338,10 @@ export default function ApplicationPopup({ jobId, role, isExpired, onClose, onAp
             />
           )}
 
-          {/* Step 6: Audio */}
           {step === 5 && (
             <MediaSelector
-              title="Select Audio"
+              kind="audio"
+              title="Select audio"
               subtitle="Optional"
               items={media.filter(m => m.type === 'AUDIO')}
               selected={audioId ? [audioId] : []}
@@ -271,39 +357,53 @@ export default function ApplicationPopup({ jobId, role, isExpired, onClose, onAp
           )}
         </div>
 
-        {/* Footer Buttons */}
-        <div className="sticky bottom-0 bg-white border-t border-stone-100 px-6 py-4 flex items-center justify-between rounded-b-3xl">
+        {/* Footer */}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t-2 border-[#0B1E6B]/15 px-6 py-4 sm:px-[30px]">
           <button
+            type="button"
             onClick={() => step === 0 ? onClose() : setStep(s => s - 1)}
-            className="text-xs font-bold text-stone-500 hover:text-stone-800 uppercase tracking-wider transition-colors"
+            className={outlineButton}
           >
-            {step === 0 ? 'Cancel' : '← Back'}
+            {step === 0 ? 'Cancel' : (
+              <>
+                <ChevronLeft className="h-4 w-4" strokeWidth={2.6} />
+                Back
+              </>
+            )}
           </button>
 
-          <div className="flex items-center gap-3">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
             {!canProceed() && (
-              <span className="text-[9px] text-amber-600 font-semibold italic">Please complete this step</span>
+              <span className="text-[13px] font-bold text-[#C71E7B]">Complete this step to continue</span>
             )}
             {step < STEPS.length - 1 ? (
               <button
+                type="button"
                 onClick={() => setStep(s => s + 1)}
                 disabled={!canProceed()}
-                className="bg-[#C6007E] disabled:opacity-40 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs hover:bg-[#a10065] transition-all"
+                className={pinkButton}
               >
-                Next →
+                Next
+                <ChevronRight className="h-4 w-4" strokeWidth={2.6} />
               </button>
             ) : (
               <button
+                type="button"
                 onClick={handleFinish}
                 disabled={!canProceed() || submitting}
-                className="bg-green-600 disabled:opacity-40 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-xl font-black uppercase tracking-widest text-xs hover:bg-green-700 transition-all flex items-center gap-2"
+                className={pinkButton}
               >
                 {submitting ? (
                   <>
-                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <Spinner small />
                     Submitting...
                   </>
-                ) : 'Finish & Apply'}
+                ) : (
+                  <>
+                    <Check className="h-4 w-4" strokeWidth={2.8} />
+                    Finish &amp; apply
+                  </>
+                )}
               </button>
             )}
           </div>
@@ -313,80 +413,221 @@ export default function ApplicationPopup({ jobId, role, isExpired, onClose, onAp
   );
 }
 
-// ─── Media Selector Sub-Component ─────────────────────────────────
+// ─── Media selector (images, video links, videos, audio) ──────────
+// Shows the still preview of a media item. Videos are played by InPlacePlayer.
+function MediaPreview({ item, kind }: { item: any; kind: 'image' | 'video' | 'audio' }) {
+  const source = videoSource(item);
+  const ytId = getYoutubeId(source);
+
+  if (kind === 'audio') {
+    return (
+      <span className="flex h-full w-full items-center justify-center bg-[#FFEAF4] text-[#C71E7B]">
+        <Music className="h-7 w-7" />
+      </span>
+    );
+  }
+  if (ytId) return <img src={`https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`} alt="" className="h-full w-full object-cover" />;
+  if (kind === 'video' && item.url && VIDEO_EXT.test(item.url)) {
+    // First frame of an uploaded video instead of an empty tile.
+    return <video src={item.url} preload="metadata" muted playsInline tabIndex={-1} className="pointer-events-none h-full w-full object-cover" />;
+  }
+  if (item.url && (kind === 'image' || IMAGE_EXT.test(item.url))) {
+    return <img src={item.url} alt="" loading="lazy" className="h-full w-full object-cover" />;
+  }
+  if (kind === 'video' && source) {
+    return (
+      <span className="flex h-full w-full items-center justify-center bg-[#0B1E6B] text-[#FF4FA3]">
+        <Film className="h-8 w-8" />
+      </span>
+    );
+  }
+  if (item.url) return <img src={item.url} alt="" loading="lazy" className="h-full w-full object-cover" />;
+  return (
+    <span className="flex h-full w-full items-center justify-center bg-[#FFEAF4] px-2 text-center text-[12px] font-bold text-[#4A5588]">
+      No preview
+    </span>
+  );
+}
+
+// Plays a video inside its card: YouTube and Vimeo in an embedded player, uploads in a video element.
+function InPlacePlayer({ item }: { item: any }) {
+  const source = videoSource(item);
+  const name = item.title || 'Video';
+  const ytId = getYoutubeId(source);
+  const vimeoId = getVimeoId(source);
+  const frameClass = 'h-full w-full border-0';
+  if (ytId) {
+    return (
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0`}
+        title={name}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowFullScreen
+        className={frameClass}
+      />
+    );
+  }
+  if (vimeoId) {
+    return (
+      <iframe
+        src={`https://player.vimeo.com/video/${vimeoId}?autoplay=1`}
+        title={name}
+        allow="autoplay; fullscreen; picture-in-picture"
+        allowFullScreen
+        className={frameClass}
+      />
+    );
+  }
+  return <video src={source} controls autoPlay playsInline preload="metadata" className="h-full w-full bg-black object-contain" />;
+}
+
 function MediaSelector({
-  title, subtitle, items, selected, onToggle, multiple, onUpload, uploading, required,
+  kind, title, subtitle, items, selected, onToggle, multiple, onUpload, uploading, required,
   currentCount, maxCount, uploadLabel,
 }: {
-  title: string; subtitle?: string; items: any[]; selected: string[]; onToggle: (id: string) => void;
+  kind: 'image' | 'video' | 'audio'; title: string; subtitle?: string; items: any[]; selected: string[]; onToggle: (id: string) => void;
   multiple: boolean; onUpload?: () => void; uploading?: boolean; required?: boolean;
   currentCount?: number; maxCount?: number; uploadLabel?: string;
 }) {
+  const [playingId, setPlayingId] = useState<string | null>(null);
   const atLimit = maxCount !== undefined && currentCount !== undefined && currentCount >= maxCount;
+
+  const uploadButton = onUpload && (
+    <button
+      type="button"
+      onClick={onUpload}
+      disabled={uploading || atLimit}
+      title={atLimit ? `Limit reached: max ${maxCount} ${uploadLabel || ''}` : undefined}
+      className={`${pinkButton} shrink-0 px-4 py-2 text-[13px]`}
+    >
+      {uploading ? (
+        <>
+          <Spinner small />
+          Uploading...
+        </>
+      ) : atLimit ? (
+        `Limit of ${maxCount} reached`
+      ) : (
+        <>
+          <Plus className="h-4 w-4" strokeWidth={2.6} />
+          Upload ({currentCount}/{maxCount})
+        </>
+      )}
+    </button>
+  );
+
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-bold text-[#3835A4]">{title}</p>
-          {subtitle && <p className="text-[10px] text-stone-400 font-medium">{subtitle}</p>}
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="m-0 text-[16px] font-extrabold text-[#0B1E6B]">{title}</p>
+          {subtitle && (
+            <p className={`m-0 mt-0.5 text-[13px] font-semibold ${required ? 'text-[#C71E7B]' : 'text-[#4A5588]'}`}>{subtitle}</p>
+          )}
         </div>
-        {onUpload && (
-          <button
-            onClick={onUpload}
-            disabled={uploading || atLimit}
-            title={atLimit ? `Limit reached: max ${maxCount} ${uploadLabel || ''}` : undefined}
-            className="text-[10px] font-black uppercase tracking-wider bg-[#3835A4] text-white px-4 py-2 rounded-lg hover:bg-[#2a2899] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {uploading ? 'Uploading...' : atLimit ? `Max ${maxCount} reached` : `+ Upload (${currentCount}/${maxCount})`}
-          </button>
-        )}
+        {items.length > 0 && uploadButton}
       </div>
 
       {items.length === 0 ? (
-        <p className="text-xs text-stone-400 italic py-4 text-center">No items available{onUpload ? ' — upload one above' : ''}</p>
-      ) : (
-        <div className="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto">
-              {items.map((item) => {
+        <div className="mt-4 flex flex-col items-center gap-3 rounded-2xl bg-[#FFEAF4] px-4 py-8 text-center">
+          <p className="m-0 text-[14px] font-semibold text-[#4A5588]">
+            {onUpload ? 'Nothing uploaded here yet. Add one to include it with your application.' : 'Nothing to choose from yet. Add video links to your profile to show them here.'}
+          </p>
+          {uploadButton}
+        </div>
+      ) : kind === 'audio' ? (
+        // Same audio rows as the talent profile, each with a round select box.
+        <div className="mt-4 flex flex-col gap-3">
+          {items.map((item) => {
             const isSelected = selected.includes(item.id);
-            const ytId = item.videoLink && item.videoLink.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/)?.[1];
-            const isVideoFile = !!item.url && /\.(mp4|mov|avi|mkv|webm|wmv|flv)(\?.*)?$/i.test(item.url);
+            const name = item.title || 'Audio';
             return (
-              <button
+              <div
+                key={item.id}
+                className={`flex items-center gap-3 rounded-[24px] border-2 transition-colors ${isSelected ? 'border-[#FF4FA3]' : 'border-transparent'}`}
+              >
+                <div className="min-w-0 flex-1">
+                  <AudioPlayer src={item.url || ''} title={name} />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onToggle(item.id)}
+                  aria-pressed={isSelected}
+                  aria-label={`${isSelected ? 'Remove' : 'Select'} ${name}`}
+                  className={`mr-3 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#0B1E6B] transition-colors ${
+                    isSelected ? 'bg-[#FF4FA3] text-[#0B1E6B]' : 'bg-white text-transparent hover:bg-[#FFEAF4]'
+                  }`}
+                >
+                  <Check className="h-4 w-4" strokeWidth={3.2} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="mt-4 grid max-h-[340px] grid-cols-2 gap-3 overflow-y-auto p-1 sm:grid-cols-4">
+          {items.map((item) => {
+            const isSelected = selected.includes(item.id);
+            const name = item.title || 'Untitled media';
+            const isPlaying = playingId === item.id;
+            return (
+              <div
                 key={item.id}
                 onClick={() => onToggle(item.id)}
-                className={`relative rounded-xl overflow-hidden border-2 transition-all aspect-square ${
-                  isSelected ? 'border-[#C6007E] ring-2 ring-[#C6007E]/30' : 'border-stone-100 hover:border-stone-200'
+                className={`relative aspect-square cursor-pointer overflow-hidden rounded-2xl border-2 bg-[#FFEAF4] transition-shadow ${
+                  isSelected ? 'border-[#FF4FA3] ring-2 ring-[#FF4FA3] ring-offset-2' : 'border-[#0B1E6B]/15 hover:border-[#0B1E6B]'
                 }`}
               >
-                {ytId ? (
-                  <img src={`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`} alt="" className="w-full h-full object-cover" />
-                ) : item.url && !isVideoFile ? (
-                  <img src={item.url} alt="" className="w-full h-full object-cover" />
-                ) : item.url || item.videoLink ? (
-                  <div className="w-full h-full bg-stone-800 flex items-center justify-center"><span className="text-white text-3xl">▶</span></div>
-                ) : (
-                  <div className="w-full h-full bg-stone-100 flex items-center justify-center text-stone-400 text-xs">No preview</div>
-                )}
-                {isSelected && (
-                  <div className="absolute top-1 right-1 w-5 h-5 bg-[#C6007E] rounded-full flex items-center justify-center text-white text-[10px] font-black">✓</div>
-                )}
-                {item.title && (
-                  <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/60 to-transparent p-1">
-                    <span className="text-[8px] text-white font-bold truncate block">{item.title}</span>
+                {isPlaying ? (
+                  // Clicks on the player must not change the selection.
+                  <div className="h-full w-full cursor-default" onClick={(e) => e.stopPropagation()}>
+                    <InPlacePlayer item={item} />
                   </div>
+                ) : (
+                  <MediaPreview item={item} kind={kind} />
                 )}
-              </button>
+
+                {kind === 'video' && !isPlaying && canPlayInPlace(item) && (
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); setPlayingId(item.id); }}
+                    aria-label={`Play ${name}`}
+                    className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#0B1E6B] bg-[#FF4FA3] text-[#0B1E6B] shadow-[0_4px_14px_rgba(6,18,74,0.35)] transition-transform hover:scale-105"
+                  >
+                    <Play className="ml-0.5 h-5 w-5" fill="currentColor" />
+                  </button>
+                )}
+
+                {item.title && !isPlaying && (
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 block truncate bg-gradient-to-t from-[rgba(6,18,74,0.9)] to-transparent px-2 pb-1.5 pt-5 text-left text-[11px] font-bold text-white">
+                    {item.title}
+                  </span>
+                )}
+
+                {/* Select box, top-right corner of every card */}
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onToggle(item.id); }}
+                  aria-pressed={isSelected}
+                  aria-label={`${isSelected ? 'Remove' : 'Select'} ${name}`}
+                  className={`absolute right-1.5 top-1.5 flex h-7 w-7 cursor-pointer items-center justify-center border-2 border-[#0B1E6B] shadow-[0_1px_5px_rgba(6,18,74,0.45)] transition-colors ${
+                    multiple ? 'rounded-md' : 'rounded-full'
+                  } ${isSelected ? 'bg-[#FF4FA3] text-[#0B1E6B]' : 'bg-white text-transparent hover:bg-[#FFEAF4]'}`}
+                >
+                  <Check className="h-4 w-4" strokeWidth={3.2} />
+                </button>
+              </div>
             );
           })}
         </div>
       )}
 
-      <div className="flex items-center gap-2">
-        <span className="text-[10px] font-medium text-stone-400">{selected.length} selected</span>
-        {required && !selected.length && <span className="text-[10px] font-bold text-red-500">* Required</span>}
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-semibold text-[#4A5588]">
+        <span className="text-[#0B1E6B]">{selected.length} selected</span>
+        {required && !selected.length && <span className="text-[#C71E7B]">Required</span>}
         {maxCount !== undefined && currentCount !== undefined && (
-          <span className={`text-[10px] font-medium ${atLimit ? 'text-red-500' : 'text-stone-400'}`}>
-            ({currentCount}/{maxCount} {uploadLabel || ''})
+          <span className={atLimit ? 'text-[#C71E7B]' : ''}>
+            {currentCount}/{maxCount} {uploadLabel || ''} on your profile
           </span>
         )}
       </div>
