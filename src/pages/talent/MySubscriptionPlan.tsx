@@ -2,11 +2,9 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getMyProfile } from '../../api/profile.api';
 import { getMyApplications } from '../../api/application.api';
-import { useAuthStore } from '../../store/authStore';
 
 const MySubscriptionPlan = () => {
   const navigate = useNavigate();
-  const { user } = useAuthStore();
   const [profile, setProfile] = useState<any>(null);
   const [appsThisMonth, setAppsThisMonth] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -27,9 +25,10 @@ const MySubscriptionPlan = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="text-[10px] font-black tracking-widest text-[#3835A4]/40 uppercase animate-pulse">
-          Loading...
+      <div className="flex min-h-screen w-full items-center justify-center bg-white font-jakarta">
+        <div className="flex flex-col items-center gap-5">
+          <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
+          <span className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading subscription</span>
         </div>
       </div>
     );
@@ -58,79 +57,107 @@ const MySubscriptionPlan = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-12 space-y-8">
-      {/* Header */}
-      <div className="border-b border-[#3835A4]/10 pb-6">
-        <h2 className="text-2xl font-black tracking-tight text-[#3835A4]">My Subscription Plan</h2>
-        <p className="text-xs text-[#3835A4]/50 font-medium mt-1">View your current plan details and usage limits.</p>
-      </div>
+    <div className="bg-white font-jakarta text-[#0B1E6B]">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-[#0B1E6B] text-white">
+        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
+        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+        <div className="relative mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-[120px] pt-16">
+          <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">My subscription</div>
+          <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
+            My Subscription Plan
+          </h1>
+          <p className="mt-4 max-w-[620px] text-[17px] leading-[1.6] text-white">
+            View your current plan details and usage limits.
+          </p>
+          <span className="mt-6 inline-block rounded-full bg-[#FF4FA3] px-4 py-[7px] text-[12px] font-extrabold uppercase tracking-[1px] text-[#0B1E6B]">
+            {planName} plan
+          </span>
+        </div>
+      </section>
 
-      {/* Plan Info Card */}
-      <div className={`rounded-2xl p-6 sm:p-8 border-2 ${
-        isPremium
-          ? 'bg-gradient-to-br from-[#3835A4] to-[#C6007E] text-white border-transparent shadow-lg shadow-[#3835A4]/20'
-          : 'bg-white border-[#3835A4]/10'
-      }`}>
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <span className={`text-[10px] font-black tracking-widest uppercase ${isPremium ? 'text-white/60' : 'text-[#3835A4]/50'}`}>
-              Current Plan
-            </span>
-            <h3 className={`text-2xl font-black tracking-tight ${isPremium ? 'text-white' : 'text-[#3835A4]'}`}>
-              {planName}
-            </h3>
-            {expiresAt && (
-              <p className={`text-xs font-medium ${isPremium ? 'text-white/70' : 'text-[#3835A4]/60'}`}>
-                Expires on {formatDate(expiresAt)}
-              </p>
-            )}
-          </div>
-          {isPremium ? (
-            <div className="bg-white/20 rounded-xl px-4 py-2 text-xs font-black tracking-widest uppercase text-white">
-              Active
+      <section className="relative z-10">
+        <div className="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-24" style={{ marginTop: '-64px' }}>
+          {/* Plan Info Card (overlaps the hero) */}
+          <div
+            className="relative overflow-hidden rounded-[36px] border-2 border-[#0B1E6B] p-7 sm:p-10"
+            style={{ background: isPremium ? '#0B1E6B' : '#ffffff', color: isPremium ? '#ffffff' : '#0B1E6B' }}
+          >
+            <div
+              className="pointer-events-none absolute -bottom-[110px] -right-[70px] h-[280px] w-[280px] rounded-full"
+              style={{ background: isPremium ? '#FF4FA3' : '#FFEAF4' }}
+            />
+            <div className="relative flex flex-wrap items-center justify-between gap-6">
+              <div className="min-w-0">
+                <div
+                  className="text-[13px] font-extrabold uppercase tracking-[1.4px]"
+                  style={{ color: isPremium ? '#FF4FA3' : '#C71E7B' }}
+                >
+                  Current Plan
+                </div>
+                <div className="mt-2.5 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] sm:text-[56px]">
+                  {planName}
+                </div>
+                {expiresAt && (
+                  <p
+                    className="mt-3 text-[15px] font-semibold"
+                    style={{ color: isPremium ? 'rgba(255,255,255,0.8)' : '#4A5588' }}
+                  >
+                    Expires on {formatDate(expiresAt)}
+                  </p>
+                )}
+              </div>
+
+              {isPremium ? (
+                <span className="rounded-full bg-[#FF4FA3] px-[22px] py-3 text-sm font-extrabold uppercase tracking-[1px] text-[#0B1E6B]">
+                  Active
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => navigate('/subscription-plans')}
+                  className="whitespace-nowrap rounded-full bg-[#FF4FA3] px-[26px] py-3.5 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+                >
+                  Upgrade Plan
+                </button>
+              )}
             </div>
-          ) : (
-            <button
-              onClick={() => navigate('/subscription-plans')}
-              className="bg-[#3835A4] text-white text-[10px] font-black tracking-widest uppercase px-5 py-3 rounded-xl hover:bg-[#2a2780] transition-colors whitespace-nowrap"
-            >
-              Upgrade Plan
-            </button>
+          </div>
+
+          {/* Usage Limits */}
+          <div className="mt-9 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-7 sm:p-[30px]">
+            <h2 className="m-0 font-grotesque text-[24px] font-extrabold leading-tight text-[#0B1E6B]">Usage Limits</h2>
+            <div className="mt-6 space-y-6">
+              <UsageBar label="Images" current={currentImages} max={limits.maxPhotos} unit="images" />
+              <UsageBar label="Acting Videos" current={currentVideos} max={limits.maxVideos} unit="videos" />
+              <UsageBar label="Audio Files" current={currentAudios} max={limits.maxAudios} unit="files" />
+              <UsageBar label="Monthly Job Applications" current={appsThisMonth} max={limits.maxJobsPerMonth} unit="applications" />
+            </div>
+          </div>
+
+          {/* Upgrade Card for Basic */}
+          {!isPremium && (
+            <div className="relative mt-9 flex flex-wrap items-center justify-between gap-7 overflow-hidden rounded-[32px] bg-[#FF4FA3] px-6 py-12 sm:px-10 lg:rounded-[40px] lg:px-16 lg:py-14">
+              <div className="pointer-events-none absolute -bottom-[110px] -right-[70px] h-[320px] w-[320px] rounded-full bg-[#0B1E6B]" />
+              <div className="relative max-w-[560px]">
+                <h2 className="m-0 font-grotesque text-[36px] font-extrabold leading-none tracking-[-2px] text-[#0B1E6B] sm:text-[48px]">
+                  Unlock Premium
+                </h2>
+                <p className="mt-3 text-[15px] font-medium leading-[1.6] text-[#0B1E6B]/80">
+                  Get unlimited job applications, more media storage, priority search placement, and more.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/subscription-plans')}
+                className="relative whitespace-nowrap rounded-full bg-white px-[30px] py-4 text-[15px] font-extrabold text-[#0B1E6B] transition hover:bg-[#FFEAF4]"
+              >
+                Upgrade to Premium
+              </button>
+            </div>
           )}
         </div>
-      </div>
-
-      {/* Usage Limits */}
-      <div className="bg-white border border-[#3835A4]/10 rounded-2xl p-6 sm:p-8 space-y-6">
-        <h4 className="text-xs font-black tracking-widest text-[#3835A4]/50 uppercase">Usage Limits</h4>
-        <div className="space-y-5">
-          <UsageBar label="Images" current={currentImages} max={limits.maxPhotos} unit="images" />
-          <UsageBar label="Acting Videos" current={currentVideos} max={limits.maxVideos} unit="videos" />
-          <UsageBar label="Audio Files" current={currentAudios} max={limits.maxAudios} unit="files" />
-          <UsageBar label="Monthly Job Applications" current={appsThisMonth} max={limits.maxJobsPerMonth} unit="applications" />
-        </div>
-      </div>
-
-      {/* Upgrade Card for Basic */}
-      {!isPremium && (
-        <div className="bg-gradient-to-r from-[#C6007E]/5 to-[#3835A4]/5 border border-[#C6007E]/20 rounded-2xl p-6 sm:p-8 text-center space-y-4">
-          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#C6007E] to-[#3835A4] flex items-center justify-center mx-auto">
-            <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
-          </div>
-          <div>
-            <h3 className="text-lg font-black text-[#3835A4]">Unlock Premium</h3>
-            <p className="text-sm text-[#3835A4]/60 font-medium max-w-md mx-auto mt-1">
-              Get unlimited job applications, more media storage, priority search placement, and more.
-            </p>
-          </div>
-          <button
-            onClick={() => navigate('/subscription-plans')}
-            className="bg-gradient-to-r from-[#C6007E] to-[#3835A4] text-white text-xs font-black tracking-widest uppercase px-8 py-4 rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-[#C6007E]/20"
-          >
-            Upgrade to Premium
-          </button>
-        </div>
-      )}
+      </section>
     </div>
   );
 };
@@ -143,22 +170,20 @@ const UsageBar = ({ label, current, max, unit }: { label: string; current: numbe
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-2">
-        <span className="text-sm font-bold text-[#3835A4]">{label}</span>
-        <span className={`text-xs font-mono font-black ${isOver ? 'text-[#C6007E]' : 'text-[#3835A4]/60'}`}>
+      <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <span className="text-[15px] font-extrabold text-[#0B1E6B]">{label}</span>
+        <span className="text-sm font-extrabold" style={{ color: isOver ? '#C71E7B' : '#4A5588' }}>
           {current} / {displayMax} {unit}
         </span>
       </div>
-      <div className="h-2.5 bg-[#3835A4]/10 rounded-full overflow-hidden">
+      <div className="h-3 overflow-hidden rounded-full bg-[#FFEAF4]">
         <div
-          className={`h-full rounded-full transition-all duration-500 ${
-            isOver ? 'bg-[#C6007E]' : 'bg-gradient-to-r from-[#3835A4] to-[#C6007E]'
-          }`}
-          style={{ width: `${pct}%` }}
+          className="h-full rounded-full transition-[width] duration-500"
+          style={{ width: `${pct}%`, background: isOver ? '#C71E7B' : '#FF4FA3' }}
         />
       </div>
       {isOver && (
-        <p className="text-[10px] text-[#C6007E] font-medium mt-1">Limit reached</p>
+        <p className="mt-1.5 text-[13px] font-bold text-[#C71E7B]">Limit reached</p>
       )}
     </div>
   );

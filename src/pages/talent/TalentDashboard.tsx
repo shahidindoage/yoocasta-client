@@ -4,9 +4,28 @@ import { User, Briefcase, FileText, Mail, Target, CreditCard, Lock, LogOut } fro
 import { useAuthStore } from '../../store/authStore';
 import { getMyProfile } from '../../api/profile.api';
 
+const QUICK_ACTIONS = [
+  { to: '/dashboard/talent/profile', icon: User, title: 'My Profile', desc: 'View and edit your personal information.', action: 'Edit Profile →' },
+  { to: '/browse-jobs', icon: Briefcase, title: 'Browse Jobs', desc: 'Find and apply to job postings.', action: 'Browse Jobs →' },
+  { to: '/dashboard/talent/applications', icon: FileText, title: 'Applications', desc: 'Track your job applications and status.', action: 'View Applications →' },
+  { to: '/dashboard/talent/my-invitations', icon: Mail, title: 'My Invitations', desc: "View jobs you've been invited to.", action: 'View Invitations →' },
+  { to: '/dashboard/talent/matching-jobs', icon: Target, title: 'Matching Jobs', desc: 'Jobs matched to your profile.', action: 'View Matches →' },
+  { to: '/dashboard/talent/subscription', icon: CreditCard, title: 'My Subscription', desc: 'View your plan details and usage limits.', action: 'View Plan →' },
+];
+
+const cardClass =
+  'yc-lift group flex h-full flex-col rounded-[28px] border-2 border-[#0B1E6B] bg-white p-7 text-left';
+const iconBoxClass =
+  'flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#FF4FA3]';
+const cardTitleClass =
+  'mt-[18px] font-grotesque text-[22px] font-extrabold leading-tight text-[#0B1E6B]';
+const cardDescClass = 'mt-2 text-[15px] leading-[1.6] text-[#4A5588]';
+const cardActionClass =
+  'mt-5 block text-sm font-extrabold text-[#C71E7B] transition-transform duration-200 group-hover:translate-x-1';
+
 const TalentDashboard = () => {
   const navigate = useNavigate();
-  const { user, updateUser } = useAuthStore();
+  const { user, updateUser, clearAuth } = useAuthStore();
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,223 +44,193 @@ const TalentDashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="text-[10px] font-black tracking-widest text-[#3835A4]/40 uppercase animate-pulse">
-          Loading...
+      <div className="flex min-h-screen w-full items-center justify-center bg-white font-jakarta">
+        <div className="flex flex-col items-center gap-5">
+          <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
+          <span className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading dashboard</span>
         </div>
       </div>
     );
   }
 
   const currentPlan = profile?.subscription?.plan?.name || 'Basic';
+  const isPremium = currentPlan === 'Premium';
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-12 space-y-10">
-      
-      {/* Editorial Header Section */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border-b border-[#3835A4]/10 pb-8">
-        <div className="flex items-center gap-5">
+    <div className="bg-white font-jakarta text-[#0B1E6B]">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-[#0B1E6B] text-white">
+        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
+        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+        <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-10 px-[clamp(20px,5.5vw,80px)] pb-[70px] pt-16">
+          <div className="min-w-0 flex-1 basis-[420px]">
+            <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Talent dashboard</div>
+            <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
+              Welcome back, <span className="text-[#FF4FA3]">{user?.firstName}</span>
+            </h1>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {user?.username && (
+                <span className="text-[15px] font-bold text-[#FFD1E8]">@{user.username}</span>
+              )}
+              <span className="rounded-full bg-[#FF4FA3] px-4 py-[7px] text-[12px] font-extrabold uppercase tracking-[1px] text-[#0B1E6B]">
+                {currentPlan} plan
+              </span>
+            </div>
+          </div>
+
           {profile?.image ? (
-            <img 
-              src={profile.image} 
-              alt="Profile Token" 
-              className="w-16 h-16 rounded-2xl object-cover border border-[#3835A4]/20" 
+            <img
+              src={profile.image}
+              alt="Profile"
+              className="aspect-square w-[150px] flex-none rounded-[28px] border-[6px] border-white bg-[#0B1E6B] object-cover sm:w-[190px]"
+              style={{ objectPosition: '50% 20%' }}
+              referrerPolicy="no-referrer"
             />
           ) : (
-            <div className="w-16 h-16 rounded-2xl bg-[#3835A4] text-white flex items-center justify-center font-black text-xl select-none">
-              {user?.firstName?.[0]}
+            <div className="flex aspect-square w-[150px] flex-none items-center justify-center rounded-[28px] border-[6px] border-white bg-[#FF4FA3] font-grotesque text-[72px] font-extrabold text-[#0B1E6B] sm:w-[190px]">
+              {user?.firstName?.charAt(0).toUpperCase() || 'T'}
             </div>
           )}
-          <div>
-            <h2 className="text-2xl font-black tracking-tight">
-  <span className="text-[#3835A4]">Welcome back, </span>
-  <span className="text-[#C6007E]">{user?.firstName}</span>
-</h2>
-            <p className="text-xs font-mono tracking-wider text-[#3835A4]/50 mt-0.5">@{user?.username}</p>
-          </div>
         </div>
-        
-        {/* <div className="flex items-center gap-3 bg-[#3835A4]/5 border border-[#3835A4]/10 rounded-xl px-4 py-2 text-xs font-mono">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C6007E] animate-pulse" />
-          <span className="text-[#3835A4]/60">STATUS:</span>
-          <span className="font-bold text-[#3835A4]">ACTIVE</span>
-        </div> */}
-      </div>
+      </section>
 
-      {/* Critical Core Status Warning Messages */}
-      <div className="space-y-4">
-        {/* Profile incomplete banner */}
-        {!user?.profileCompleted && (
-          <div className="bg-[#3835A4]/5 border border-[#3835A4]/10 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fadeIn">
-            <div className="space-y-1">
-              <div className="text-[10px] font-black tracking-widest text-[#3835A4] uppercase flex items-center gap-2">
-                Profile Incomplete
-              </div>
-              <p className="text-xs font-medium text-[#3835A4]/70 max-w-2xl">
-                Complete your profile to appear in search results and be visible to recruiters.
-              </p>
+      <section>
+        <div className="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-12">
+          {/* Status banners */}
+          {(!user?.profileCompleted || !user?.isEmailVerified) && (
+            <div className="space-y-5">
+              {!user?.profileCompleted && (
+                <div className="flex flex-wrap items-center justify-between gap-5 rounded-[28px] border-2 border-[#FF4FA3] bg-[#FFEAF4] px-7 py-6">
+                  <div className="min-w-0 flex-1 basis-[320px]">
+                    <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#C71E7B]">Profile incomplete</div>
+                    <p className="mt-2 text-[15px] leading-[1.6] text-[#4A5588]">
+                      Complete your profile to appear in search results and be visible to recruiters.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/dashboard/talent/profile-setup')}
+                    className="rounded-full bg-[#FF4FA3] px-[26px] py-3.5 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+                  >
+                    Complete Profile
+                  </button>
+                </div>
+              )}
+
+              {!user?.isEmailVerified && (
+                <div className="flex flex-wrap items-center justify-between gap-5 rounded-[28px] border-2 border-[#0B1E6B] bg-white px-7 py-6">
+                  <div className="min-w-0 flex-1 basis-[320px]">
+                    <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#C71E7B]">Email not verified</div>
+                    <p className="mt-2 text-[15px] leading-[1.6] text-[#4A5588]">
+                      Verify your email to receive notifications and updates.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/verify-email-otp')}
+                    className="rounded-full bg-[#0B1E6B] px-[26px] py-3.5 text-[15px] font-extrabold text-white transition hover:opacity-90"
+                  >
+                    Verify Email
+                  </button>
+                </div>
+              )}
             </div>
-            <button 
-              onClick={() => navigate('/dashboard/talent/profile-setup')}
-              className="md:self-center border border-[#3835A4] bg-[#3835A4] hover:bg-[#2a2780] text-white font-black text-[10px] tracking-widest uppercase px-5 py-3 rounded-xl transition-colors duration-150 whitespace-nowrap"
-            >
-              Complete Profile
-            </button>
-          </div>
-        )}
+          )}
 
-        {/* Email not verified banner */}
-        {!user?.isEmailVerified && (
-          <div className="bg-[#C6007E]/5 border border-[#C6007E]/20 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fadeIn">
-            <div className="space-y-1">
-              <div className="text-[10px] font-black tracking-widest text-[#C6007E] uppercase flex items-center gap-2">
-                Email Not Verified
-              </div>
-              <p className="text-xs font-medium text-[#C6007E]/70 max-w-2xl">
-                Verify your email to receive notifications and updates.
-              </p>
-            </div>
-            <button 
-              onClick={() => navigate('/verify-email-otp')}
-              className="md:self-center border border-[#C6007E] bg-[#C6007E] hover:bg-[#a30068] text-white font-black text-[10px] tracking-widest uppercase px-5 py-3 rounded-xl transition-colors duration-150 whitespace-nowrap"
-            >
-              Verify Email
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Subscription Caliber & Tier Tier Banner */}
-      <div className={`border rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 transition-all duration-300 ${
-        currentPlan === 'Premium' 
-          ? 'bg-[#3835A4] text-white border-[#3835A4] shadow-md shadow-[#3835A4]/20' 
-          : 'bg-white border-[#3835A4]/10'
-      }`}>
-        <div className="space-y-1">
-          <div className={`text-[10px] font-black tracking-widest uppercase ${currentPlan === 'Premium' ? 'text-white/60' : 'text-[#3835A4]/50'}`}>
-            Subscription
-          </div>
-          <strong className={`text-lg font-black tracking-tight block ${currentPlan === 'Premium' ? 'text-white' : 'text-[#3835A4]'}`}>
-             Plan: {currentPlan}
-          </strong>
-          <p className={`text-xs font-medium leading-relaxed max-w-2xl ${currentPlan === 'Premium' ? 'text-white/70' : 'text-[#3835A4]/60'}`}>
-            {currentPlan === 'Premium' 
-              ? 'Unlimited job applications and priority search placement.' 
-              : 'Limited to 1 application per month with standard visibility.'}
-          </p>
-        </div>
-        
-        {currentPlan === 'Basic' && (
-          <button 
-            onClick={() => navigate('/subscription-plans')} 
-            className="border border-[#3835A4] bg-[#3835A4] hover:bg-[#2a2780] text-white font-black text-[10px] tracking-widest uppercase px-5 py-3.5 rounded-xl transition-all duration-150"
+          {/* Subscription banner */}
+          <div
+            className="relative mt-8 overflow-hidden rounded-[32px] border-2 border-[#0B1E6B] p-7 sm:p-9"
+            style={{ background: isPremium ? '#0B1E6B' : '#ffffff', color: isPremium ? '#ffffff' : '#0B1E6B' }}
           >
-            Upgrade Plan
-          </button>
-        )}
-      </div>
+            <div
+              className="pointer-events-none absolute -bottom-[110px] -right-[70px] h-[280px] w-[280px] rounded-full"
+              style={{ background: isPremium ? '#FF4FA3' : '#FFEAF4' }}
+            />
+            <div className="relative flex flex-wrap items-center justify-between gap-6">
+              <div className="min-w-0 flex-1 basis-[360px]">
+                <div
+                  className="text-[13px] font-extrabold uppercase tracking-[1.4px]"
+                  style={{ color: isPremium ? '#FF4FA3' : '#C71E7B' }}
+                >
+                  Subscription
+                </div>
+                <div className="mt-2 font-grotesque text-[32px] font-extrabold leading-none tracking-[-1.5px] sm:text-[40px]">
+                  Plan: {currentPlan}
+                </div>
+                <p
+                  className="mt-3 max-w-[560px] text-[15px] leading-[1.6]"
+                  style={{ color: isPremium ? 'rgba(255,255,255,0.8)' : '#4A5588' }}
+                >
+                  {isPremium
+                    ? 'Unlimited job applications and priority search placement.'
+                    : 'Limited to 1 application per month with standard visibility.'}
+                </p>
+              </div>
 
-      {/* Main Grid: Control Core Dashboard Framework */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
-        {[
-          { to: "/dashboard/talent/profile", icon: User, title: "My Profile", desc: "View and edit your personal information.", action: "Edit Profile →" },
-          { to: "/browse-jobs", icon: Briefcase, title: "Browse Jobs", desc: "Find and apply to job postings.", action: "Browse Jobs →" },
-          { to: "/dashboard/talent/applications", icon: FileText, title: "Applications", desc: "Track your job applications and status.", action: "View Applications →" },
-          { to: "/dashboard/talent/my-invitations", icon: Mail, title: "My Invitations", desc: "View jobs you've been invited to.", action: "View Invitations →" },
-          { to: "/dashboard/talent/matching-jobs", icon: Target, title: "Matching Jobs", desc: "Jobs matched to your profile.", action: "View Matches →" },
-          { to: "/dashboard/talent/subscription", icon: CreditCard, title: "My Subscription", desc: "View your plan details and usage limits.", action: "View Plan →" },
-        ].map((item, idx) => (
-          <Link 
-            key={idx}
-            to={item.to} 
-            className="group border border-[#3835A4]/10 bg-white hover:border-[#3835A4] p-6 rounded-2xl flex flex-col justify-between aspect-[4/3] transition-all duration-300 hover:shadow-sm"
-          >
-            <div className="space-y-1.5">
-              <item.icon className="w-5 h-5 text-[#3835A4] group-hover:scale-110 transition-transform duration-300 origin-left" />
-              <h3 className="text-sm font-black tracking-tight text-[#3835A4]">{item.title}</h3>
-              <p className="text-xs text-[#3835A4]/50 font-medium">{item.desc}</p>
-            </div>
-            <span className="text-[10px] font-black tracking-widest uppercase text-[#3835A4]/40 group-hover:text-[#3835A4] group-hover:translate-x-1 transition-all duration-150 block mt-4">
-              {item.action}
-            </span>
-          </Link>
-        ))}
-
-        <div
-          onClick={() => navigate('/forgot-password')}
-          className="group border border-[#3835A4]/10 bg-white hover:border-[#3835A4] p-6 rounded-2xl flex flex-col justify-between aspect-[4/3] transition-all duration-300 hover:shadow-sm cursor-pointer"
-        >
-          <div className="space-y-1.5">
-            <Lock className="w-5 h-5 text-[#3835A4] group-hover:scale-110 transition-transform duration-300 origin-left" />
-            <h3 className="text-sm font-black tracking-tight text-[#3835A4]">Reset Password</h3>
-            <p className="text-xs text-[#3835A4]/50 font-medium">Change your account password.</p>
-          </div>
-          <span className="text-[10px] font-black tracking-widest uppercase text-[#3835A4]/40 group-hover:text-[#3835A4] group-hover:translate-x-1 transition-all duration-150 block mt-4">
-            Reset →
-          </span>
-        </div>
-        <div
-          onClick={() => { useAuthStore.getState().clearAuth(); navigate('/login'); }}
-          className="group border border-[#C6007E]/10 bg-white hover:border-[#C6007E] p-6 rounded-2xl flex flex-col justify-between aspect-[4/3] transition-all duration-300 hover:shadow-sm cursor-pointer"
-        >
-          <div className="space-y-1.5">
-            <LogOut className="w-5 h-5 text-[#C6007E] group-hover:scale-110 transition-transform duration-300 origin-left" />
-            <h3 className="text-sm font-black tracking-tight text-[#C6007E]">Logout</h3>
-            <p className="text-xs text-[#C6007E]/50 font-medium">Sign out of your account.</p>
-          </div>
-          <span className="text-[10px] font-black tracking-widest uppercase text-[#C6007E]/40 group-hover:text-[#C6007E] group-hover:translate-x-1 transition-all duration-150 block mt-4">
-            Logout →
-          </span>
-        </div>
-      </div>
-
-      {/* Real-time Metric Manifest / Profile Summary */}
-      {/* {user?.profileCompleted && profile?.talentProfile && (
-        <div className="space-y-4 pt-4">
-          <h3 className="text-xs font-black tracking-widest text-[#3835A4]/40 uppercase border-b border-[#3835A4]/10 pb-2">
-            Identity Spec Manifest
-          </h3>
-          <div className="bg-[#3835A4]/5 border border-[#3835A4]/10 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 text-xs">
-            
-            <div className="space-y-1">
-              <span className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 uppercase">Allocated Categories</span>
-              <p className="font-bold text-[#3835A4] line-clamp-2">
-                {profile.talentProfile.categories?.map((c: any) => c.category.name).join(', ') || 'Uncategorized'}
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <span className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 uppercase">Gender Spec</span>
-              <p className="font-bold text-[#3835A4]">{profile.talentProfile.gender || '—'}</p>
-            </div>
-
-            <div className="space-y-1">
-              <span className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 uppercase">Stature Metric</span>
-              <p className="font-bold text-[#3835A4]">{profile.talentProfile.height ? `${profile.talentProfile.height} cm` : '—'}</p>
-            </div>
-
-            <div className="space-y-1">
-              <span className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 uppercase">Linguistic Nodes</span>
-              <p className="font-bold text-[#3835A4] line-clamp-2">
-                {profile.talentProfile.languages?.map((l: any) => l.language.name).join(', ') || '—'}
-              </p>
-            </div>
-
-            <div className="space-y-1 lg:text-right">
-              <span className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 uppercase">Identity Telemetry</span>
-              <div className="inline-flex items-baseline gap-1.5 pt-0.5">
-                <span className="text-lg font-black text-[#C6007E] font-mono tracking-tight">
-                  {profile.talentProfile.views || 0}
+              {isPremium ? (
+                <span className="rounded-full border border-white/20 bg-white/20 px-[26px] py-3.5 text-[15px] font-extrabold text-white">
+                  Active plan
                 </span>
-                <span className="text-[10px] font-black text-[#3835A4]/40 uppercase tracking-wider">Views</span>
-              </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => navigate('/subscription-plans')}
+                  className="rounded-full bg-[#FF4FA3] px-[26px] py-3.5 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+                >
+                  Upgrade Plan
+                </button>
+              )}
             </div>
+          </div>
 
+          {/* Quick actions */}
+          <div className="mt-14">
+            <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#C71E7B]">Quick actions</div>
+            <h2 className="mt-2.5 font-grotesque text-[32px] font-extrabold leading-none tracking-[-1.5px] text-[#0B1E6B] sm:text-[40px]">
+              What would you like to do?
+            </h2>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-[22px] sm:grid-cols-2 lg:grid-cols-4">
+            {QUICK_ACTIONS.map((item) => (
+              <Link key={item.to} to={item.to} className={cardClass}>
+                <span className={iconBoxClass}>
+                  <item.icon className="h-6 w-6 text-[#0B1E6B]" strokeWidth={2.2} />
+                </span>
+                <h3 className={cardTitleClass}>{item.title}</h3>
+                <p className={cardDescClass}>{item.desc}</p>
+                <span className={cardActionClass}>{item.action}</span>
+              </Link>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => navigate('/forgot-password')}
+              className={`${cardClass} cursor-pointer`}
+            >
+              <span className={iconBoxClass}>
+                <Lock className="h-6 w-6 text-[#0B1E6B]" strokeWidth={2.2} />
+              </span>
+              <span className={cardTitleClass}>Reset Password</span>
+              <span className={cardDescClass}>Change your account password.</span>
+              <span className={cardActionClass}>Reset →</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => { clearAuth(); navigate('/login'); }}
+              className={`${cardClass} cursor-pointer`}
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#FFEAF4]">
+                <LogOut className="h-6 w-6 text-[#C71E7B]" strokeWidth={2.2} />
+              </span>
+              <span className={cardTitleClass}>Logout</span>
+              <span className={cardDescClass}>Sign out of your account.</span>
+              <span className={cardActionClass}>Logout →</span>
+            </button>
           </div>
         </div>
-      )} */}
-
+      </section>
     </div>
   );
 };
