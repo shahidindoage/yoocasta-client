@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import api from '../api/axios';
 
@@ -13,20 +13,29 @@ interface BlogPost {
   image: string;
 }
 
-const CATEGORIES: Record<number, string> = {
-  1: 'Actors & Extras',
-  3: 'Dancers',
-  11: 'MC/RJ/VJ/Voice Over',
-};
+const articleBodyClass = [
+  '[&_p]:m-0 [&_p]:mt-4 [&_p]:text-[16px] [&_p]:leading-[1.75] [&_p]:text-[#4A5588]',
+  '[&_h1]:m-0 [&_h1]:mt-9 [&_h1]:font-grotesque [&_h1]:text-[28px] [&_h1]:font-extrabold [&_h1]:leading-tight [&_h1]:text-[#0B1E6B]',
+  '[&_h2]:m-0 [&_h2]:mt-9 [&_h2]:font-grotesque [&_h2]:text-[26px] [&_h2]:font-extrabold [&_h2]:leading-tight [&_h2]:text-[#0B1E6B]',
+  '[&_h3]:m-0 [&_h3]:mt-8 [&_h3]:font-grotesque [&_h3]:text-[22px] [&_h3]:font-extrabold [&_h3]:leading-tight [&_h3]:text-[#0B1E6B]',
+  '[&_h4]:m-0 [&_h4]:mt-7 [&_h4]:text-[14px] [&_h4]:font-extrabold [&_h4]:uppercase [&_h4]:tracking-[1.2px] [&_h4]:text-[#C71E7B]',
+  '[&_ul]:m-0 [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6',
+  '[&_ol]:m-0 [&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-6',
+  '[&_li]:text-[16px] [&_li]:leading-[1.7] [&_li]:text-[#4A5588]',
+  '[&_a]:font-bold [&_a]:text-[#C71E7B] [&_a]:underline',
+  '[&_strong]:font-extrabold [&_strong]:text-[#0B1E6B]',
+  '[&_blockquote]:m-0 [&_blockquote]:mt-5 [&_blockquote]:rounded-2xl [&_blockquote]:border-l-4 [&_blockquote]:border-[#FF4FA3] [&_blockquote]:bg-[#FFEAF4] [&_blockquote]:px-5 [&_blockquote]:py-4 [&_blockquote]:font-semibold [&_blockquote]:text-[#0B1E6B]',
+  '[&_img]:mt-5 [&_img]:rounded-[20px]',
+  '[&_iframe]:mt-5 [&_iframe]:aspect-video [&_iframe]:w-full [&_iframe]:rounded-[20px]',
+  '[&_pre]:mt-5 [&_pre]:overflow-x-auto [&_pre]:rounded-2xl [&_pre]:bg-[#0B1E6B] [&_pre]:p-5 [&_pre]:text-[13px] [&_pre]:text-white',
+].join(' ');
 
 export default function BlogDetailsPage() {
   const { blogId } = useParams<{ blogId: string }>();
-  const navigate = useNavigate();
   const [blog, setBlog] = useState<BlogPost | null>(null);
   const [relatedBlogs, setRelatedBlogs] = useState<BlogPost[]>([]);
   const [prevBlog, setPrevBlog] = useState<BlogPost | null>(null);
   const [nextBlog, setNextBlog] = useState<BlogPost | null>(null);
-  const [allBlogs, setAllBlogs] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -48,19 +57,14 @@ export default function BlogDetailsPage() {
 
       if (allRes.data?.success && allRes.data?.data?.blogs) {
         const blogs: BlogPost[] = allRes.data.data.blogs;
-        setAllBlogs(blogs);
 
         const currentIndex = blogs.findIndex((b) => b.id === id);
-        if (currentIndex > 0) setPrevBlog(blogs[currentIndex - 1]);
-        else setPrevBlog(null);
-        if (currentIndex < blogs.length - 1) setNextBlog(blogs[currentIndex + 1]);
-        else setNextBlog(null);
+        setPrevBlog(currentIndex > 0 ? blogs[currentIndex - 1] : null);
+        setNextBlog(currentIndex >= 0 && currentIndex < blogs.length - 1 ? blogs[currentIndex + 1] : null);
 
         const current = blogs.find((b) => b.id === id);
         if (current?.categoryId) {
-          setRelatedBlogs(
-            blogs.filter((b) => b.categoryId === current.categoryId && b.id !== id).slice(0, 4)
-          );
+          setRelatedBlogs(blogs.filter((b) => b.categoryId === current.categoryId && b.id !== id).slice(0, 4));
         } else {
           setRelatedBlogs(blogs.filter((b) => b.id !== id).slice(0, 4));
         }
@@ -81,11 +85,7 @@ export default function BlogDetailsPage() {
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '';
     try {
-      return new Date(dateStr).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      });
+      return new Date(dateStr).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
     } catch {
       return dateStr;
     }
@@ -93,25 +93,20 @@ export default function BlogDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-            <div className="lg:col-span-2 space-y-6 animate-pulse">
-              <div className="aspect-video bg-neutral-200 rounded-2xl" />
-              <div className="h-4 bg-neutral-200 rounded w-1/4" />
-              <div className="h-8 bg-neutral-200 rounded w-3/4" />
-              <div className="space-y-2">
-                <div className="h-4 bg-neutral-200 rounded" />
-                <div className="h-4 bg-neutral-200 rounded" />
-                <div className="h-4 bg-neutral-200 rounded w-2/3" />
-              </div>
-            </div>
-            <div className="space-y-4 animate-pulse">
-              <div className="h-6 bg-neutral-200 rounded w-1/2" />
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-32 bg-neutral-200 rounded-2xl" />
-              ))}
-            </div>
+      <div className="overflow-x-clip bg-white font-jakarta text-[#0B1E6B]" style={{ minHeight: '100vh' }}>
+        <section className="relative overflow-hidden bg-[#0B1E6B]">
+          <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[380px] w-[380px] rounded-full bg-[#FF4FA3] opacity-90 sm:h-[460px] sm:w-[460px]" />
+          <div className="relative mx-auto max-w-[1440px] px-5 pb-20 pt-12 sm:px-8 lg:px-20 lg:pt-16">
+            <div className="h-4 w-28 animate-pulse rounded-full bg-white/20" />
+            <div className="mt-5 h-10 w-3/4 animate-pulse rounded-2xl bg-white/20 sm:h-14" />
+          </div>
+        </section>
+        <div className="mx-auto max-w-[1440px] animate-pulse px-5 py-16 sm:px-8 lg:px-20">
+          <div className="aspect-video w-full rounded-[28px] bg-[#FFEAF4]" />
+          <div className="mt-8 space-y-3">
+            <div className="h-4 w-full rounded bg-[#FFEAF4]" />
+            <div className="h-4 w-11/12 rounded bg-[#FFEAF4]" />
+            <div className="h-4 w-2/3 rounded bg-[#FFEAF4]" />
           </div>
         </div>
       </div>
@@ -120,117 +115,153 @@ export default function BlogDetailsPage() {
 
   if (!blog) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <p className="text-neutral-500 text-lg">Article not found.</p>
-          <Link to="/blogs" className="text-[#C6007E] font-bold text-sm hover:underline">Back to Our Work</Link>
+      <div className="overflow-x-clip bg-white font-jakarta text-[#0B1E6B]" style={{ minHeight: '100vh' }}>
+        <section className="relative overflow-hidden bg-[#0B1E6B]">
+          <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[380px] w-[380px] rounded-full bg-[#FF4FA3] opacity-90 sm:h-[460px] sm:w-[460px]" />
+          <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[360px] w-[360px] rounded-full bg-white opacity-10 sm:h-[440px] sm:w-[440px]" />
+          <div className="relative mx-auto max-w-[1440px] px-5 pb-20 pt-12 sm:px-8 lg:px-20 lg:pt-16">
+            <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Our work</div>
+            <h1 className="m-0 mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px]">
+              Article not found.
+            </h1>
+          </div>
+        </section>
+        <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-20">
+          <div className="rounded-[28px] bg-[#FFEAF4] px-7 py-12 text-center">
+            <p className="m-0 text-[16px] text-[#4A5588]">The article you are looking for may have been moved or removed.</p>
+            <Link
+              to="/blogs"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#FF4FA3] px-6 py-3 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+            >
+              <ChevronLeft className="h-4 w-4" /> Back to Our Work
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white py-12 border-b border-[#f2f2f2]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-
-          {/* Left: Main Content */}
-          <div className="lg:col-span-2 space-y-8">
-
-            {/* Back link */}
-            <Link to="/blogs" className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-[#C6007E] font-bold transition-colors">
-              <ChevronLeft className="h-4 w-4" /> Back to Our Work
-            </Link>
-
-            {/* Image */}
-            <div className="aspect-video w-full rounded-2xl overflow-hidden bg-neutral-100 border border-neutral-200 relative">
-              <img
-                src={getImageUrl(blog.image)}
-                alt={blog.title}
-                className="h-full w-full object-cover"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/30 via-transparent to-transparent" />
-            </div>
-
-            {/* Meta: Date, Category, Posted by */}
-            <div className="flex flex-wrap items-center gap-4 text-xs font-mono font-bold text-neutral-400">
-              <span className="flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" /> {formatDate(blog.date)}</span>
-              <span className="h-1 w-1 rounded-full bg-neutral-300" />
-              <span className="text-[#C6007E]">{blog.category}</span>
-              <span className="h-1 w-1 rounded-full bg-neutral-300" />
-              <span>Posted by Admin</span>
-            </div>
-
-            {/* Title */}
-            <h1 className="font-display text-3xl sm:text-4xl font-black text-neutral-900 leading-tight">
-              {blog.title}
-            </h1>
-
-            {/* Content */}
-            <div className="blog-content text-sm leading-relaxed">
-              <ContentView html={blog.description} />
-            </div>
-
-            {/* Previous / Next Navigation */}
-            <div className="flex items-center justify-between pt-8 border-t border-neutral-200">
-              {prevBlog ? (
-                <Link
-                  to={`/blogs/${prevBlog.id}`}
-                  className="flex items-center gap-2 text-sm font-bold text-neutral-600 hover:text-[#C6007E] transition-colors max-w-[45%]"
-                >
-                  <ChevronLeft className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{prevBlog.title}</span>
-                </Link>
-              ) : <div />}
-              {nextBlog ? (
-                <Link
-                  to={`/blogs/${nextBlog.id}`}
-                  className="flex items-center gap-2 text-sm font-bold text-neutral-600 hover:text-[#C6007E] transition-colors max-w-[45%] text-right"
-                >
-                  <span className="truncate">{nextBlog.title}</span>
-                  <ChevronRight className="h-4 w-4 shrink-0" />
-                </Link>
-              ) : <div />}
-            </div>
-          </div>
-
-          {/* Right: Sidebar - Related Blogs */}
-          <div className="space-y-6">
-            <h3 className="font-display text-lg font-black text-neutral-900">Related Articles</h3>
-            {relatedBlogs.length === 0 ? (
-              <p className="text-sm text-neutral-400">No related articles.</p>
-            ) : (
-              <div className="space-y-4">
-                {relatedBlogs.map((related) => (
-                  <Link
-                    key={related.id}
-                    to={`/blogs/${related.id}`}
-                    className="flex gap-4 p-4 rounded-2xl border border-neutral-200 hover:border-[#C6007E]/30 hover:shadow-md transition-all group"
-                  >
-                    <div className="h-20 w-20 rounded-xl overflow-hidden bg-neutral-100 shrink-0">
-                      <img
-                        src={getImageUrl(related.image)}
-                        alt={related.title}
-                        className="h-full w-full object-cover"
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[9px] font-mono font-bold text-[#C6007E] block mb-1">{related.category}</span>
-                      <h4 className="text-sm font-black text-neutral-900 group-hover:text-[#C6007E] transition-colors line-clamp-2 leading-tight">
-                        {related.title}
-                      </h4>
-                    </div>
-                  </Link>
-                ))}
-              </div>
+    <div className="overflow-x-clip bg-white font-jakarta text-[#0B1E6B]" style={{ minHeight: '100vh' }}>
+      {/* HERO */}
+      <section className="relative overflow-hidden bg-[#0B1E6B]">
+        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[380px] w-[380px] rounded-full bg-[#FF4FA3] opacity-90 sm:h-[460px] sm:w-[460px]" />
+        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[360px] w-[360px] rounded-full bg-white opacity-10 sm:h-[440px] sm:w-[440px]" />
+        <div className="relative mx-auto max-w-[1440px] px-5 pb-20 pt-12 sm:px-8 lg:px-20 lg:pt-16">
+          <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Our work</div>
+          <h1 className="m-0 mt-3 max-w-[900px] font-grotesque text-[32px] font-extrabold leading-[1.08] tracking-[-1.5px] text-white sm:text-[44px] lg:text-[56px]">
+            {blog.title}
+          </h1>
+          <div className="mt-5 flex flex-wrap items-center gap-3 text-[13px] font-extrabold">
+            {blog.category && (
+              <span className="rounded-full bg-[#FF4FA3] px-3 py-1.5 text-[#0B1E6B]">{blog.category}</span>
             )}
+            {blog.date && (
+              <span className="inline-flex items-center gap-1.5 text-white/70">
+                <Calendar className="h-3.5 w-3.5" /> {formatDate(blog.date)}
+              </span>
+            )}
+            <span className="text-white/70">Posted by Admin</span>
           </div>
-
         </div>
-      </div>
+      </section>
+
+      {/* ARTICLE + SIDEBAR */}
+      <section className="pb-24 pt-12">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-20">
+          <Link
+            to="/blogs"
+            className="inline-flex items-center gap-2 rounded-full border-2 border-[#0B1E6B] px-4 py-2 text-[13px] font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
+          >
+            <ChevronLeft className="h-4 w-4" /> Back to Our Work
+          </Link>
+
+          <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-3">
+            {/* Main content */}
+            <div className="min-w-0 lg:col-span-2">
+              <div className="aspect-video w-full overflow-hidden rounded-[28px] border-2 border-[#0B1E6B] bg-[#FFEAF4]">
+                <img
+                  src={getImageUrl(blog.image)}
+                  alt={blog.title}
+                  className="h-full w-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+
+              <article className={`mt-8 ${articleBodyClass}`}>
+                <ContentView html={blog.description} />
+              </article>
+
+              {/* Previous / Next */}
+              <div className="mt-10 flex items-center justify-between gap-4 border-t-2 border-[#0B1E6B]/10 pt-8">
+                {prevBlog ? (
+                  <Link
+                    to={`/blogs/${prevBlog.id}`}
+                    className="group flex max-w-[48%] items-center gap-2 rounded-2xl border-2 border-[#0B1E6B] px-4 py-3 text-[14px] font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
+                  >
+                    <ChevronLeft className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{prevBlog.title}</span>
+                  </Link>
+                ) : <div />}
+                {nextBlog ? (
+                  <Link
+                    to={`/blogs/${nextBlog.id}`}
+                    className="group ml-auto flex max-w-[48%] items-center gap-2 rounded-2xl border-2 border-[#0B1E6B] px-4 py-3 text-right text-[14px] font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
+                  >
+                    <span className="truncate">{nextBlog.title}</span>
+                    <ChevronRight className="h-4 w-4 shrink-0" />
+                  </Link>
+                ) : <div />}
+              </div>
+            </div>
+
+            {/* Sidebar */}
+            <aside className="min-w-0">
+              <h3 className="m-0 font-grotesque text-[24px] font-extrabold text-[#0B1E6B]">Related articles</h3>
+              {relatedBlogs.length === 0 ? (
+                <p className="mt-3 text-[15px] text-[#4A5588]">No related articles.</p>
+              ) : (
+                <div className="mt-5 space-y-4">
+                  {relatedBlogs.map((related) => (
+                    <Link
+                      key={related.id}
+                      to={`/blogs/${related.id}`}
+                      className="group flex gap-4 rounded-[24px] border-2 border-[#0B1E6B] bg-white p-4 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(11,30,107,0.22)]"
+                    >
+                      <div className="h-[88px] w-[88px] shrink-0 overflow-hidden rounded-2xl bg-[#FFEAF4]">
+                        <img
+                          src={getImageUrl(related.image)}
+                          alt={related.title}
+                          className="h-full w-full object-cover"
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        {related.category && (
+                          <span className="inline-block rounded-full bg-[#FFEAF4] px-2.5 py-1 text-[11px] font-extrabold text-[#C71E7B]">
+                            {related.category}
+                          </span>
+                        )}
+                        <h4 className="mt-2 line-clamp-2 font-grotesque text-[16px] font-extrabold leading-tight text-[#0B1E6B] transition-colors group-hover:text-[#C71E7B]">
+                          {related.title}
+                        </h4>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              <Link
+                to="/blogs"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF4FA3] px-6 py-3.5 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+              >
+                Browse all articles
+              </Link>
+            </aside>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
