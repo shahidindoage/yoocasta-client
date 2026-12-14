@@ -1,5 +1,8 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Upload, ImagePlus } from 'lucide-react';
+import PortfolioTab, { PortfolioSummary, type MediaCounts } from './PortfolioTab';
+import CareerCourseTab from './CareerCourseTab';
 
 interface Props {
   onSubmit: (file: File) => void;
@@ -13,11 +16,19 @@ const Step5Photo = ({ onSubmit, onBack, loading, existingProfile, isFirstTime }:
   const [preview, setPreview] = useState<string | null>(existingProfile?.image || null);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState('');
+  const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files?.[0];
+  const initialMedia = existingProfile?.talentProfile?.media || [];
+  const [mediaCounts, setMediaCounts] = useState<MediaCounts>({
+    photos: initialMedia.filter((m: any) => m.type === 'IMAGE').length,
+    videos: initialMedia.filter((m: any) => m.type === 'ACTING_VIDEO' || m.type === 'VIDEO').length,
+    casting: initialMedia.filter((m: any) => m.type === 'CASTING_VIDEO').length,
+    audios: initialMedia.filter((m: any) => m.type === 'AUDIO').length,
+  });
+
+  const processFile = (selected?: File) => {
     if (!selected) return;
 
     const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -35,62 +46,76 @@ const Step5Photo = ({ onSubmit, onBack, loading, existingProfile, isFirstTime }:
     setPreview(URL.createObjectURL(selected));
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    processFile(e.target.files?.[0]);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    setDragging(false);
+    processFile(e.dataTransfer.files?.[0]);
+  };
+
+  const handleSkip = () => {
+    navigate(isFirstTime ? '/dashboard/talent' : '/dashboard/talent/profile');
+  };
+
   return (
-    <div className="space-y-12">
+    <div>
+      {error && (
+        <div className="mb-4 rounded-2xl border-2 border-[#FF4FA3] bg-[#FFEAF4] px-5 py-3 text-sm font-bold text-[#C71E7B]">
+          {error}
+        </div>
+      )}
 
-      <div className="space-y-6">
-        <h3 className="text-xs font-black tracking-widest text-[#3835A4]/40 border-b border-[#3835A4]/10 pb-2">
-          01 / Profile Photo
-        </h3>
+      <div className="mb-6">
+        <PortfolioSummary existingProfile={existingProfile} counts={mediaCounts} hasPhoto={Boolean(preview)} />
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-[#3835A4]/5 border border-[#3835A4]/10 rounded-2xl p-6">
-          <div className="space-y-1">
-            <h4 className="text-[10px] font-extrabold tracking-widest text-[#3835A4]">Composition</h4>
-            <p className="text-xs text-[#3835A4]/60 leading-relaxed">Clear headshot, good lighting, minimal editing.</p>
-          </div>
-          <div className="space-y-1">
-            <h4 className="text-[10px] font-extrabold tracking-widest text-[#3835A4]">Background</h4>
-            <p className="text-xs text-[#3835A4]/60 leading-relaxed">Clean or simple backdrop. Keep it professional.</p>
-          </div>
-          <div className="space-y-1">
-            <h4 className="text-[10px] font-extrabold tracking-widest text-[#3835A4]">Format</h4>
-            <p className="text-xs text-[#3835A4]/60 leading-relaxed">JPEG, PNG, or WebP. Max 5MB. Min 400x400 pixels.</p>
-          </div>
+      <div className="rounded-[32px] border-2 border-[#0B1E6B] bg-white p-6 sm:p-[30px]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-grotesque text-[28px] font-extrabold leading-tight text-[#0B1E6B]">Profile photo</h2>
+          <span className="flex items-center gap-2">
+            <span className="rounded-full bg-[#FF4FA3] px-3.5 py-[7px] text-xs font-extrabold text-[#0B1E6B]">Required</span>
+            <span className="rounded-full bg-[#FFEAF4] px-4 py-[7px] text-xs font-extrabold text-[#C71E7B]">1 of 1</span>
+          </span>
         </div>
 
-        {error && (
-          <p className="text-xs font-bold text-[#C6007E] bg-[#C6007E]/5 border border-[#C6007E]/20 px-4 py-3 rounded-xl">
-            {error}
-          </p>
-        )}
+        <div className="mt-[22px] flex flex-wrap gap-7">
+          <div className="min-w-0 flex-[1_1_320px]">
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={handleDrop}
+              className={`flex w-full flex-col items-center gap-2.5 rounded-[28px] border-[3px] border-dashed px-5 py-7 text-center transition-colors ${
+                dragging ? 'border-[#FF4FA3] bg-[#FFEAF4]' : 'border-[#0B1E6B] bg-[#FFEAF4] hover:border-[#FF4FA3]'
+              }`}
+            >
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#FF4FA3] text-[#0B1E6B]">
+                <Upload className="h-6 w-6" />
+              </span>
+              <span className="font-grotesque text-[21px] font-extrabold text-[#0B1E6B]">Upload profile photo</span>
+              <span className="text-sm text-[#4A5588]">Click to select a file or drag it here</span>
+              <span className="mt-1 rounded-full bg-[#0B1E6B] px-[26px] py-3 text-sm font-extrabold text-white">Choose photo</span>
+            </button>
 
-        <div className="flex flex-col items-center justify-center">
-          <div
-            onClick={() => inputRef.current?.click()}
-            className="group relative w-full max-w-md aspect-square bg-[#3835A4]/5 border-2 border-dashed border-[#3835A4]/20 hover:border-[#3835A4] rounded-2xl flex flex-col items-center justify-center cursor-pointer overflow-hidden transition-all duration-300"
-          >
-            {preview ? (
-              <>
-                <img src={preview} alt="Profile Preview" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
-                <div className="absolute inset-0 bg-[#3835A4]/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-200 backdrop-blur-[2px]">
-                  <span className="text-[10px] font-black tracking-widest text-white bg-[#3835A4]/80 px-4 py-2.5 rounded-lg border border-white/10">
-                    Change Photo
-                  </span>
-                </div>
-              </>
-            ) : (
-              <div className="space-y-2 p-8 text-center transition-transform duration-200 group-hover:scale-[0.99]">
-                <div className="w-12 h-12 rounded-full bg-[#3835A4]/10 flex items-center justify-center mx-auto text-[#3835A4]/40 group-hover:text-[#3835A4] group-hover:bg-[#3835A4]/20 transition-colors duration-200 text-lg font-light">
-                  +
-                </div>
-                <p className="text-xs font-bold text-[#3835A4] tracking-wider">
-                  Upload Photo
-                </p>
-                <p className="text-[10px] text-[#3835A4]/40 font-medium tracking-wide">
-                  Click to select a file
-                </p>
+            <div className="mt-4 flex flex-col">
+              <div className="flex justify-between gap-2.5 border-b border-[#0B1E6B]/15 py-2.5 text-sm">
+                <span className="font-bold text-[#4A5588]">Formats</span>
+                <span className="text-right font-extrabold text-[#0B1E6B]">JPEG, PNG, WebP</span>
               </div>
-            )}
+              <div className="flex justify-between gap-2.5 border-b border-[#0B1E6B]/15 py-2.5 text-sm">
+                <span className="font-bold text-[#4A5588]">Max size</span>
+                <span className="text-right font-extrabold text-[#0B1E6B]">5 MB</span>
+              </div>
+              <div className="flex justify-between gap-2.5 border-b border-[#0B1E6B]/15 py-2.5 text-sm">
+                <span className="font-bold text-[#4A5588]">Min size</span>
+                <span className="text-right font-extrabold text-[#0B1E6B]">400 × 400 px</span>
+              </div>
+            </div>
+
             <input
               ref={inputRef}
               type="file"
@@ -100,44 +125,86 @@ const Step5Photo = ({ onSubmit, onBack, loading, existingProfile, isFirstTime }:
             />
           </div>
 
-          {preview && (
-            <button type="button" onClick={() => { setPreview(null); setFile(null); }}
-              className="mt-4 text-[10px] font-black tracking-widest text-[#3835A4]/40 hover:text-[#C6007E] transition-colors duration-150"
-            >
-              Remove Photo
-            </button>
-          )}
+          <div className="min-w-0 flex-[2_1_460px]">
+            <div className="flex flex-wrap items-start gap-5">
+              <div className="aspect-square w-full max-w-[220px] flex-none overflow-hidden rounded-3xl border-[6px] border-[#FF4FA3] bg-[#0B1E6B] sm:w-[220px]">
+                {preview ? (
+                  <img src={preview} alt="Profile photo preview" className="h-full w-full object-cover object-[50%_15%]" />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#FFEAF4] text-center">
+                    <ImagePlus className="h-8 w-8 text-[#0B1E6B]/40" />
+                    <span className="text-xs font-extrabold text-[#4A5588]">No photo yet</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-3">
+                <div className="rounded-[18px] bg-[#FFEAF4] px-[18px] py-3.5">
+                  <div className="text-xs font-extrabold text-[#C71E7B]">Composition</div>
+                  <div className="mt-1 text-sm leading-normal text-[#0B1E6B]">Clear headshot, good lighting, minimal editing.</div>
+                </div>
+                <div className="rounded-[18px] bg-[#FFEAF4] px-[18px] py-3.5">
+                  <div className="text-xs font-extrabold text-[#C71E7B]">Background</div>
+                  <div className="mt-1 text-sm leading-normal text-[#0B1E6B]">Clean or simple backdrop. Keep it professional.</div>
+                </div>
+              </div>
+            </div>
+
+            {preview && (
+              <div className="mt-3">
+                <button
+                  type="button"
+                  onClick={() => { setPreview(null); setFile(null); }}
+                  className="text-xs font-extrabold text-[#C71E7B] hover:underline"
+                >
+                  Remove photo
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="pt-6 border-t border-[#3835A4]/10 flex items-center justify-between gap-4">
-        <button type="button" onClick={onBack}
-          className="group inline-flex items-center gap-2 text-[10px] font-black tracking-widest text-[#3835A4]/40 hover:text-[#3835A4] transition-colors duration-200 py-3"
-        >
-          <span className="transition-transform group-hover:-translate-x-1 duration-150">←</span>
-          Back
-        </button>
+      <div className="mt-8">
+        <PortfolioTab existingProfile={existingProfile} showSummary={false} showLibrary={false} onCountsChange={setMediaCounts} />
+      </div>
 
-        <div className="flex items-center gap-3">
-          {existingProfile?.image && !file && (
-            <button type="button"
-              onClick={() => navigate(isFirstTime ? '/dashboard/talent' : '/dashboard/talent/profile')}
-              className="border border-[#3835A4]/20 hover:border-[#3835A4] text-[#3835A4]/50 hover:text-[#3835A4] font-black text-[10px] tracking-widest px-6 py-4 rounded-xl transition-all duration-200 active:scale-[0.99]"
-            >
-              {isFirstTime ? 'Skip & Finish' : 'Keep Current'}
-            </button>
-          )}
+      <div className="mt-8">
+        <CareerCourseTab existingProfile={existingProfile} />
+      </div>
 
-          <button type="button"
+      {existingProfile?.image && !file && (
+        <div className="mt-5 text-right">
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="text-sm font-extrabold text-[#C71E7B] hover:underline"
+          >
+            {isFirstTime ? 'Skip for now' : 'Keep current photo'}
+          </button>
+        </div>
+      )}
+
+      <div className="mt-9 flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-[#0B1E6B] py-3 pl-6 pr-3 text-white sm:rounded-full sm:pl-[30px]">
+        <span className="text-sm font-semibold text-white/80">Your details are private and secure</span>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onClick={onBack}
+            className="rounded-full border-2 border-white px-[26px] py-3 text-sm font-extrabold text-white transition-colors hover:bg-white hover:text-[#0B1E6B]"
+          >
+            ← Back
+          </button>
+          <button
+            type="button"
             onClick={() => file && onSubmit(file)}
             disabled={loading || !file}
-            className="bg-[#3835A4] hover:bg-[#2a2780] disabled:bg-[#3835A4]/20 text-white disabled:text-white/40 font-black text-[10px] tracking-widest px-10 py-4 rounded-xl transition-all duration-200 active:scale-[0.99] disabled:pointer-events-none inline-flex items-center gap-3 shadow-lg shadow-[#3835A4]/20"
+            className="rounded-full bg-[#FF4FA3] px-[30px] py-3.5 text-sm font-extrabold text-[#0B1E6B] transition-transform active:scale-95 hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-60"
           >
-            {loading ? 'Saving...' : isFirstTime ? 'Save & Finish →' : 'Save'}
+            {loading ? 'Saving...' : isFirstTime ? 'Save & finish →' : 'Save changes'}
           </button>
         </div>
       </div>
-
     </div>
   );
 };

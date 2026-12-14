@@ -42,6 +42,9 @@ const CATEGORY_ATTRIBUTES: Record<string, { key: string; label: string; type: 't
   ],
 };
 
+const fieldClass = 'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
+
 const Step3Categories = ({ options, onSubmit, onBack, loading, existingProfile, isFirstTime }: Props) => {
   const tp = existingProfile?.talentProfile;
 
@@ -84,116 +87,113 @@ const Step3Categories = ({ options, onSubmit, onBack, loading, existingProfile, 
     onSubmit({ categoryIds: selectedCategories, attributes: attributesArray });
   };
 
+  const selectedNames = selectedCategories
+    .map(id => options.categories.find((c: any) => c.id === id)?.name)
+    .filter(Boolean);
+
+  const categoriesWithFields = selectedCategories
+    .map(categoryId => {
+      const category = options.categories.find((c: any) => c.id === categoryId);
+      return { categoryId, category, fields: CATEGORY_ATTRIBUTES[category?.name] || [] };
+    })
+    .filter(item => item.fields.length > 0);
+
   return (
-    <div className="space-y-12">
+    <div>
+      <div className="rounded-[32px] bg-[#FFEAF4] p-6 sm:px-9 sm:py-9">
+        <h2 className="font-grotesque text-[26px] font-extrabold leading-tight text-[#0B1E6B]">Select your categories</h2>
+        <p className="mt-2 text-[15px] text-[#4A5588]">Choose at least one. You can add more later.</p>
 
-      <div className="space-y-6">
-        <h3 className="text-xs font-black tracking-widest text-[#3835A4]/40 border-b border-[#3835A4]/10 pb-2">
-          01 / Categories
-        </h3>
-
-        <div className="space-y-2">
-          <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 block">Select Categories</label>
-          <div className="flex flex-wrap gap-2.5">
-            {options.categories.map((cat: any) => {
-              const isSelected = selectedCategories.includes(cat.id);
-              return (
-                <button
-                  type="button"
-                  key={cat.id}
-                  onClick={() => toggleCategory(cat.id)}
-                  className={`
-                    px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 tracking-wider border
-                    ${isSelected 
-                      ? 'bg-[#3835A4] border-[#3835A4] text-white shadow-md shadow-[#3835A4]/20' 
-                      : 'bg-white border-[#3835A4]/10 text-[#3835A4]/50 hover:border-[#3835A4] hover:text-[#3835A4]'
-                    }
-                  `}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
-          </div>
+        <div className="mt-6 flex flex-wrap gap-3.5">
+          {options.categories.map((cat: any) => {
+            const isSelected = selectedCategories.includes(cat.id);
+            return (
+              <button
+                type="button"
+                key={cat.id}
+                onClick={() => toggleCategory(cat.id)}
+                aria-pressed={isSelected}
+                className={`rounded-full border-2 px-7 py-4 text-[17px] font-extrabold transition-colors ${
+                  isSelected
+                    ? 'border-[#FF4FA3] bg-[#FF4FA3] text-[#0B1E6B]'
+                    : 'border-[#0B1E6B] bg-white text-[#0B1E6B] hover:border-[#FF4FA3]'
+                }`}
+              >
+                {cat.name}
+              </button>
+            );
+          })}
         </div>
-      </div>
 
-      {selectedCategories.some(id => CATEGORY_ATTRIBUTES[options.categories.find((c: any) => c.id === id)?.name]?.length > 0) && (
-        <div className="space-y-6">
-          <h3 className="text-xs font-black tracking-widest text-[#3835A4]/40 border-b border-[#3835A4]/10 pb-2">
-            02 / Details
-          </h3>
+        <div className="mt-7 text-sm font-extrabold text-[#0B1E6B]">
+          {selectedNames.length > 0
+            ? `${selectedNames.length} selected: ${selectedNames.join(', ')}`
+            : 'No categories selected yet.'}
+        </div>
 
-          <div className="space-y-8">
-            {selectedCategories.map(categoryId => {
-              const category = options.categories.find((c: any) => c.id === categoryId);
-              const fields = CATEGORY_ATTRIBUTES[category?.name] || [];
-              if (fields.length === 0) return null;
-
-              return (
-                <div key={categoryId} className="bg-[#3835A4]/5 border border-[#3835A4]/10 rounded-2xl p-6 space-y-6">
-                  <div className="flex items-center gap-3">
-                    <span className="w-1 h-3 bg-[#C6007E] rounded-full" />
-                    <h4 className="text-xs font-black tracking-wider text-[#3835A4]">
-                      {category?.name}
-                    </h4>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {fields.map(field => (
-                      <div key={field.key} className="space-y-1.5 group">
-                        <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 group-focus-within:text-[#3835A4] transition-colors duration-200">
-                          {field.label}
-                        </label>
-
-                        {field.type === 'select' ? (
-                          <select
-                            value={attributes[categoryId]?.[field.key] || ''}
-                            onChange={(e) => handleAttributeChange(categoryId, field.key, e.target.value)}
-                            className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2 text-sm font-medium text-[#3835A4] outline-none transition-all duration-200 cursor-pointer appearance-none"
-                          >
-                            <option value="">Select...</option>
-                            {field.options?.map(opt => (
-                              <option key={opt} value={opt.toLowerCase()}>{opt}</option>
-                            ))}
-                          </select>
-                        ) : (
-                          <input
-                            type="text"
-                            value={attributes[categoryId]?.[field.key] || ''}
-                            onChange={(e) => handleAttributeChange(categoryId, field.key, e.target.value)}
-                            placeholder={`Enter ${field.label.toLowerCase()}`}
-                            className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2.5 text-sm font-medium text-[#3835A4] placeholder-[#3835A4]/20 outline-none transition-all duration-200"
-                          />
-                        )}
-                      </div>
-                    ))}
-                  </div>
+        {categoriesWithFields.length > 0 && (
+          <div className="mt-8 space-y-5">
+            {categoriesWithFields.map(({ categoryId, category, fields }) => (
+              <div key={categoryId} className="rounded-[24px] border-2 border-[#0B1E6B] bg-white p-5 sm:p-6">
+                <div className="flex items-center gap-3">
+                  <span className="h-3.5 w-1 rounded-full bg-[#FF4FA3]" />
+                  <h3 className="font-grotesque text-lg font-extrabold text-[#0B1E6B]">{category?.name}</h3>
                 </div>
-              );
-            })}
+
+                <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {fields.map(field => (
+                    <div key={field.key} className="space-y-1.5">
+                      <label className={labelClass}>{field.label}</label>
+
+                      {field.type === 'select' ? (
+                        <select
+                          value={attributes[categoryId]?.[field.key] || ''}
+                          onChange={(e) => handleAttributeChange(categoryId, field.key, e.target.value)}
+                          className={`${fieldClass} cursor-pointer`}
+                        >
+                          <option value="">Select...</option>
+                          {field.options?.map(opt => (
+                            <option key={opt} value={opt.toLowerCase()}>{opt}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type="text"
+                          value={attributes[categoryId]?.[field.key] || ''}
+                          onChange={(e) => handleAttributeChange(categoryId, field.key, e.target.value)}
+                          placeholder={`Enter ${field.label.toLowerCase()}`}
+                          className={fieldClass}
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
-      )}
-
-      <div className="pt-6 border-t border-[#3835A4]/10 flex items-center justify-between gap-4">
-        <button type="button" onClick={onBack}
-          className="group inline-flex items-center gap-2 text-[10px] font-black tracking-widest text-[#3835A4]/40 hover:text-[#3835A4] transition-colors duration-200 py-3"
-        >
-          <span className="transition-transform group-hover:-translate-x-1 duration-150">←</span>
-          Back
-        </button>
-
-        <button
-          type="button"
-          onClick={handleFormSubmit}
-          disabled={loading || selectedCategories.length === 0}
-          className="bg-[#3835A4] hover:bg-[#2a2780] disabled:bg-[#3835A4]/20 text-white disabled:text-white/40 font-black text-[10px] tracking-widest px-10 py-4 rounded-xl transition-all duration-200 active:scale-[0.99] disabled:pointer-events-none inline-flex items-center gap-3 shadow-lg shadow-[#3835A4]/20"
-        >
-          {loading ? 'Saving...' : isFirstTime ? 'Save & Next →' : 'Save'}
-        </button>
+        )}
       </div>
 
+      <div className="mt-9 flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-[#0B1E6B] py-3 pl-6 pr-3 text-white sm:rounded-full sm:pl-[30px]">
+        <span className="text-sm font-semibold text-white/80">Your details are private and secure</span>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onClick={onBack}
+            className="rounded-full border-2 border-white px-[26px] py-3 text-sm font-extrabold text-white transition-colors hover:bg-white hover:text-[#0B1E6B]"
+          >
+            ← Back
+          </button>
+          <button
+            type="button"
+            onClick={handleFormSubmit}
+            disabled={loading || selectedCategories.length === 0}
+            className="rounded-full bg-[#FF4FA3] px-[30px] py-3.5 text-sm font-extrabold text-[#0B1E6B] transition-transform active:scale-95 hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-60"
+          >
+            {loading ? 'Saving...' : isFirstTime ? 'Save & next →' : 'Save changes'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

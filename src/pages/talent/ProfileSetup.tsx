@@ -7,8 +7,6 @@ import Step2Physical from './profile-steps/Step2Physical';
 import Step3Categories from './profile-steps/Step3Categories';
 import Step4Bio from './profile-steps/Step4Bio';
 import Step5Photo from './profile-steps/Step5Photo';
-import PortfolioTab from './profile-steps/PortfolioTab';
-import CareerCourseTab from './profile-steps/CareerCourseTab';
 
 export interface FormOptions {
   nationalities: any[];
@@ -17,7 +15,7 @@ export interface FormOptions {
   categories: any[];
   languages: any[];
   dialects: any[];
-  ethnities: any[]; 
+  ethnicities: any[];
 }
 
 const ProfileSetup = () => {
@@ -108,13 +106,10 @@ const ProfileSetup = () => {
 
   if (!options || !existingProfile) {
     return (
-      <div className="w-full min-h-screen bg-[#3835A4]/5 flex items-center justify-center font-sans">
-        <div className="flex items-center gap-3">
-          <svg className="animate-spin h-4 w-4 text-[#3835A4]" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-          </svg>
-          <span className="text-xs font-black tracking-[0.2em] text-[#3835A4]/50">Loading...</span>
+      <div className="flex min-h-screen w-full items-center justify-center bg-white">
+        <div className="flex flex-col items-center gap-5">
+          <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
+          <span className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading profile</span>
         </div>
       </div>
     );
@@ -126,150 +121,129 @@ const ProfileSetup = () => {
     { id: 3, label: 'Skills' },
     { id: 4, label: 'Bio' },
     { id: 5, label: 'Photo' },
-    ...(!isFirstTime ? [
-      { id: 6, label: 'Media Portfolio' },
-      { id: 7, label: 'Career & Courses' },
-    ] : []),
   ];
 
+  const currentTab = TABS.find(t => t.id === activeTab);
+
   return (
-    <div className="w-full min-h-screen bg-neutral-50 text-[#3835A4] font-sans p-4 md:p-8 lg:p-12 relative overflow-hidden">
-      
-      {/* Background aesthetic */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.03]">
-        <div className="absolute left-1/6 top-0 w-px h-full bg-[#3835A4]" />
-        <div className="absolute left-5/6 top-0 w-px h-full bg-[#3835A4]" />
-      </div>
-
-      <div className="w-full max-w-5xl mx-auto space-y-10 relative z-10">
-        
-        {/* Header Block Frame */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-[#3835A4]/10 pb-6">
+    <div className="w-full min-h-screen bg-white font-jakarta text-[#0B1E6B]">
+      <section className="relative overflow-hidden bg-[#0B1E6B]">
+        <div className="absolute -right-[100px] -top-[160px] h-[440px] w-[440px] rounded-full bg-[#FF4FA3] opacity-90" />
+        <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-9 px-4 pb-14 pt-12 text-white sm:px-8 lg:px-20">
           <div>
-            <h1 className="text-3xl md:text-4xl font-black tracking-tight text-[#3835A4]">
-              {isFirstTime ? 'Complete Your Profile' : 'Edit Profile'}
-            </h1>
+            <p className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">
+              {isFirstTime ? 'Complete your profile' : 'Edit your profile'} · step {activeTab} of {TABS.length}
+            </p>
+            <div className="mt-1.5 flex items-baseline gap-4 sm:gap-[18px]">
+              <span className="font-grotesque text-[72px] font-extrabold leading-[0.9] text-[#FF4FA3] sm:text-[96px] lg:text-[120px]">
+                {String(activeTab).padStart(2, '0')}
+              </span>
+              <h1 className="font-grotesque text-[34px] font-extrabold tracking-[-1.5px] text-white sm:text-[44px] lg:text-[56px]">
+                {currentTab?.label || 'Profile'}
+              </h1>
+            </div>
           </div>
 
-          {!isFirstTime && (
-            <button 
-              onClick={() => navigate('/dashboard/talent/profile')}
-              className="group inline-flex items-center gap-2 text-xs font-bold tracking-widest text-[#3835A4]/50 hover:text-[#3835A4] transition-colors duration-200 self-start sm:self-auto"
-            >
-              <span className="transition-transform group-hover:-translate-x-1 duration-150">←</span> 
-              Exit Setup
-            </button>
-          )}
-        </div>
+          <div className="flex w-full max-w-[640px] items-start overflow-x-auto pb-1">
+            {TABS.map((tab, idx) => {
+              const isActive = activeTab === tab.id;
+              const isCompleted = activeTab > tab.id;
+              const isDisabled = isFirstTime && tab.id !== activeTab;
 
-        {/* Global Notifications Section */}
-        {(error || successMsg) && (
-          <div className="space-y-2 animate-fade-in">
-            {error && (
-              <div className="p-3 rounded-xl bg-red-50/60 border border-red-100 text-red-600 text-xs font-semibold flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
-                {error}
-              </div>
-            )}
-            {successMsg && (
-              <div className="p-3 rounded-xl bg-[#3835A4]/5 border border-[#3835A4]/10 text-[#3835A4] text-xs font-semibold flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#C6007E] shrink-0 animate-pulse" />
-                {successMsg}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Dynamic Stepper Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-3 scrollbar-none border-b border-[#3835A4]/10">
-          {TABS.map(tab => {
-            const isCompleted = isFirstTime && tab.id < activeTab;
-            const isActive = activeTab === tab.id;
-            const isDisabled = isFirstTime && tab.id > activeTab;
-
-            return (
-              <button
-                key={tab.id}
-                disabled={isFirstTime && tab.id !== activeTab}
-                onClick={() => !isFirstTime && setActiveTab(tab.id)}
-                className={`
-                  px-4 py-2.5 rounded-xl text-[10px] font-black tracking-wider shrink-0 transition-all duration-200 border
-                  ${isActive 
-                    ? 'bg-[#3835A4] border-[#3835A4] text-white shadow-md shadow-[#3835A4]/20' 
-                    : isCompleted
-                      ? 'bg-[#3835A4]/5 border-[#3835A4]/10 text-[#3835A4]'
-                      : isDisabled
-                        ? 'bg-neutral-100 border-transparent text-[#3835A4]/20 opacity-40'
-                        : 'bg-white border-[#3835A4]/10 text-[#3835A4]/50 hover:border-[#3835A4] hover:text-[#3835A4]'
-                  }
-                `}
-              >
-                <div className="flex items-center gap-1.5">
-                  {isCompleted && <span className="text-[#C6007E]">✓</span>}
-                  {tab.label}
+              return (
+                <div key={tab.id} className={`flex items-start ${TABS.length <= 5 ? 'flex-1 last:flex-none' : ''}`}>
+                  <div className="flex flex-none flex-col items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={isDisabled}
+                      onClick={() => !isFirstTime && setActiveTab(tab.id)}
+                      className={`flex h-11 w-11 items-center justify-center rounded-full border-2 text-sm font-extrabold transition-colors ${
+                        isActive
+                          ? 'border-[#FF4FA3] bg-[#FF4FA3] text-[#0B1E6B]'
+                          : isCompleted
+                            ? 'border-[#FF4FA3] bg-[#FF4FA3] text-[#0B1E6B]'
+                            : 'border-white/50 bg-transparent text-white'
+                      } ${isDisabled ? 'cursor-default' : 'hover:border-[#FF4FA3]'}`}
+                    >
+                      {isCompleted ? '✓' : tab.id}
+                    </button>
+                    <span className="whitespace-nowrap text-[13px] font-bold text-white">{tab.label}</span>
+                  </div>
+                  {idx < TABS.length - 1 && <span className={`mx-2 mt-[21px] h-[3px] min-w-4 flex-1 ${tab.id < activeTab ? 'bg-[#FF4FA3]' : 'bg-white/35'}`} />}
                 </div>
-              </button>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
+      </section>
 
-        {/* Render Form Steps Wrapper */}
-        <div className="bg-white border border-[#3835A4]/10 rounded-2xl p-6 md:p-10 shadow-xl shadow-[#3835A4]/5">
-          {activeTab === 1 && (
-            <Step1BasicInfo
-              options={options}
-              onSubmit={handleStep1}
-              loading={loading}
-              existingProfile={existingProfile}
-              isFirstTime={isFirstTime}
-            />
+      <section>
+        <div className="mx-auto max-w-[1440px] px-4 pb-24 pt-12 sm:px-8 lg:px-20">
+          {(error || successMsg) && (
+            <div className="mb-6 space-y-2">
+              {error && (
+                <div className="rounded-2xl border-2 border-[#FF4FA3] bg-[#FFEAF4] px-5 py-3 text-sm font-bold text-[#C71E7B]">
+                  {error}
+                </div>
+              )}
+              {successMsg && (
+                <div className="rounded-2xl border-2 border-[#0B1E6B] bg-white px-5 py-3 text-sm font-bold text-[#0B1E6B]">
+                  {successMsg}
+                </div>
+              )}
+            </div>
           )}
-          {activeTab === 2 && (
-            <Step2Physical
-              onSubmit={handleStep2}
-              onBack={() => setActiveTab(1)}
-              loading={loading}
-              existingProfile={existingProfile}
-              isFirstTime={isFirstTime}
-            />
-          )}
-          {activeTab === 3 && (
-            <Step3Categories
-              options={options}
-              onSubmit={handleStep3}
-              onBack={() => setActiveTab(2)}
-              loading={loading}
-              existingProfile={existingProfile}
-              isFirstTime={isFirstTime}
-            />
-          )}
-          {activeTab === 4 && (
-            <Step4Bio
-              onSubmit={handleStep4}
-              onBack={() => setActiveTab(3)}
-              loading={loading}
-              existingProfile={existingProfile}
-              isFirstTime={isFirstTime}
-            />
-          )}
-          {activeTab === 5 && (
-            <Step5Photo
-              onSubmit={handleStep5}
-              onBack={() => setActiveTab(4)}
-              loading={loading}
-              existingProfile={existingProfile}
-              isFirstTime={isFirstTime}
-            />
-          )}
-          {activeTab === 6 && !isFirstTime && (
-            <PortfolioTab existingProfile={existingProfile} />
-          )}
-          {activeTab === 7 && !isFirstTime && (
-            <CareerCourseTab existingProfile={existingProfile} />
-          )}
+
+          <div>
+            {activeTab === 1 && (
+              <Step1BasicInfo
+                options={options}
+                onSubmit={handleStep1}
+                loading={loading}
+                existingProfile={existingProfile}
+                isFirstTime={isFirstTime}
+              />
+            )}
+            {activeTab === 2 && (
+              <Step2Physical
+                onSubmit={handleStep2}
+                onBack={() => setActiveTab(1)}
+                loading={loading}
+                existingProfile={existingProfile}
+                isFirstTime={isFirstTime}
+              />
+            )}
+            {activeTab === 3 && (
+              <Step3Categories
+                options={options}
+                onSubmit={handleStep3}
+                onBack={() => setActiveTab(2)}
+                loading={loading}
+                existingProfile={existingProfile}
+                isFirstTime={isFirstTime}
+              />
+            )}
+            {activeTab === 4 && (
+              <Step4Bio
+                onSubmit={handleStep4}
+                onBack={() => setActiveTab(3)}
+                loading={loading}
+                existingProfile={existingProfile}
+                isFirstTime={isFirstTime}
+              />
+            )}
+            {activeTab === 5 && (
+              <Step5Photo
+                onSubmit={handleStep5}
+                onBack={() => setActiveTab(4)}
+                loading={loading}
+                existingProfile={existingProfile}
+                isFirstTime={isFirstTime}
+              />
+            )}
+          </div>
         </div>
-
-      </div>
+      </section>
     </div>
   );
 };

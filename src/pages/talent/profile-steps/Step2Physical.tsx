@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 interface Props {
@@ -9,28 +8,12 @@ interface Props {
   isFirstTime: boolean;
 }
 
-const AccordionSection = ({ id, label, children, openSections, toggleSection }: { id: string; label: string; children: React.ReactNode; openSections: Record<string, boolean>; toggleSection: (id: string) => void }) => {
-  const isOpen = openSections[id];
-  return (
-    <div className="border border-[#3835A4]/10 rounded-xl">
-      <button type="button" onClick={() => toggleSection(id)}
-        className="flex items-center justify-between w-full px-4 py-3 bg-[#3835A4]/5 hover:bg-[#3835A4]/10 transition-colors text-left"
-      >
-        <span className="text-xs font-black tracking-widest text-[#3835A4]/40">{label}</span>
-        <span className={`text-[#3835A4]/30 text-sm transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}>▾</span>
-      </button>
-      {isOpen && <div className="p-4 space-y-6">{children}</div>}
-    </div>
-  );
-};
+const inputClass = 'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3] disabled:cursor-not-allowed disabled:text-[#4A5588]';
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
+const cardClass = 'min-w-0 rounded-[32px] bg-[#FFEAF4] p-6 sm:px-8 sm:py-[30px]';
 
 const Step2Physical = ({ onSubmit, onBack, loading, existingProfile, isFirstTime }: Props) => {
   const tp = existingProfile?.talentProfile;
-  const [openSections, setOpenSections] = useState<Record<string, boolean>>({ '01': true });
-
-  const toggleSection = (id: string) => {
-    setOpenSections(prev => ({ ...prev, [id]: !prev[id] }));
-  };
 
   const { register, handleSubmit } = useForm({
     defaultValues: {
@@ -49,117 +32,122 @@ const Step2Physical = ({ onSubmit, onBack, loading, existingProfile, isFirstTime
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className={cardClass}>
+          <h2 className="font-grotesque text-2xl font-extrabold text-[#0B1E6B]">Body</h2>
+          <div className="mt-[18px] grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block min-w-0">
+              <span className={labelClass}>Height (cm)</span>
+              <input type="number" {...register('height')} placeholder="e.g. 175" className={inputClass} />
+            </label>
 
-      <AccordionSection id="01" label="01 / Body" openSections={openSections} toggleSection={toggleSection}>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="space-y-1.5 group">
-            <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 group-focus-within:text-[#3835A4] transition-colors duration-200">Height (cm)</label>
-            <input type="number" {...register('height')} placeholder="e.g. 175" className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2.5 text-sm font-medium text-[#3835A4] placeholder-[#3835A4]/20 outline-none transition-all duration-200" />
-          </div>
+            <label className="block min-w-0">
+              <span className={labelClass}>Weight (kg)</span>
+              <input type="number" {...register('weight')} placeholder="e.g. 70" className={inputClass} />
+            </label>
 
-          <div className="space-y-1.5 group">
-            <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 group-focus-within:text-[#3835A4] transition-colors duration-200">Weight (kg)</label>
-            <input type="number" {...register('weight')} placeholder="e.g. 70" className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2.5 text-sm font-medium text-[#3835A4] placeholder-[#3835A4]/20 outline-none transition-all duration-200" />
-          </div>
+            <label className="block min-w-0">
+              <span className={labelClass}>Body structure</span>
+              <select {...register('bodyStructure')} className={inputClass}>
+                <option value="">Select</option>
+                {['Slim', 'Athletic', 'Average', 'Heavy', 'Muscular'].map(b => (
+                  <option key={b} value={b.toLowerCase()}>{b}</option>
+                ))}
+              </select>
+            </label>
 
-          <div className="space-y-1.5 group">
-            <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 group-focus-within:text-[#3835A4] transition-colors duration-200">Body Structure</label>
-            <select {...register('bodyStructure')} className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2.5 text-sm font-medium text-[#3835A4] outline-none transition-all duration-200 cursor-pointer appearance-none">
-              <option value="">Select...</option>
-              {['Slim', 'Athletic', 'Average', 'Heavy', 'Muscular'].map(b => (
-                <option key={b} value={b.toLowerCase()}>{b}</option>
-              ))}
-            </select>
-          </div>
-        </div>
+            <label className="block min-w-0">
+              <span className={labelClass}>Chest (cm)</span>
+              <input type="number" {...register('chest')} placeholder="e.g. 90" className={inputClass} />
+            </label>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div className="space-y-1.5 group">
-            <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 group-focus-within:text-[#3835A4] transition-colors duration-200">Chest (cm)</label>
-            <input type="number" {...register('chest')} placeholder="e.g. 90" className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2.5 text-sm font-medium text-[#3835A4] placeholder-[#3835A4]/20 outline-none transition-all duration-200" />
-          </div>
+            <label className="block min-w-0">
+              <span className={labelClass}>Waist (cm)</span>
+              <input type="number" {...register('waist')} placeholder="e.g. 75" className={inputClass} />
+            </label>
 
-          <div className="space-y-1.5 group">
-            <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 group-focus-within:text-[#3835A4] transition-colors duration-200">Waist (cm)</label>
-            <input type="number" {...register('waist')} placeholder="e.g. 75" className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2.5 text-sm font-medium text-[#3835A4] placeholder-[#3835A4]/20 outline-none transition-all duration-200" />
-          </div>
+            <label className="block min-w-0">
+              <span className={labelClass}>Shoe size (EU)</span>
+              <input type="number" {...register('shoeSize')} placeholder="e.g. 42" className={inputClass} />
+            </label>
 
-          <div className="space-y-1.5 group">
-            <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 group-focus-within:text-[#3835A4] transition-colors duration-200">Shoe Size (EU)</label>
-            <input type="number" {...register('shoeSize')} placeholder="e.g. 42" className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2.5 text-sm font-medium text-[#3835A4] placeholder-[#3835A4]/20 outline-none transition-all duration-200" />
-          </div>
-
-          <div className="space-y-1.5 group">
-            <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 group-focus-within:text-[#3835A4] transition-colors duration-200">Tattoo</label>
-            <select {...register('tattoo')} className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2.5 text-sm font-medium text-[#3835A4] outline-none transition-all duration-200 cursor-pointer appearance-none">
-              <option value="">Select...</option>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
-            </select>
-          </div>
-        </div>
-      </AccordionSection>
-
-      <AccordionSection id="02" label="02 / Hair & Eyes" openSections={openSections} toggleSection={toggleSection}>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div className="space-y-1.5 group">
-            <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 group-focus-within:text-[#3835A4] transition-colors duration-200">Hair Color</label>
-            <select {...register('hairColor')} className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2.5 text-sm font-medium text-[#3835A4] outline-none transition-all duration-200 cursor-pointer appearance-none">
-              <option value="">Select...</option>
-              {['Black', 'Brown', 'Blonde', 'Red', 'Grey', 'White', 'Other'].map(c => (
-                <option key={c} value={c.toLowerCase()}>{c}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5 group">
-            <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 group-focus-within:text-[#3835A4] transition-colors duration-200">Hair Type</label>
-            <select {...register('hairType')} className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2.5 text-sm font-medium text-[#3835A4] outline-none transition-all duration-200 cursor-pointer appearance-none">
-              <option value="">Select...</option>
-              {['Straight', 'Wavy', 'Curly', 'Coily', 'Bald'].map(t => (
-                <option key={t} value={t.toLowerCase()}>{t}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5 group">
-            <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 group-focus-within:text-[#3835A4] transition-colors duration-200">Hair Length</label>
-            <select {...register('hairLength')} className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2.5 text-sm font-medium text-[#3835A4] outline-none transition-all duration-200 cursor-pointer appearance-none">
-              <option value="">Select...</option>
-              {['Short', 'Medium', 'Long', 'Very Long', 'Bald'].map(l => (
-                <option key={l} value={l.toLowerCase()}>{l}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5 group">
-            <label className="text-[10px] font-extrabold tracking-widest text-[#3835A4]/40 group-focus-within:text-[#3835A4] transition-colors duration-200">Eye Color</label>
-            <select {...register('eyeColor')} className="w-full bg-transparent border-b-2 border-[#3835A4]/10 focus:border-[#3835A4] py-2.5 text-sm font-medium text-[#3835A4] outline-none transition-all duration-200 cursor-pointer appearance-none">
-              <option value="">Select...</option>
-              {['Brown', 'Black', 'Blue', 'Green', 'Grey', 'Hazel', 'Other'].map(c => (
-                <option key={c} value={c.toLowerCase()}>{c}</option>
-              ))}
-            </select>
+            <label className="block min-w-0">
+              <span className={labelClass}>Tattoo</span>
+              <select {...register('tattoo')} className={inputClass}>
+                <option value="">Select</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </label>
           </div>
         </div>
-      </AccordionSection>
 
-      <div className="pt-4 flex items-center justify-between gap-4">
-        <button type="button" onClick={onBack}
-          className="group inline-flex items-center gap-2 text-[10px] font-black tracking-widest text-[#3835A4]/40 hover:text-[#3835A4] transition-colors duration-200 py-3"
-        >
-          <span className="transition-transform group-hover:-translate-x-1 duration-150">←</span>
-          Back
-        </button>
+        <div className={cardClass}>
+          <h2 className="font-grotesque text-2xl font-extrabold text-[#0B1E6B]">Hair and eyes</h2>
+          <div className="mt-[18px] grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block min-w-0">
+              <span className={labelClass}>Hair color</span>
+              <select {...register('hairColor')} className={inputClass}>
+                <option value="">Select</option>
+                {['Black', 'Brown', 'Blonde', 'Red', 'Grey', 'White', 'Other'].map(c => (
+                  <option key={c} value={c.toLowerCase()}>{c}</option>
+                ))}
+              </select>
+            </label>
 
-        <button type="submit" disabled={loading}
-          className="bg-[#3835A4] hover:bg-[#2a2780] disabled:bg-[#3835A4]/20 text-white disabled:text-white/40 font-black text-[10px] tracking-widest px-10 py-4 rounded-xl transition-all duration-200 active:scale-[0.99] disabled:pointer-events-none inline-flex items-center gap-3 shadow-lg shadow-[#3835A4]/20"
-        >
-          {loading ? 'Saving...' : isFirstTime ? 'Save & Next →' : 'Save'}
-        </button>
+            <label className="block min-w-0">
+              <span className={labelClass}>Hair type</span>
+              <select {...register('hairType')} className={inputClass}>
+                <option value="">Select</option>
+                {['Straight', 'Wavy', 'Curly', 'Coily', 'Bald'].map(t => (
+                  <option key={t} value={t.toLowerCase()}>{t}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block min-w-0">
+              <span className={labelClass}>Hair length</span>
+              <select {...register('hairLength')} className={inputClass}>
+                <option value="">Select</option>
+                {['Short', 'Medium', 'Long', 'Very Long', 'Bald'].map(l => (
+                  <option key={l} value={l.toLowerCase()}>{l}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block min-w-0">
+              <span className={labelClass}>Eye color</span>
+              <select {...register('eyeColor')} className={inputClass}>
+                <option value="">Select</option>
+                {['Brown', 'Black', 'Blue', 'Green', 'Grey', 'Hazel', 'Other'].map(c => (
+                  <option key={c} value={c.toLowerCase()}>{c}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
       </div>
 
+      <div className="mt-9 flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-[#0B1E6B] py-3 pl-6 pr-3 text-white sm:rounded-full sm:pl-[30px]">
+        <span className="text-sm font-semibold text-white/80">Your details are private and secure</span>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onClick={onBack}
+            className="rounded-full border-2 border-white px-[26px] py-3 text-sm font-extrabold text-white transition-colors hover:bg-white hover:text-[#0B1E6B]"
+          >
+            ← Back
+          </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="rounded-full bg-[#FF4FA3] px-[30px] py-3.5 text-sm font-extrabold text-[#0B1E6B] transition-transform active:scale-95 hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-60"
+          >
+            {loading ? 'Saving...' : isFirstTime ? 'Save & next →' : 'Save changes'}
+          </button>
+        </div>
+      </div>
     </form>
   );
 };

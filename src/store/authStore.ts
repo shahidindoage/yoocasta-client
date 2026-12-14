@@ -7,6 +7,7 @@ interface User {
   role: string;
   firstName?: string | null;
   lastName?: string | null;
+  phone?: string | null;
   isEmailVerified?: boolean;
   isVerified?: boolean;
   profileCompleted?: boolean;

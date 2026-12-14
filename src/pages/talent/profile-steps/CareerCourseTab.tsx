@@ -1,442 +1,412 @@
 import { useState } from 'react';
-import { 
- addCareerHistory, updateCareerHistory, deleteCareerHistory, 
- addCourse, updateCourse, deleteCourse 
+import { Briefcase, GraduationCap, Plus, X } from 'lucide-react';
+import {
+  addCareerHistory, updateCareerHistory, deleteCareerHistory,
+  addCourse, updateCourse, deleteCourse
 } from '../../../api/profile.api';
 
 interface Props {
- existingProfile: any;
+  existingProfile: any;
 }
 
+const cardClass = 'rounded-[32px] border-2 border-[#0B1E6B] bg-white p-6 sm:p-[30px]';
+const fieldClass = 'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
+const chipClass = 'rounded-full bg-[#FFEAF4] px-4 py-[7px] text-xs font-extrabold text-[#C71E7B]';
+const addPillClass = 'flex items-center gap-1.5 rounded-full border-2 border-[#0B1E6B] px-[18px] py-[7px] text-xs font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]';
+
+const formatDate = (value?: string | null) => {
+  if (!value) return '';
+  return new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short' });
+};
+
 const CareerCourseTab = ({ existingProfile }: Props) => {
- const tp = existingProfile?.talentProfile;
- 
- const [careers, setCareers] = useState<any[]>(tp?.careerHistory || []);
- const [courses, setCourses] = useState<any[]>(tp?.courses || []);
- 
- const [editingCareerId, setEditingCareerId] = useState<string | null>(null);
- const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
- 
- const [newCareer, setNewCareer] = useState({ title: '', description: '', startDate: '', endDate: '' });
- const [newCourse, setNewCourse] = useState({ title: '', institution: '', year: '' });
- 
- const [error, setError] = useState('');
- const [success, setSuccess] = useState('');
+  const tp = existingProfile?.talentProfile;
 
- const resetForms = () => {
-  setNewCareer({ title: '', description: '', startDate: '', endDate: '' });
-  setNewCourse({ title: '', institution: '', year: '' });
-  setEditingCareerId(null);
-  setEditingCourseId(null);
- };
+  const [careers, setCareers] = useState<any[]>(tp?.careerHistory || []);
+  const [courses, setCourses] = useState<any[]>(tp?.courses || []);
 
-const handleAddCareer = async () => {
-   if (!newCareer.title) return setError('Career title is required');
-   try {
-    setError('');
-    const res = await addCareerHistory(newCareer);
-    const created = res.data?.data?.history;
-    setCareers(prev => [...prev, { ...newCareer, ...(created || {}), startDate: newCareer.startDate || null, endDate: newCareer.endDate || null }]);
-    setSuccess('Career added.');
-    resetForms();
-    setTimeout(() => setSuccess(''), 3000);
-   } catch (err: any) {
-    setError(err.response?.data?.message || 'Failed to add career.');
-   }
+  const [editingCareerId, setEditingCareerId] = useState<string | null>(null);
+  const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
+
+  const [newCareer, setNewCareer] = useState({ title: '', description: '', startDate: '', endDate: '' });
+  const [newCourse, setNewCourse] = useState({ title: '', institution: '', year: '' });
+
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const resetForms = () => {
+    setNewCareer({ title: '', description: '', startDate: '', endDate: '' });
+    setNewCourse({ title: '', institution: '', year: '' });
+    setEditingCareerId(null);
+    setEditingCourseId(null);
   };
 
- const handleUpdateCareer = async (historyId: string) => {
-  try {
-   setError('');
-   await updateCareerHistory(historyId, newCareer);
-   setCareers(prev => prev.map(c => c.id === historyId ? { ...c, ...newCareer } : c));
-   setSuccess('Career updated.');
-   setEditingCareerId(null);
-   resetForms();
-   setTimeout(() => setSuccess(''), 3000);
-  } catch (err: any) {
-   setError(err.response?.data?.message || 'Failed to update career.');
-  }
- };
-
- const handleDeleteCareer = async (historyId: string) => {
-  if (!confirm('Delete this career entry?')) return;
-  try {
-   await deleteCareerHistory(historyId);
-   setCareers(prev => prev.filter(c => c.id !== historyId));
-   setSuccess('Career deleted.');
-   setTimeout(() => setSuccess(''), 3000);
-  } catch (err: any) {
-   setError('Failed to delete career.');
-  }
- };
-
-const handleAddCourse = async () => {
-   if (!newCourse.title) return setError('Course title is required');
-   try {
-    setError('');
-    const res = await addCourse({ ...newCourse, year: newCourse.year ? parseInt(newCourse.year) : undefined });
-    const created = res.data?.data?.course;
-    setCourses(prev => [...prev, { ...newCourse, ...(created || {}) }]);
-    setSuccess('Course added.');
-    resetForms();
-    setTimeout(() => setSuccess(''), 3000);
-   } catch (err: any) {
-    setError(err.response?.data?.message || 'Failed to add course.');
-   }
+  const handleAddCareer = async () => {
+    if (!newCareer.title) return setError('Career title is required');
+    try {
+      setError('');
+      const res = await addCareerHistory(newCareer);
+      const created = res.data?.data?.history;
+      setCareers(prev => [...prev, { ...newCareer, ...(created || {}), startDate: newCareer.startDate || null, endDate: newCareer.endDate || null }]);
+      setSuccess('Career added.');
+      resetForms();
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Failed to add career.');
+    }
   };
 
- const handleUpdateCourse = async (courseId: string) => {
-  try {
-   setError('');
-   await updateCourse(courseId, { ...newCourse, year: newCourse.year ? parseInt(newCourse.year) : undefined });
-   setCourses(prev => prev.map(c => c.id === courseId ? { ...c, ...newCourse } : c));
-   setSuccess('Course updated.');
-   setEditingCourseId(null);
-   resetForms();
-   setTimeout(() => setSuccess(''), 3000);
-  } catch (err: any) {
-   setError(err.response?.data?.message || 'Failed to update course.');
-  }
- };
+  const handleUpdateCareer = async (historyId: string) => {
+    try {
+      setError('');
+      await updateCareerHistory(historyId, newCareer);
+      setCareers(prev => prev.map(c => c.id === historyId ? { ...c, ...newCareer } : c));
+      setSuccess('Career updated.');
+      setEditingCareerId(null);
+      resetForms();
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Failed to update career.');
+    }
+  };
 
- const handleDeleteCourse = async (courseId: string) => {
-  if (!confirm('Delete this course?')) return;
-  try {
-   await deleteCourse(courseId);
-   setCourses(prev => prev.filter(c => c.id !== courseId));
-   setSuccess('Course deleted.');
-   setTimeout(() => setSuccess(''), 3000);
-  } catch (err: any) {
-   setError('Failed to delete course.');
-  }
- };
+  const handleDeleteCareer = async (historyId: string) => {
+    if (!confirm('Delete this career entry?')) return;
+    try {
+      await deleteCareerHistory(historyId);
+      setCareers(prev => prev.filter(c => c.id !== historyId));
+      setSuccess('Career deleted.');
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err: any) {
+      setError('Failed to delete career.');
+    }
+  };
 
- return (
-  <div className="space-y-12">
-   
-   {/* Title */}
-   <div className="border-b border-neutral-100 pb-5">
-    <h2 className="text-xl font-black" style={{ color: '#3835A4' }}>Career & Courses</h2>
-    <p className="text-xs text-neutral-400 mt-1">Add your career history and courses.</p>
-   </div>
+  const handleAddCourse = async () => {
+    if (!newCourse.title) return setError('Course title is required');
+    try {
+      setError('');
+      const res = await addCourse({ ...newCourse, year: newCourse.year ? parseInt(newCourse.year) : undefined });
+      const created = res.data?.data?.course;
+      setCourses(prev => [...prev, { ...newCourse, ...(created || {}) }]);
+      setSuccess('Course added.');
+      resetForms();
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Failed to add course.');
+    }
+  };
 
-    {/* Messages */}
-   {(error || success) && (
-    <div className="space-y-3 animate-fadeIn">
-     {error && (
-      <p className="text-xs font-bold text-red-500  bg-red-50 border border-red-100 px-4 py-3.5 rounded-xl">
-       ⚠️ {error}
-      </p>
-     )}
-     {success && (
-      <p className="text-xs font-bold  bg-neutral-50 border px-4 py-3.5 rounded-xl" style={{ color: '#C6007E', borderColor: '#C6007E' }}>
-       ✓ {success}
-      </p>
-     )}
-    </div>
-   )}
+  const handleUpdateCourse = async (courseId: string) => {
+    try {
+      setError('');
+      await updateCourse(courseId, { ...newCourse, year: newCourse.year ? parseInt(newCourse.year) : undefined });
+      setCourses(prev => prev.map(c => c.id === courseId ? { ...c, ...newCourse } : c));
+      setSuccess('Course updated.');
+      setEditingCourseId(null);
+      resetForms();
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Failed to update course.');
+    }
+  };
 
-    {/* Career History */}
-   <div className="space-y-6">
-    <div className="flex justify-between items-center border-b border-neutral-100 pb-3">
-     <h3 className="text-xs font-black text-neutral-400">
-      Career History <span className="font-mono text-[10px] ml-1" style={{ color: '#3835A4' }}>({careers.length})</span>
-     </h3>
-     {editingCareerId !== 'new' && (
-      <button 
-       onClick={() => { resetForms(); setEditingCareerId('new'); }} 
-       className="border font-black text-[10px]  px-4 py-2.5 rounded-xl transition-all duration-150"
-       style={{ 
-        color: '#3835A4', 
-        borderColor: '#3835A4'
-       }}
-       onMouseEnter={(e) => {
-        e.currentTarget.style.color = '#C6007E';
-        e.currentTarget.style.borderColor = '#C6007E';
-       }}
-       onMouseLeave={(e) => {
-        e.currentTarget.style.color = '#3835A4';
-        e.currentTarget.style.borderColor = '#3835A4';
-       }}
-      >
-        + Add Career
-      </button>
-     )}
-    </div>
+  const handleDeleteCourse = async (courseId: string) => {
+    if (!confirm('Delete this course?')) return;
+    try {
+      await deleteCourse(courseId);
+      setCourses(prev => prev.filter(c => c.id !== courseId));
+      setSuccess('Course deleted.');
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err: any) {
+      setError('Failed to delete course.');
+    }
+  };
 
-    {/* Add/Edit Career form */}
-    {editingCareerId && (
-     <div className="bg-neutral-50/60 border border-neutral-200/60 rounded-2xl p-6 space-y-5 animate-fadeIn">
-      <h4 className="text-[10px] font-black text-neutral-400">
-       {editingCareerId === 'new' ? 'Add Career' : 'Edit Career'}
-      </h4>
-      <div className="space-y-4">
-       <div className="group border-b border-neutral-200 focus-within:border-neutral-950 transition-colors" style={{ '--tw-border-opacity': '1' } as any}>
-        <label className="block text-[9px] font-extrabold text-neutral-400">Job Title *</label>
-        <input 
-         type="text"
-         placeholder="e.g. Lead Actor" 
-         value={newCareer.title} 
-         onChange={(e) => setNewCareer({ ...newCareer, title: e.target.value })} 
-         className="w-full bg-transparent py-2 text-sm font-medium placeholder-neutral-300 outline-none" 
-         style={{ color: '#3835A4' }}
-        />
-       </div>
-
-       <div className="group border-b border-neutral-200 focus-within:border-neutral-950 transition-colors">
-        <label className="block text-[9px] font-extrabold text-neutral-400">Description (Optional)</label>
-        <textarea 
-         placeholder="Brief description of your role..." 
-         value={newCareer.description}
-         onChange={(e) => setNewCareer({ ...newCareer, description: e.target.value })}
-         rows={2}
-         className="w-full bg-transparent py-2 text-sm font-medium placeholder-neutral-300 outline-none resize-none" 
-         style={{ color: '#3835A4' }}
-        />
-       </div>
-
-       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div className="group border-b border-neutral-200 focus-within:border-neutral-950 transition-colors">
-         <label className="block text-[9px] font-extrabold text-neutral-400">Start Date</label>
-         <input 
-          type="date" 
-          value={newCareer.startDate} 
-          onChange={(e) => setNewCareer({ ...newCareer, startDate: e.target.value })}
-          className="w-full bg-transparent py-2 text-xs font-medium outline-none cursor-pointer text-neutral-800" 
-         />
+  return (
+    <div className="space-y-6">
+      {(error || success) && (
+        <div className="space-y-2">
+          {error && (
+            <div className="rounded-2xl border-2 border-[#FF4FA3] bg-[#FFEAF4] px-5 py-3 text-sm font-bold text-[#C71E7B]">{error}</div>
+          )}
+          {success && (
+            <div className="rounded-2xl border-2 border-[#0B1E6B] bg-white px-5 py-3 text-sm font-bold text-[#0B1E6B]">{success}</div>
+          )}
         </div>
-        <div className="group border-b border-neutral-200 focus-within:border-neutral-950 transition-colors">
-         <label className="block text-[9px] font-extrabold text-neutral-400">End Date</label>
-         <input 
-          type="date" 
-          value={newCareer.endDate} 
-          onChange={(e) => setNewCareer({ ...newCareer, endDate: e.target.value })}
-          className="w-full bg-transparent py-2 text-xs font-medium outline-none cursor-pointer text-neutral-800" 
-         />
-        </div>
-       </div>
+      )}
 
-       <div className="flex gap-3 pt-3">
-        <button 
-         onClick={() => editingCareerId === 'new' ? handleAddCareer() : handleUpdateCareer(editingCareerId)} 
-         className="flex-1 text-white font-black text-[10px]  py-3.5 rounded-xl transition-all shadow-md"
-         style={{ backgroundColor: '#3835A4', shadowColor: '#3835A4' } as any}
-         onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#2c2987'}
-         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#3835A4'}
-        >
-         {editingCareerId === 'new' ? 'Save Career' : 'Update Career'}
-        </button>
-        <button 
-         onClick={resetForms} 
-         className="border border-neutral-200 text-neutral-600 font-black text-[10px]  px-6 py-3.5 rounded-xl transition-colors hover:border-neutral-400"
-        >
-         Cancel
-        </button>
-       </div>
+      {/* Career history */}
+      <div className={cardClass}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-grotesque text-[28px] font-extrabold text-[#0B1E6B]">Career history</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={chipClass}>{careers.length} {careers.length === 1 ? 'entry' : 'entries'}</span>
+            {!editingCareerId && (
+              <button
+                type="button"
+                onClick={() => { resetForms(); setEditingCareerId('new'); }}
+                className={addPillClass}
+              >
+                <Plus className="h-4 w-4" /> Add career
+              </button>
+            )}
+          </div>
+        </div>
+
+        {editingCareerId && (
+          <div className="mt-5 space-y-4 rounded-[24px] bg-[#FFEAF4] p-5">
+            <div className="flex items-center gap-2 font-grotesque text-lg font-extrabold text-[#0B1E6B]">
+              <Briefcase className="h-5 w-5 text-[#C71E7B]" />
+              {editingCareerId === 'new' ? 'Add career' : 'Edit career'}
+            </div>
+
+            <div className="space-y-1.5">
+              <label className={labelClass}>Job title *</label>
+              <input
+                type="text"
+                placeholder="e.g. Lead Actor"
+                value={newCareer.title}
+                onChange={(e) => setNewCareer({ ...newCareer, title: e.target.value })}
+                className={fieldClass}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className={labelClass}>Description (optional)</label>
+              <textarea
+                placeholder="Brief description of your role..."
+                value={newCareer.description}
+                onChange={(e) => setNewCareer({ ...newCareer, description: e.target.value })}
+                rows={3}
+                className={`${fieldClass} resize-none`}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className={labelClass}>Start date</label>
+                <input
+                  type="date"
+                  value={newCareer.startDate}
+                  onChange={(e) => setNewCareer({ ...newCareer, startDate: e.target.value })}
+                  className={fieldClass}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className={labelClass}>End date</label>
+                <input
+                  type="date"
+                  value={newCareer.endDate}
+                  onChange={(e) => setNewCareer({ ...newCareer, endDate: e.target.value })}
+                  className={fieldClass}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <button
+                type="button"
+                onClick={() => editingCareerId === 'new' ? handleAddCareer() : handleUpdateCareer(editingCareerId)}
+                className="rounded-full bg-[#0B1E6B] px-[26px] py-3 text-sm font-extrabold text-white transition-colors hover:bg-[#132a8a]"
+              >
+                {editingCareerId === 'new' ? 'Save career' : 'Update career'}
+              </button>
+              <button type="button" onClick={resetForms} className="text-sm font-extrabold text-[#C71E7B] hover:underline">
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-[22px] space-y-3">
+          {careers.map((career) => {
+            const isTemp = career.id?.startsWith?.('temp-');
+            const start = formatDate(career.startDate);
+            const end = career.endDate ? formatDate(career.endDate) : 'Present';
+            return (
+              <div
+                key={career.id}
+                className={`flex flex-col gap-4 rounded-[22px] border-2 bg-white p-5 sm:flex-row sm:items-start sm:justify-between ${isTemp ? 'border-dashed border-[#0B1E6B]/30' : 'border-[#0B1E6B]/15'}`}
+              >
+                <div className="max-w-2xl space-y-1.5">
+                  <h3 className="font-grotesque text-lg font-extrabold text-[#0B1E6B]">{career.title}</h3>
+                  {(start || career.endDate) && (
+                    <p className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-[#4A5588]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#FF4FA3]" />
+                      {start}{start && ' — '}{end}
+                    </p>
+                  )}
+                  {career.description && (
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-[#4A5588]">{career.description}</p>
+                  )}
+                </div>
+
+                <div className="flex flex-none items-center gap-4">
+                  {!isTemp && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingCareerId(career.id);
+                        setNewCareer({
+                          title: career.title,
+                          description: career.description || '',
+                          startDate: career.startDate?.split('T')[0] || '',
+                          endDate: career.endDate?.split('T')[0] || ''
+                        });
+                      }}
+                      className="text-xs font-extrabold text-[#0B1E6B] hover:text-[#C71E7B]"
+                    >
+                      Edit
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCareer(career.id)}
+                    className="text-xs font-extrabold text-[#C71E7B] hover:underline"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+
+          {careers.length === 0 && (
+            <button
+              type="button"
+              onClick={() => { resetForms(); setEditingCareerId('new'); }}
+              className="flex w-full items-center justify-center gap-2 rounded-[22px] border-[3px] border-dashed border-[#0B1E6B]/40 bg-[#FFEAF4] px-5 py-6 text-sm font-extrabold text-[#0B1E6B] transition-colors hover:border-[#FF4FA3]"
+            >
+              <Plus className="h-5 w-5" /> Add your first career entry
+            </button>
+          )}
+        </div>
       </div>
-     </div>
-    )}
 
-    {/* Career list */}
-    <div className="grid grid-cols-1 gap-4">
-     {careers.map((career) => {
-      const isTemp = career.id?.startsWith?.('temp-');
-      return (
-       <div 
-        key={career.id} 
-        className={`border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 transition-all duration-300 ${
-         isTemp ? 'bg-neutral-50/80 border-dashed border-neutral-300' : 'bg-white border-neutral-200/80 hover:shadow-sm'
-        }`}
-        style={(!isTemp ? { borderColor: 'rgba(229, 229, 229, 0.8)' } : {})}
-        onMouseEnter={(e) => { if(!isTemp) e.currentTarget.style.borderColor = '#3835A4'; }}
-        onMouseLeave={(e) => { if(!isTemp) e.currentTarget.style.borderColor = 'rgba(229, 229, 229, 0.8)'; }}
-       >
-        <div className="space-y-1.5 max-w-2xl">
-         <h4 className="text-sm font-black " style={{ color: '#3835A4' }}>{career.title}</h4>
-         {(career.startDate || career.endDate) && (
-          <p className="text-[10px] font-mono text-neutral-400 flex items-center gap-1.5">
-           <span style={{ color: '#C6007E' }}>●</span>
-           {career.startDate && `${new Date(career.startDate).toLocaleDateString(undefined, { year: 'numeric', month: 'short' })}`}
-           {career.endDate ? ` — ${new Date(career.endDate).toLocaleDateString(undefined, { year: 'numeric', month: 'short' })}` : ' — Present'}
-          </p>
-         )}
-         {career.description && (
-          <p className="text-xs text-neutral-500 leading-relaxed pt-1 whitespace-pre-line">{career.description}</p>
-         )}
+      {/* Courses */}
+      <div className={cardClass}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-grotesque text-[28px] font-extrabold text-[#0B1E6B]">Courses & training</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={chipClass}>{courses.length} {courses.length === 1 ? 'course' : 'courses'}</span>
+            {!editingCourseId && (
+              <button
+                type="button"
+                onClick={() => { resetForms(); setEditingCourseId('new'); }}
+                className={addPillClass}
+              >
+                <Plus className="h-4 w-4" /> Add course
+              </button>
+            )}
+          </div>
         </div>
-        
-        <div className="flex sm:justify-end gap-4 sm:pt-0.5 border-t sm:border-t-0 border-neutral-50 pt-3">
-         {!isTemp && (
-          <button 
-           onClick={() => { 
-            setEditingCareerId(career.id); 
-            setNewCareer({ 
-             title: career.title, 
-             description: career.description || '', 
-             startDate: career.startDate?.split('T')[0] || '', 
-             endDate: career.endDate?.split('T')[0] || '' 
-            }); 
-           }} 
-           className="text-[10px] font-black  transition-colors"
-           style={{ color: '#3835A4' }}
-           onMouseEnter={(e) => e.currentTarget.style.color = '#C6007E'}
-           onMouseLeave={(e) => e.currentTarget.style.color = '#3835A4'}
+
+        {editingCourseId && (
+          <div className="mt-5 space-y-4 rounded-[24px] bg-[#FFEAF4] p-5">
+            <div className="flex items-center gap-2 font-grotesque text-lg font-extrabold text-[#0B1E6B]">
+              <GraduationCap className="h-5 w-5 text-[#C71E7B]" />
+              {editingCourseId === 'new' ? 'Add course' : 'Edit course'}
+            </div>
+
+            <div className="space-y-1.5">
+              <label className={labelClass}>Course title *</label>
+              <input
+                type="text"
+                placeholder="e.g. Acting Masterclass"
+                value={newCourse.title}
+                onChange={(e) => setNewCourse({ ...newCourse, title: e.target.value })}
+                className={fieldClass}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className={labelClass}>Institution (optional)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. New York Film Academy"
+                  value={newCourse.institution}
+                  onChange={(e) => setNewCourse({ ...newCourse, institution: e.target.value })}
+                  className={fieldClass}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className={labelClass}>Year *</label>
+                <input
+                  type="number"
+                  placeholder="2026"
+                  value={newCourse.year}
+                  onChange={(e) => setNewCourse({ ...newCourse, year: e.target.value })}
+                  className={fieldClass}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <button
+                type="button"
+                onClick={() => editingCourseId === 'new' ? handleAddCourse() : handleUpdateCourse(editingCourseId)}
+                className="rounded-full bg-[#0B1E6B] px-[26px] py-3 text-sm font-extrabold text-white transition-colors hover:bg-[#132a8a]"
+              >
+                {editingCourseId === 'new' ? 'Save course' : 'Update course'}
+              </button>
+              <button type="button" onClick={resetForms} className="text-sm font-extrabold text-[#C71E7B] hover:underline">
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-[22px] grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          {courses.map((course) => (
+            <div
+              key={course.id}
+              className="flex flex-col justify-between gap-4 rounded-[22px] border-2 border-[#0B1E6B]/15 bg-white p-5"
+            >
+              <div className="space-y-1.5">
+                <span className="inline-block rounded-full bg-[#FFEAF4] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[1px] text-[#C71E7B]">
+                  Course
+                </span>
+                <h3 className="font-grotesque text-lg font-extrabold text-[#0B1E6B]">{course.title}</h3>
+                {course.institution && <p className="text-sm font-bold text-[#4A5588]">{course.institution}</p>}
+                {course.year && <p className="text-xs font-bold text-[#4A5588]">Year: {course.year}</p>}
+              </div>
+
+              <div className="flex items-center gap-4 border-t border-[#0B1E6B]/10 pt-3">
+                <button
+                  type="button"
+                  onClick={() => { setEditingCourseId(course.id); setNewCourse({ title: course.title, institution: course.institution || '', year: course.year || '' }); }}
+                  className="text-xs font-extrabold text-[#0B1E6B] hover:text-[#C71E7B]"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteCourse(course.id)}
+                  aria-label="Delete course"
+                  className="ml-auto flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#0B1E6B] text-[#0B1E6B]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {courses.length === 0 && (
+          <button
+            type="button"
+            onClick={() => { resetForms(); setEditingCourseId('new'); }}
+            className="mt-[22px] flex w-full items-center justify-center gap-2 rounded-[22px] border-[3px] border-dashed border-[#0B1E6B]/40 bg-[#FFEAF4] px-5 py-6 text-sm font-extrabold text-[#0B1E6B] transition-colors hover:border-[#FF4FA3]"
           >
-           Edit
+            <Plus className="h-5 w-5" /> Add your first course
           </button>
-         )}
-         <button 
-          onClick={() => handleDeleteCareer(career.id)} 
-          className="text-[10px] font-black text-neutral-400 hover:text-red-500 transition-colors"
-         >
-          Delete
-         </button>
-        </div>
-       </div>
-      );
-     })}
-    </div>
-   </div>
-
-   {/* COURSES */}
-   <div className="space-y-6 pt-4">
-    <div className="flex justify-between items-center border-b border-neutral-100 pb-3">
-     <h3 className="text-xs font-black text-neutral-400">
-      Courses <span className="font-mono text-[10px] ml-1" style={{ color: '#3835A4' }}>({courses.length})</span>
-     </h3>
-     {editingCourseId !== 'new' && (
-      <button 
-       onClick={() => { resetForms(); setEditingCourseId('new'); }} 
-       className="border font-black text-[10px]  px-4 py-2.5 rounded-xl transition-all duration-150"
-       style={{ 
-        color: '#3835A4', 
-        borderColor: '#3835A4'
-       }}
-       onMouseEnter={(e) => {
-        e.currentTarget.style.color = '#C6007E';
-        e.currentTarget.style.borderColor = '#C6007E';
-       }}
-       onMouseLeave={(e) => {
-        e.currentTarget.style.color = '#3835A4';
-        e.currentTarget.style.borderColor = '#3835A4';
-       }}
-      >
-        + Add Course
-      </button>
-     )}
-    </div>
-
-    {/* Add/Edit Course form */}
-    {editingCourseId && (
-     <div className="bg-neutral-50/60 border border-neutral-200/60 rounded-2xl p-6 space-y-5 animate-fadeIn">
-      <h4 className="text-[10px] font-black text-neutral-400">
-       {editingCourseId === 'new' ? 'Add Course' : 'Edit Course'}
-      </h4>
-      <div className="space-y-4">
-       <div className="group border-b border-neutral-200 focus-within:border-neutral-950 transition-colors">
-        <label className="block text-[9px] font-extrabold text-neutral-400">Course Title *</label>
-        <input 
-         type="text" 
-         placeholder="e.g. Acting Masterclass" 
-         value={newCourse.title}
-         onChange={(e) => setNewCourse({ ...newCourse, title: e.target.value })} 
-         className="w-full bg-transparent py-2 text-sm font-medium placeholder-neutral-300 outline-none" 
-         style={{ color: '#3835A4' }}
-        />
-       </div>
-
-       <div className="group border-b border-neutral-200 focus-within:border-neutral-950 transition-colors">
-        <label className="block text-[9px] font-extrabold text-neutral-400">Institution (Optional)</label>
-        <input 
-         type="text" 
-         placeholder="e.g. New York Film Academy" 
-         value={newCourse.institution}
-         onChange={(e) => setNewCourse({ ...newCourse, institution: e.target.value })} 
-         className="w-full bg-transparent py-2 text-sm font-medium placeholder-neutral-300 outline-none" 
-         style={{ color: '#3835A4' }}
-        />
-       </div>
-
-       <div className="group border-b border-neutral-200 focus-within:border-neutral-950 transition-colors">
-        <label className="block text-[9px] font-extrabold text-neutral-400">Year *</label>
-        <input 
-         type="number" 
-         placeholder="2026" 
-         value={newCourse.year}
-         onChange={(e) => setNewCourse({ ...newCourse, year: e.target.value })} 
-         className="w-full bg-transparent py-2 text-sm font-medium placeholder-neutral-300 outline-none" 
-         style={{ color: '#3835A4' }}
-        />
-       </div>
-       
-       <div className="flex gap-3 pt-3">
-        <button 
-         onClick={() => editingCourseId === 'new' ? handleAddCourse() : handleUpdateCourse(editingCourseId)} 
-         className="flex-1 text-white font-black text-[10px]  py-3.5 rounded-xl transition-all shadow-md"
-         style={{ backgroundColor: '#3835A4', shadowColor: '#3835A4' } as any}
-         onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#2c2987'}
-         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#3835A4'}
-        >
-         {editingCourseId === 'new' ? 'Save Course' : 'Update Course'}
-        </button>
-        <button 
-         onClick={resetForms} 
-         className="border border-neutral-200 text-neutral-600 font-black text-[10px]  px-6 py-3.5 rounded-xl transition-colors hover:border-neutral-400"
-        >
-         Cancel
-        </button>
-       </div>
-      </div>
-     </div>
-    )}
-
-    {/* Courses list */}
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-     {courses.map((course) => (
-      <div 
-       key={course.id} 
-       className="border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all duration-300 bg-white"
-       style={{ borderColor: editingCourseId === course.id ? '#3835A4' : 'rgba(229, 229, 229, 0.8)' }}
-       onMouseEnter={(e) => { if(editingCourseId !== course.id) e.currentTarget.style.borderColor = '#3835A4'; }}
-       onMouseLeave={(e) => { if(editingCourseId !== course.id) e.currentTarget.style.borderColor = 'rgba(229, 229, 229, 0.8)'; }}
-      >
-       <div className="space-y-1">
-        <h4 className="text-sm font-black " style={{ color: '#3835A4' }}>{course.title}</h4>
-        {course.institution && (
-         <p className="text-xs text-neutral-500 font-medium">{course.institution}</p>
         )}
-        {course.year && (
-         <p className="text-[10px] font-mono text-neutral-400 pt-1">Year: {course.year}</p>
-        )}
-       </div>
-       
-       <div className="flex items-center justify-between pt-3 border-t border-neutral-50">
-        <span className="text-[9px] font-mono" style={{ color: '#C6007E' }}>Course</span>
-        <div className="flex gap-4">
-         <button 
-          onClick={() => { setEditingCourseId(course.id); setNewCourse({ title: course.title, institution: course.institution || '', year: course.year || '' }); }} 
-          className="text-[10px] font-black  transition-colors"
-          style={{ color: '#3835A4' }}
-          onMouseEnter={(e) => e.currentTarget.style.color = '#C6007E'}
-          onMouseLeave={(e) => e.currentTarget.style.color = '#3835A4'}
-         >
-          Edit
-         </button>
-         <button 
-          onClick={() => handleDeleteCourse(course.id)} 
-          className="text-[10px] font-black text-neutral-400 hover:text-red-500 transition-colors"
-         >
-          Delete
-         </button>
-        </div>
-       </div>
       </div>
-     ))}
     </div>
-   </div>
-  </div>
- );
+  );
 };
 
 export default CareerCourseTab;
