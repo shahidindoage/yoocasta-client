@@ -4,6 +4,16 @@ import { Building2, Briefcase, Package, Heart, PlusCircle, Send, Lock, LogOut } 
 import { useAuthStore } from '../../store/authStore';
 import { getRecruiterProfile } from '../../api/recruiter.api';
 
+const cardClass =
+  'yc-lift group flex h-full flex-col rounded-[28px] border-2 border-[#0B1E6B] bg-white p-7 text-left';
+const iconBoxClass =
+  'flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#FF4FA3]';
+const cardTitleClass =
+  'mt-[18px] font-grotesque text-[22px] font-extrabold leading-tight text-[#0B1E6B]';
+const cardDescClass = 'mt-2 text-[15px] leading-[1.6] text-[#4A5588]';
+const cardActionClass =
+  'mt-5 block text-sm font-extrabold text-[#C71E7B] transition-transform duration-200 group-hover:translate-x-1';
+
 const RecruiterDashboard = () => {
   const navigate = useNavigate();
   const { user, updateUser } = useAuthStore();
@@ -27,9 +37,10 @@ const RecruiterDashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="text-[10px] font-black tracking-widest text-[#3835A4]/40 uppercase animate-pulse">
-          Initializing Hub Control Matrix...
+      <div className="flex min-h-screen w-full items-center justify-center bg-white font-jakarta">
+        <div className="flex flex-col items-center gap-5">
+          <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
+          <span className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading dashboard</span>
         </div>
       </div>
     );
@@ -39,147 +50,155 @@ const RecruiterDashboard = () => {
   const displayName = profile?.contactPerson?.split(' ')[0] || profile?.companyName?.split(' ')[0] || 'User';
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-12 space-y-10">
-      
-      {/* Editorial Header Section */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border-b border-[#3835A4]/10 pb-8">
-        <div className="flex items-center gap-5">
+    <div className="bg-white font-jakarta text-[#0B1E6B]">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-[#0B1E6B] text-white">
+        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
+        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+        <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-10 px-[clamp(20px,5.5vw,80px)] pb-[70px] pt-16">
+          <div className="min-w-0 flex-1 basis-[420px]">
+            <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Recruiter dashboard</div>
+            <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
+              Welcome back, <span className="text-[#FF4FA3]">{displayName}</span>
+            </h1>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {profile?.companyName && (
+                <span className="text-[15px] font-bold text-[#FFD1E8]">{profile.companyName}</span>
+              )}
+              <span className="rounded-full bg-[#FF4FA3] px-4 py-[7px] text-[12px] font-extrabold uppercase tracking-[1px] text-[#0B1E6B]">
+                {profile?.companyType || 'Recruiter'}
+              </span>
+            </div>
+          </div>
+
           {profile?.logo ? (
-            <img 
-              src={profile.logo} 
-              alt="Company Logo" 
-              className="w-16 h-16 rounded-2xl object-cover border border-[#3835A4]/20" 
+            <img
+              src={profile.logo}
+              alt="Company Logo"
+              className="aspect-square w-[150px] flex-none rounded-[28px] border-[6px] border-white bg-[#0B1E6B] object-cover sm:w-[190px]"
+              referrerPolicy="no-referrer"
             />
           ) : (
-            <div className="w-16 h-16 rounded-2xl bg-[#3835A4] text-white flex items-center justify-center font-black text-xl select-none">
+            <div className="flex aspect-square w-[150px] flex-none items-center justify-center rounded-[28px] border-[6px] border-white bg-[#FF4FA3] font-grotesque text-[72px] font-extrabold text-[#0B1E6B] sm:w-[190px]">
               {profile?.companyName?.[0] || 'C'}
             </div>
           )}
-          <div>
-            <h2 className="text-2xl font-black tracking-tight">
-              <span className="text-[#3835A4]">Welcome back, </span>
-              <span className="text-[#C6007E]">{displayName}</span>
+        </div>
+      </section>
+
+      <section>
+        <div className="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-12">
+          {/* Status banners */}
+          {(!user?.isEmailVerified || !user?.profileCompleted || (user?.isEmailVerified && user?.profileCompleted && !user?.isVerified)) && (
+            <div className="space-y-5">
+              {/* Email NOT Verified Banner */}
+              {!user?.isEmailVerified && (
+                <div className="flex flex-wrap items-center justify-between gap-5 rounded-[28px] border-2 border-[#0B1E6B] bg-white px-7 py-6">
+                  <div className="min-w-0 flex-1 basis-[320px]">
+                    <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#C71E7B]">Email not verified</div>
+                    <p className="mt-2 text-[15px] leading-[1.6] text-[#4A5588]">
+                      Please verify your email address to access all features.
+                    </p>
+                  </div>
+                  <Link
+                    to="/verify-email-otp"
+                    className="rounded-full bg-[#0B1E6B] px-[26px] py-3.5 text-[15px] font-extrabold text-white transition hover:opacity-90"
+                  >
+                    Verify Email
+                  </Link>
+                </div>
+              )}
+
+              {/* Profile NOT Completed Banner */}
+              {!user?.profileCompleted && (
+                <div className="flex flex-wrap items-center justify-between gap-5 rounded-[28px] border-2 border-[#FF4FA3] bg-[#FFEAF4] px-7 py-6">
+                  <div className="min-w-0 flex-1 basis-[320px]">
+                    <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#C71E7B]">Profile not complete</div>
+                    <p className="mt-2 text-[15px] leading-[1.6] text-[#4A5588]">
+                      Complete your company profile to start posting jobs and connecting with talents.
+                    </p>
+                  </div>
+                  <Link
+                    to="/dashboard/recruiter/profile-setup"
+                    className="rounded-full bg-[#FF4FA3] px-[26px] py-3.5 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+                  >
+                    Complete Profile
+                  </Link>
+                </div>
+              )}
+
+              {/* Profile NOT Verified by Admin Banner */}
+              {user?.isEmailVerified && user?.profileCompleted && !user?.isVerified && (
+                <div className="flex flex-wrap items-center justify-between gap-5 rounded-[28px] border-2 border-[#0B1E6B] bg-white px-7 py-6">
+                  <div className="min-w-0 flex-1 basis-[320px]">
+                    <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#C71E7B]">Account under review</div>
+                    <p className="mt-2 text-[15px] leading-[1.6] text-[#4A5588]">
+                      Your account is being reviewed by the admin team. Some features, like posting jobs, will be available once approved.
+                    </p>
+                  </div>
+                  <div className="rounded-full border-2 border-[#0B1E6B] bg-[#FFEAF4] px-[26px] py-3.5 text-[15px] font-extrabold text-[#0B1E6B]">
+                    Under Review
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Quick actions */}
+          <div className="mt-14">
+            <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#C71E7B]">Quick actions</div>
+            <h2 className="mt-2.5 font-grotesque text-[32px] font-extrabold leading-none tracking-[-1.5px] text-[#0B1E6B] sm:text-[40px]">
+              What would you like to do?
             </h2>
-            <p className="text-xs font-mono tracking-wider text-[#3835A4]/50 mt-0.5"> {profile?.companyType || 'Recruiter'}</p>
           </div>
-        </div>
-      </div>
 
-      {/* Critical Core Status Warning Messages */}
-      <div className="space-y-4">
-        {/* Email NOT Verified Banner */}
-        {!user?.isEmailVerified && (
-          <div className="bg-amber-50/60 border border-amber-200 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fadeIn">
-            <div className="space-y-1">
-              <div className="text-[10px] font-black tracking-widest text-amber-700 flex items-center gap-2">
-                <span>✉️</span> Email Not Verified
-              </div>
-              <p className="text-xs font-medium text-amber-700/80 max-w-2xl">
-                Please verify your email address to access all features.
-              </p>
-            </div>
-            <Link
-              to="/verify-email-otp"
-              className="md:self-center border border-amber-300 bg-amber-100 text-amber-800 font-black text-[10px] tracking-widest px-5 py-3 rounded-xl whitespace-nowrap hover:bg-amber-200 transition-colors"
+          <div className="mt-8 grid grid-cols-1 gap-[22px] sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { to: "/dashboard/recruiter/profile-setup", icon: Building2, title: "Company Profile", desc: "Manage your company information and branding.", action: "Edit Profile →" },
+              { to: "/dashboard/recruiter/jobs", icon: Briefcase, title: "Manage Jobs", desc: "View and manage your job postings.", action: "View Jobs →" },
+              { to: "/dashboard/recruiter/cast-bags", icon: Package, title: "Cast Bag", desc: "Create and share talent collections.", action: "Manage Bags →" },
+              { to: "/dashboard/recruiter/favourites", icon: Heart, title: "Favourite List", desc: "Access your saved talent profiles.", action: "View Favourites →" },
+              { to: "/dashboard/recruiter/post-job", icon: PlusCircle, title: "Post a New Job", desc: "Create a new casting call or job posting.", action: "Post Now →" },
+              { to: "/dashboard/recruiter/sent-invitations", icon: Send, title: "Sent Invitations", desc: "Track invitations sent to talents.", action: "View Invitations →" },
+            ].map((item) => (
+              <Link key={item.to} to={item.to} className={cardClass}>
+                <span className={iconBoxClass}>
+                  <item.icon className="h-6 w-6 text-[#0B1E6B]" strokeWidth={2.2} />
+                </span>
+                <h3 className={cardTitleClass}>{item.title}</h3>
+                <p className={cardDescClass}>{item.desc}</p>
+                <span className={cardActionClass}>{item.action}</span>
+              </Link>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => navigate('/forgot-password')}
+              className={`${cardClass} cursor-pointer`}
             >
-              Verify Email →
-            </Link>
-          </div>
-        )}
+              <span className={iconBoxClass}>
+                <Lock className="h-6 w-6 text-[#0B1E6B]" strokeWidth={2.2} />
+              </span>
+              <span className={cardTitleClass}>Reset Password</span>
+              <span className={cardDescClass}>Change your account password.</span>
+              <span className={cardActionClass}>Reset →</span>
+            </button>
 
-        {/* Profile NOT Completed Banner */}
-        {!user?.profileCompleted && (
-          <div className="bg-blue-50/60 border border-blue-200 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fadeIn">
-            <div className="space-y-1">
-              <div className="text-[10px] font-black tracking-widest text-blue-700 flex items-center gap-2">
-                <span>📋</span> Profile Not Complete
-              </div>
-              <p className="text-xs font-medium text-blue-700/80 max-w-2xl">
-                Complete your company profile to start posting jobs and connecting with talents.
-              </p>
-            </div>
-            <Link
-              to="/dashboard/recruiter/profile-setup"
-              className="md:self-center border border-blue-300 bg-blue-100 text-blue-800 font-black text-[10px] tracking-widest px-5 py-3 rounded-xl whitespace-nowrap hover:bg-blue-200 transition-colors"
+            <button
+              type="button"
+              onClick={() => { useAuthStore.getState().clearAuth(); navigate('/login'); }}
+              className={`${cardClass} cursor-pointer`}
             >
-              Complete Profile →
-            </Link>
+              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#FFEAF4]">
+                <LogOut className="h-6 w-6 text-[#C71E7B]" strokeWidth={2.2} />
+              </span>
+              <span className={cardTitleClass}>Logout</span>
+              <span className={cardDescClass}>Sign out of your account.</span>
+              <span className={cardActionClass}>Logout →</span>
+            </button>
           </div>
-        )}
-
-        {/* Profile NOT Verified by Admin Banner */}
-        {user?.isEmailVerified && user?.profileCompleted && !user?.isVerified && (
-          <div className="bg-amber-50/60 border border-amber-200 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fadeIn">
-            <div className="space-y-1">
-              <div className="text-[10px] font-black tracking-widest text-amber-700 uppercase flex items-center gap-2">
-                <span>⏳</span> Account Under Review
-              </div>
-              <p className="text-xs font-medium text-amber-700/80 max-w-2xl">
-                Your account is being reviewed by the admin team. Some features, like posting jobs, will be available once approved.
-              </p>
-            </div>
-            <div className="md:self-center border border-amber-300 bg-amber-100 text-amber-800 font-black text-[10px] tracking-widest uppercase px-5 py-3 rounded-xl whitespace-nowrap">
-              Under Review
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Main Grid: Control Core Dashboard Framework */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
-        {[
-          { to: "/dashboard/recruiter/profile-setup", icon: Building2, title: "Company Profile", desc: "Manage your company information and branding.", action: "Edit Profile →" },
-          { to: "/dashboard/recruiter/jobs", icon: Briefcase, title: "Manage Jobs", desc: "View and manage your job postings.", action: "View Jobs →" },
-          { to: "/dashboard/recruiter/cast-bags", icon: Package, title: "Cast Bag", desc: "Create and share talent collections.", action: "Manage Bags →" },
-          { to: "/dashboard/recruiter/favourites", icon: Heart, title: "Favourite List", desc: "Access your saved talent profiles.", action: "View Favourites →" },
-          { to: "/dashboard/recruiter/post-job", icon: PlusCircle, title: "Post a New Job", desc: "Create a new casting call or job posting.", action: "Post Now →" },
-          { to: "/dashboard/recruiter/sent-invitations", icon: Send, title: "Sent Invitations", desc: "Track invitations sent to talents.", action: "View Invitations →" },
-        ].map((item, idx) => (
-          <Link 
-            key={idx}
-            to={item.to} 
-            className="group border border-[#3835A4]/10 bg-white hover:border-[#3835A4] p-6 rounded-2xl flex flex-col justify-between aspect-[4/3] transition-all duration-300 hover:shadow-sm"
-          >
-            <div className="space-y-1.5">
-              <item.icon className="w-5 h-5 text-[#3835A4] group-hover:scale-110 transition-transform duration-300 origin-left" />
-              <h3 className="text-sm font-black tracking-tight text-[#3835A4]">{item.title}</h3>
-              <p className="text-xs text-[#3835A4]/50 font-medium">{item.desc}</p>
-            </div>
-            <span className="text-[10px] font-black tracking-widest uppercase text-[#3835A4]/40 group-hover:text-[#3835A4] group-hover:translate-x-1 transition-all duration-150 block mt-4">
-              {item.action}
-            </span>
-          </Link>
-        ))}
-
-        <div
-          onClick={() => navigate('/forgot-password')}
-          className="group border border-[#3835A4]/10 bg-white hover:border-[#3835A4] p-6 rounded-2xl flex flex-col justify-between aspect-[4/3] transition-all duration-300 hover:shadow-sm cursor-pointer"
-        >
-          <div className="space-y-1.5">
-            <Lock className="w-5 h-5 text-[#3835A4] group-hover:scale-110 transition-transform duration-300 origin-left" />
-            <h3 className="text-sm font-black tracking-tight text-[#3835A4]">Reset Password</h3>
-            <p className="text-xs text-[#3835A4]/50 font-medium">Change your account password.</p>
-          </div>
-          <span className="text-[10px] font-black tracking-widest uppercase text-[#3835A4]/40 group-hover:text-[#3835A4] group-hover:translate-x-1 transition-all duration-150 block mt-4">
-            Reset →
-          </span>
         </div>
-        <div
-          onClick={() => { useAuthStore.getState().clearAuth(); navigate('/login'); }}
-          className="group border border-[#C6007E]/10 bg-white hover:border-[#C6007E] p-6 rounded-2xl flex flex-col justify-between aspect-[4/3] transition-all duration-300 hover:shadow-sm cursor-pointer"
-        >
-          <div className="space-y-1.5">
-            <LogOut className="w-5 h-5 text-[#C6007E] group-hover:scale-110 transition-transform duration-300 origin-left" />
-            <h3 className="text-sm font-black tracking-tight text-[#C6007E]">Logout</h3>
-            <p className="text-xs text-[#C6007E]/50 font-medium">Sign out of your account.</p>
-          </div>
-          <span className="text-[10px] font-black tracking-widest uppercase text-[#C6007E]/40 group-hover:text-[#C6007E] group-hover:translate-x-1 transition-all duration-150 block mt-4">
-            Logout →
-          </span>
-        </div>
-      </div>
-
+      </section>
     </div>
   );
 };

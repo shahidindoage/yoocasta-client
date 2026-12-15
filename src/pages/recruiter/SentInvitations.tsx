@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Send } from 'lucide-react';
 import RecruiterGuard from '../../auth/RecruiterGuard';
 import { getSentInvitations } from '../../api/invitations.api';
 
@@ -16,52 +17,62 @@ export default function SentInvitations() {
 
   return (
     <RecruiterGuard>
-    <div className="bg-[#fdfbf7]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-10 min-h-screen">
-        <div className="space-y-8">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-black text-[#3835A4]">Sent Invitations</h1>
-              <p className="text-sm text-stone-500 font-medium mt-1">Manage the invitations you have sent to talents</p>
-            </div>
-          </div>
+    <div className="bg-white font-jakarta text-[#0B1E6B]">
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-[#0B1E6B] text-white">
+        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
+        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+        <div className="relative mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-[70px] pt-16">
+          <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Recruiter</div>
+          <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
+            Sent <span className="text-[#FF4FA3]">Invitations</span>
+          </h1>
+          <p className="mt-4 text-[17px] font-bold leading-[1.6] text-[#FFD1E8]">
+            Manage the invitations you have sent to talents
+          </p>
+        </div>
+      </section>
 
+      <section>
+        <div className="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-12">
           {/* Table */}
           {loading ? (
-            <div className="flex justify-center py-20">
-              <div className="w-10 h-10 border-4 border-[#3835A4] border-t-[#C6007E] rounded-full animate-spin" />
+            <div className="flex flex-col items-center justify-center py-20">
+              <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
+              <span className="mt-5 text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading invitations</span>
             </div>
           ) : jobs.length === 0 ? (
-            <div className="text-center py-20 space-y-4">
-              <span className="text-5xl block">📨</span>
-              <p className="text-sm font-medium text-stone-500">No invitations sent yet</p>
+            <div className="rounded-[28px] bg-[#FFEAF4] px-7 py-12 text-center">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FF4FA3]">
+                <Send className="h-7 w-7 text-[#0B1E6B]" strokeWidth={2.2} />
+              </span>
+              <p className="m-0 mt-5 font-grotesque text-[24px] font-extrabold leading-tight text-[#0B1E6B]">No invitations sent yet</p>
               <Link
                 to="/dashboard/recruiter/jobs"
-                className="inline-block text-[10px] font-black bg-[#3835A4] text-white px-6 py-3 rounded-xl hover:bg-[#2a2899] transition-all"
+                className="mt-6 inline-block rounded-full bg-[#FF4FA3] px-7 py-3.5 text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95"
               >
                 Browse Your Jobs
               </Link>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-stone-100 overflow-hidden shadow-sm">
-              <table className="w-full text-left">
+            <div className="overflow-x-auto rounded-[28px] border-2 border-[#0B1E6B] bg-white shadow-[0_14px_40px_rgba(11,30,107,0.18)]">
+              <table className="w-full min-w-[560px] text-left">
                 <thead>
-                  <tr className="bg-stone-50 text-[9px] font-black text-stone-500">
-                    <th className="px-5 py-4">Job Title</th>
-                    <th className="px-5 py-4">Roles</th>
-                    <th className="px-5 py-4 text-right">Invitations Sent</th>
+                  <tr className="bg-[#FFEAF4] text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">
+                    <th className="px-6 py-4">Job Title</th>
+                    <th className="px-6 py-4">Roles</th>
+                    <th className="px-6 py-4 text-right">Invitations Sent</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-50">
+                <tbody className="divide-y divide-[#0B1E6B]/10">
                   {jobs.map(job => (
-                    <tr key={job.id} className="text-sm hover:bg-stone-50/50 transition-colors">
-                      <td className="px-5 py-4 font-bold text-[#3835A4]">{job.title || 'Untitled Job'}</td>
-                      <td className="px-5 py-4 text-stone-500">{job.roleCount} role{job.roleCount !== 1 ? 's' : ''}</td>
-                      <td className="px-5 py-4 text-right">
+                    <tr key={job.id} className="transition-colors hover:bg-[#FFEAF4]/60">
+                      <td className="px-6 py-4 font-grotesque text-[17px] font-extrabold text-[#0B1E6B]">{job.title || 'Untitled Job'}</td>
+                      <td className="px-6 py-4 text-[15px] font-bold text-[#4A5588]">{job.roleCount} role{job.roleCount !== 1 ? 's' : ''}</td>
+                      <td className="px-6 py-4 text-right">
                         <Link
                           to={`/invitation/${job.id}`}
-                          className="inline-block text-[9px] font-black bg-[#3835A4] text-white px-3 py-2 rounded-lg hover:bg-[#2a2899] transition-all"
+                          className="inline-block rounded-full bg-[#FF4FA3] px-5 py-2.5 text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95"
                         >
                           {job.invitationCount} Invitation{job.invitationCount !== 1 ? 's' : ''}
                         </Link>
@@ -73,7 +84,7 @@ export default function SentInvitations() {
             </div>
           )}
         </div>
-      </div>
+      </section>
     </div>
     </RecruiterGuard>
   );

@@ -3,13 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { adminLogin } from '../../api/admin.api';
 import { useAuthStore } from '../../store/authStore';
 
-const TAB_ORDER = ['talents', 'companies', 'jobs', 'country', 'city', 'language', 'nationality', 'ethnicity', 'work', 'category', 'templates', 'report'];
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
+const inputClass =
+  'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-[15px] py-3 text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
 
 const AdminLogin = () => {
   const navigate = useNavigate();
   const { setAuth } = useAuthStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -33,12 +36,7 @@ const AdminLogin = () => {
         accessToken,
         refreshToken,
       );
-      if (user.adminRole === 'SUB_ADMIN') {
-        const firstPerm = TAB_ORDER.find((p) => (user.permissions || []).includes(p));
-        navigate(firstPerm ? `/admin/${firstPerm}` : '/admin/talents');
-      } else {
-        navigate('/admin/talents');
-      }
+      navigate('/admin');
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Login failed');
     } finally {
@@ -47,69 +45,75 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-neutral-50 text-neutral-900 flex flex-col justify-center items-center p-4 md:p-8 font-sans selection:bg-fuchsia-600 selection:text-white relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none opacity-[0.02]">
-        <div className="absolute left-1/4 top-0 w-px h-full bg-black" />
-        <div className="absolute left-3/4 top-0 w-px h-full bg-black" />
-      </div>
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#0B1E6B] font-jakarta text-[#0B1E6B]">
+      <div className="pointer-events-none absolute -right-[120px] -top-[160px] h-[520px] w-[520px] rounded-full bg-[#FF4FA3] opacity-90" />
+      <div className="pointer-events-none absolute -bottom-[220px] -left-[160px] h-[480px] w-[480px] rounded-full bg-white opacity-10" />
 
-      <div className="w-full max-w-md bg-white border border-neutral-200/80 rounded-2xl p-8 md:p-10 shadow-xl shadow-neutral-100/40 relative z-10 space-y-8">
+      <form
+        onSubmit={handleSubmit}
+        className="relative my-[60px] flex w-[min(480px,calc(100%-32px))] flex-col gap-[18px] rounded-[36px] bg-white px-10 py-11"
+      >
+        <img src="/home/e15be7f44cd4811454b18aa067d22293.png" alt="Yoocasta" className="h-14 w-auto self-start" />
+
         <div>
-          <h2 className="text-xl font-black tracking-[0.25em] uppercase text-neutral-950 text-center">
-            Admin Login
-          </h2>
-          <p className="text-xs text-neutral-400 font-light mt-1 text-center">
-            Sign in to manage the platform
-          </p>
+          <h1 className="m-0 font-grotesque text-[38px] font-extrabold leading-none tracking-[-1.5px] text-[#0B1E6B]">
+            Admin login
+          </h1>
+          <p className="mt-1.5 text-base text-[#4A5588]">Sign in to manage the platform</p>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-red-50/60 border border-red-100 text-red-600 text-xs font-semibold flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+          <div className="rounded-2xl border-2 border-[#FF4FA3] bg-[#FFEAF4] px-4 py-3 text-sm font-bold text-[#C71E7B]">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-1.5 relative group">
-            <label className="text-[10px] font-extrabold text-neutral-400 group-focus-within:text-neutral-950 tracking-widest uppercase transition-colors duration-200">
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@yoocasta.com"
-              required
-              className="w-full bg-transparent border-b-2 border-neutral-100 focus:border-neutral-950 py-2.5 text-sm text-neutral-900 placeholder-neutral-200 outline-none transition-all duration-200 font-medium"
-            />
-          </div>
+        <label className={labelClass}>
+          Email
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="admin@yoocasta.com"
+            required
+            className={`${inputClass} mt-1.5`}
+          />
+        </label>
 
-          <div className="space-y-1.5 relative group">
-            <label className="text-[10px] font-extrabold text-neutral-400 group-focus-within:text-neutral-950 tracking-widest uppercase transition-colors duration-200">
-              Password
-            </label>
+        <label className={labelClass}>
+          Password
+          <span className="mt-1.5 flex items-center rounded-[14px] border-2 border-[#0B1E6B] bg-white pr-3.5 transition-colors focus-within:border-[#FF4FA3]">
             <input
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder="Your password"
               required
-              className="w-full bg-transparent border-b-2 border-neutral-100 focus:border-neutral-950 py-2.5 text-sm text-neutral-900 placeholder-neutral-200 outline-none transition-all duration-200 font-medium"
+              className="w-full min-w-0 flex-1 border-0 bg-transparent px-[15px] py-3 text-[15px] text-[#0B1E6B] outline-none placeholder:text-[#4A5588]/50"
             />
-          </div>
-
-          <div className="pt-2">
             <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-neutral-950 hover:bg-neutral-900 disabled:bg-neutral-100 text-white disabled:text-neutral-400 font-bold text-xs tracking-widest uppercase px-8 py-4 rounded-xl transition-all duration-200 active:scale-[0.99] disabled:pointer-events-none"
+              type="button"
+              onClick={() => setShowPassword(prev => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="shrink-0 cursor-pointer text-[13px] font-extrabold text-[#C71E7B] transition-opacity hover:opacity-70"
             >
-              {loading ? 'Signing in...' : 'Sign In'}
+              {showPassword ? 'Hide' : 'Show'}
             </button>
-          </div>
-        </form>
-      </div>
+          </span>
+        </label>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full cursor-pointer rounded-full bg-[#FF4FA3] py-4 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95 disabled:pointer-events-none disabled:opacity-60"
+        >
+          {loading ? 'Signing in...' : 'Sign in'}
+        </button>
+
+        <p className="m-0 text-center text-[13px] text-[#4A5588]">
+          Only authorised admins and sub admins can sign in.
+        </p>
+      </form>
     </div>
   );
 };

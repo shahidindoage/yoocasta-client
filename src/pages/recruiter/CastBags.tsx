@@ -1,7 +1,21 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Mail, MessageSquareText, Package, X } from 'lucide-react';
 import RecruiterGuard from '../../auth/RecruiterGuard';
 import { getCastBags, createCastBag, deleteCastBag, shareCastBag } from '../../api/castBag.api';
+
+const inputClass =
+  'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
+const fieldLabel = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
+const pinkPill =
+  'cursor-pointer rounded-full bg-[#FF4FA3] px-6 py-3 text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95 disabled:pointer-events-none disabled:opacity-40';
+const modalOverlay = 'fixed inset-0 z-50 flex items-center justify-center bg-[rgba(6,18,74,0.8)] p-5';
+const modalCard =
+  'max-h-[92vh] w-full max-w-[560px] overflow-y-auto rounded-[32px] border-2 border-[#0B1E6B] bg-white p-6 shadow-2xl sm:p-[30px]';
+const modalEyebrow = 'text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]';
+const modalTitle = 'mt-1 font-grotesque text-[26px] font-extrabold leading-[1.15] text-[#0B1E6B] [overflow-wrap:anywhere]';
+const closeBtn =
+  'flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#0B1E6B] bg-white text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]';
 
 export default function CastBags() {
  const [bags, setBags] = useState<any[]>([]);
@@ -59,99 +73,131 @@ export default function CastBags() {
 
  return (
   <RecruiterGuard>
-  <div className="bg-[#fdfbf7]">
-  <div className="max-w-6xl mx-auto px-4 sm:px-8 py-10 min-h-screen ">
-   <div className="space-y-8">
-    {/* Header */}
-    <div className="flex items-center justify-between">
-     <div>
-      <h1 className="text-3xl font-black text-[#3835A4] ">Cast Bags</h1>
-      <p className="text-sm text-stone-500 font-medium mt-1">Manage your talent collections</p>
+  <div className="bg-white font-jakarta text-[#0B1E6B]">
+   {/* Hero */}
+   <section className="relative overflow-hidden bg-[#0B1E6B] text-white">
+    <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
+    <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+    <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-start justify-between gap-8 px-[clamp(20px,5.5vw,80px)] pb-[70px] pt-16">
+     <div className="min-w-0 flex-1 basis-[420px]">
+      <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Recruiter</div>
+      <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
+       Cast <span className="text-[#FF4FA3]">Bags</span>
+      </h1>
+      <p className="mt-4 text-[17px] font-bold leading-[1.6] text-[#FFD1E8]">Manage your talent collections</p>
      </div>
      <button
+      type="button"
       onClick={() => setShowCreate(true)}
-      className="bg-[#C6007E] text-white px-6 py-3 rounded-xl font-black  text-xs hover:bg-[#a10065] transition-all"
+      className="cursor-pointer rounded-full bg-[#FF4FA3] px-6 py-3.5 text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95"
      >
       + Create Cast Bag
      </button>
     </div>
+   </section>
 
-    {msg && <p className="text-xs font-semibold text-green-700 bg-green-50 px-4 py-2 rounded-lg">{msg}</p>}
+   <section>
+    <div className="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-12">
+     <div className="space-y-8">
+      {msg && (
+       <p className="m-0 rounded-2xl border-2 border-[#0B1E6B] bg-white px-5 py-3 text-sm font-bold text-[#0B1E6B]">{msg}</p>
+      )}
 
-    {/* Table */}
-    {loading ? (
-     <div className="flex justify-center py-20">
-      <div className="w-10 h-10 border-4 border-[#3835A4] border-t-[#C6007E] rounded-full animate-spin" />
+      {/* Table */}
+      {loading ? (
+       <div className="flex flex-col items-center justify-center py-20">
+        <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
+        <span className="mt-5 text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading cast bags</span>
+       </div>
+      ) : bags.length === 0 ? (
+       <div className="rounded-[28px] bg-[#FFEAF4] px-7 py-12 text-center">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FF4FA3]">
+         <Package className="h-7 w-7 text-[#0B1E6B]" strokeWidth={2.2} />
+        </span>
+        <p className="m-0 mt-5 font-grotesque text-[24px] font-extrabold leading-tight text-[#0B1E6B]">No cast bags yet</p>
+        <button
+         type="button"
+         onClick={() => setShowCreate(true)}
+         className={`${pinkPill} mt-6 px-7 py-3.5`}
+        >
+         Create Your First Cast Bag
+        </button>
+       </div>
+      ) : (
+       <div className="overflow-x-auto rounded-[28px] border-2 border-[#0B1E6B] bg-white shadow-[0_14px_40px_rgba(11,30,107,0.18)]">
+        <table className="w-full min-w-[640px] text-left">
+         <thead>
+          <tr className="bg-[#FFEAF4] text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">
+           <th className="px-6 py-4">Name</th>
+           <th className="px-6 py-4">Talents</th>
+           <th className="px-6 py-4">Created</th>
+           <th className="px-6 py-4 text-right">Actions</th>
+          </tr>
+         </thead>
+         <tbody className="divide-y divide-[#0B1E6B]/10">
+          {bags.map(bag => (
+           <tr key={bag.id} className="transition-colors hover:bg-[#FFEAF4]/60">
+            <td className="px-6 py-4 font-grotesque text-[17px] font-extrabold text-[#0B1E6B]">{bag.name}</td>
+            <td className="px-6 py-4 text-[15px] font-bold text-[#4A5588]">{bag.talentCount} talent{bag.talentCount !== 1 ? 's' : ''}</td>
+            <td className="px-6 py-4 text-[15px] font-bold text-[#4A5588]">
+             {new Date(bag.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+            </td>
+            <td className="px-6 py-4 text-right">
+             <div className="flex flex-wrap items-center justify-end gap-2">
+              <Link
+               to={`/dashboard/recruiter/cast-bags/${bag.id}/feedbacks`}
+               className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0B1E6B] bg-white px-4 py-2 text-xs font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
+              >
+               <MessageSquareText className="h-3.5 w-3.5 text-[#C71E7B]" strokeWidth={2.4} />
+               Feedbacks
+              </Link>
+              <button
+               type="button"
+               onClick={() => setShowShare(bag)}
+               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FF4FA3] px-4 py-2 text-xs font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+              >
+               <Mail className="h-3.5 w-3.5" strokeWidth={2.4} />
+               Email Link
+              </button>
+              <button
+               type="button"
+               onClick={() => handleDelete(bag.id)}
+               className="cursor-pointer rounded-full border-2 border-[#FF4FA3] bg-white px-4 py-2 text-xs font-extrabold text-[#C71E7B] transition-colors hover:bg-[#FFEAF4]"
+              >
+               Delete
+              </button>
+             </div>
+            </td>
+           </tr>
+          ))}
+         </tbody>
+        </table>
+       </div>
+      )}
      </div>
-    ) : bags.length === 0 ? (
-     <div className="text-center py-20 space-y-4">
-      <span className="text-5xl block">📁</span>
-      <p className="text-sm font-medium text-stone-500">No cast bags yet</p>
-      <button onClick={() => setShowCreate(true)} className="text-[10px] font-black  bg-[#3835A4] text-white px-6 py-3 rounded-xl hover:bg-[#2a2899] transition-all">
-       Create Your First Cast Bag
-      </button>
-     </div>
-    ) : (
-     <div className="bg-white rounded-2xl border border-stone-100 overflow-hidden shadow-sm">
-      <table className="w-full text-left">
-       <thead>
-        <tr className="bg-stone-50 text-[9px] font-black  text-stone-500">
-         <th className="px-5 py-4">Name</th>
-         <th className="px-5 py-4">Talents</th>
-         <th className="px-5 py-4">Created</th>
-         <th className="px-5 py-4 text-right">Actions</th>
-        </tr>
-       </thead>
-       <tbody className="divide-y divide-stone-50">
-        {bags.map(bag => (
-         <tr key={bag.id} className="text-sm hover:bg-stone-50/50 transition-colors">
-          <td className="px-5 py-4 font-bold text-[#3835A4]">{bag.name}</td>
-          <td className="px-5 py-4 text-stone-500">{bag.talentCount} talent{bag.talentCount !== 1 ? 's' : ''}</td>
-          <td className="px-5 py-4 text-stone-500">
-           {new Date(bag.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-          </td>
-          <td className="px-5 py-4 text-right">
-           <div className="flex items-center justify-end gap-2">
-            <Link
-             to={`/dashboard/recruiter/cast-bags/${bag.id}/feedbacks`}
-             className="text-[9px] font-black  bg-emerald-600 text-white px-3 py-2 rounded-lg hover:bg-emerald-700 transition-all"
-            >
-             💬 Feedbacks
-            </Link>
-            <button
-             onClick={() => setShowShare(bag)}
-             className="text-[9px] font-black  bg-[#3835A4] text-white px-3 py-2 rounded-lg hover:bg-[#2a2899] transition-all"
-            >
-             📧 Email Link
-            </button>
-            <button
-             onClick={() => handleDelete(bag.id)}
-             className="text-[9px] font-black  bg-red-500 text-white px-3 py-2 rounded-lg hover:bg-red-600 transition-all"
-            >
-             Delete
-            </button>
-           </div>
-          </td>
-         </tr>
-        ))}
-       </tbody>
-      </table>
-     </div>
-    )}
-   </div>
+    </div>
+   </section>
 
    {/* Create Popup */}
    {showCreate && (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={e => { if (e.target === e.currentTarget) setShowCreate(false); }}>
-     <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-5" onClick={e => e.stopPropagation()}>
-      <h2 className="text-lg font-black text-[#3835A4]">Create Cast Bag</h2>
-      <div className="space-y-1.5">
-       <label className="text-[10px] font-extrabold text-stone-400 ">Name *</label>
-       <input value={newName} onChange={e => setNewName(e.target.value)} placeholder="e.g. Lead Actors" autoFocus className="w-full bg-transparent border-b-2 border-stone-200 py-2.5 text-sm outline-none focus:border-[#3835A4]" />
+    <div className={modalOverlay} onClick={e => { if (e.target === e.currentTarget) setShowCreate(false); }}>
+     <div role="dialog" aria-modal="true" aria-label="Create Cast Bag" className={modalCard} onClick={e => e.stopPropagation()}>
+      <div className="flex items-start justify-between gap-3">
+       <div>
+        <div className={modalEyebrow}>Cast bag</div>
+        <h2 className={modalTitle}>Create Cast Bag</h2>
+       </div>
+       <button type="button" onClick={() => setShowCreate(false)} aria-label="Close" className={closeBtn}>
+        <X className="h-5 w-5" />
+       </button>
       </div>
-      <div className="flex justify-end gap-3 pt-2">
-       <button onClick={() => setShowCreate(false)} className="text-xs font-bold text-stone-500 hover:text-stone-800 ">Cancel</button>
-       <button onClick={handleCreate} disabled={!newName.trim()} className="bg-[#C6007E] disabled:opacity-40 text-white px-6 py-2.5 rounded-xl font-black  text-xs hover:bg-[#a10065] transition-all">Save</button>
+      <div className="mt-6">
+       <label htmlFor="new-bag-name" className={fieldLabel}>Name *</label>
+       <input id="new-bag-name" value={newName} onChange={e => setNewName(e.target.value)} placeholder="e.g. Lead Actors" autoFocus className={inputClass} />
+      </div>
+      <div className="mt-6 flex items-center justify-end gap-3">
+       <button type="button" onClick={() => setShowCreate(false)} className="cursor-pointer px-3 py-2 text-sm font-extrabold text-[#4A5588] transition-colors hover:text-[#0B1E6B]">Cancel</button>
+       <button type="button" onClick={handleCreate} disabled={!newName.trim()} className={pinkPill}>Save</button>
       </div>
      </div>
     </div>
@@ -159,23 +205,33 @@ export default function CastBags() {
 
    {/* Share Popup */}
    {showShare && (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={e => { if (e.target === e.currentTarget) setShowShare(null); }}>
-     <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-5" onClick={e => e.stopPropagation()}>
-      <h2 className="text-lg font-black text-[#3835A4]">Share: {showShare.name}</h2>
-      <div className="space-y-1.5">
-       <label className="text-[10px] font-extrabold text-stone-400 ">Email ID(s) *</label>
-       <textarea value={shareEmails} onChange={e => setShareEmails(e.target.value)} placeholder="email1@example.com, email2@example.com" rows={3} className="w-full bg-stone-50 border border-stone-200 rounded-xl p-3 text-sm outline-none focus:border-[#3835A4] resize-none" />
-       <p className="text-[9px] text-stone-400">Separate multiple emails with commas</p>
+    <div className={modalOverlay} onClick={e => { if (e.target === e.currentTarget) setShowShare(null); }}>
+     <div role="dialog" aria-modal="true" aria-label={`Share ${showShare.name}`} className={modalCard} onClick={e => e.stopPropagation()}>
+      <div className="flex items-start justify-between gap-3">
+       <div className="min-w-0">
+        <div className={modalEyebrow}>Share cast bag</div>
+        <h2 className={modalTitle}>Share: {showShare.name}</h2>
+       </div>
+       <button type="button" onClick={() => setShowShare(null)} aria-label="Close" className={closeBtn}>
+        <X className="h-5 w-5" />
+       </button>
       </div>
-      <div className="space-y-1.5">
-       <label className="text-[10px] font-extrabold text-stone-400 ">Link Expires In (days)</label>
-       <input type="number" value={shareValidity} onChange={e => setShareValidity(Math.max(1, parseInt(e.target.value) || 7))} min={1} className="w-full bg-transparent border-b-2 border-stone-200 py-2.5 text-sm outline-none focus:border-[#3835A4]" />
+      <div className="mt-6 space-y-5">
+       <div>
+        <label htmlFor="share-emails" className={fieldLabel}>Email ID(s) *</label>
+        <textarea id="share-emails" value={shareEmails} onChange={e => setShareEmails(e.target.value)} placeholder="email1@example.com, email2@example.com" rows={3} className={`${inputClass} resize-none`} />
+        <p className="mt-1.5 text-xs font-bold text-[#4A5588]">Separate multiple emails with commas</p>
+       </div>
+       <div>
+        <label htmlFor="share-validity" className={fieldLabel}>Link Expires In (days)</label>
+        <input id="share-validity" type="number" value={shareValidity} onChange={e => setShareValidity(Math.max(1, parseInt(e.target.value) || 7))} min={1} className={inputClass} />
+       </div>
       </div>
-      <div className="flex justify-end gap-3 pt-2">
-       <button onClick={() => setShowShare(null)} className="text-xs font-bold text-stone-500 hover:text-stone-800 ">Cancel</button>
-       <button onClick={handleShare} disabled={!shareEmails.trim() || sharing} className="bg-[#C6007E] disabled:opacity-40 text-white px-6 py-2.5 rounded-xl font-black  text-xs hover:bg-[#a10065] transition-all flex items-center gap-2">
+      <div className="mt-6 flex items-center justify-end gap-3">
+       <button type="button" onClick={() => setShowShare(null)} className="cursor-pointer px-3 py-2 text-sm font-extrabold text-[#4A5588] transition-colors hover:text-[#0B1E6B]">Cancel</button>
+       <button type="button" onClick={handleShare} disabled={!shareEmails.trim() || sharing} className={`${pinkPill} inline-flex items-center gap-2`}>
         {sharing ? <>
-         <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+         <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#0B1E6B]/30 border-t-[#0B1E6B]" />
          Sending...
         </> : 'Send'}
        </button>
@@ -183,7 +239,6 @@ export default function CastBags() {
      </div>
     </div>
    )}
-  </div>
   </div>
   </RecruiterGuard>
  );

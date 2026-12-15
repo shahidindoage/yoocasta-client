@@ -46,6 +46,7 @@ import SentInvitations from './pages/recruiter/SentInvitations';
 import PublicJobInvitation from './pages/jobs/PublicJobInvitation';
 import PublicCastBag from './pages/PublicCastBag';
 import AdminLogin from './pages/admin/AdminLogin';
+import AdminHome from './pages/admin/AdminHome';
 import AdminLayout from './pages/admin/AdminLayout';
 import ManageTalents from './pages/admin/ManageTalents';
 import ManageCompanies from './pages/admin/ManageCompanies';
@@ -113,6 +114,7 @@ function App() {
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route element={<ProtectedRoute allowedRoles={['ADMIN']} redirectTo="/admin/login" />}>
             <Route element={<AdminLayout />}>
+              <Route path="/admin" element={<AdminHome />} />
               <Route path="/admin/talents" element={<ManageTalents />} />
               <Route path="/admin/talents/:id/subscription" element={<TalentSubscription />} />
               <Route path="/admin/companies" element={<ManageCompanies />} />

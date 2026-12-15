@@ -1,16 +1,21 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Check, FileText } from 'lucide-react';
 import { getRecruiterProfile, updateRecruiterLocation, updateRecruiterProfile, uploadCompanyLogo, uploadTradeLicense } from "../../api/recruiter.api";
 import { useAuthStore } from '../../store/authStore';
 import { getProfileOptions } from "../../api/profile.api";
 
+const inputClass =
+  'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
+const selectClass = `${inputClass} cursor-pointer`;
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
 
 const RecruiterProfileSetup = () => {
  const navigate = useNavigate();
  const { user, updateUser } = useAuthStore();
 
 
- 
+
 
  const [options, setOptions] = useState<any>(null);
 const [countryId, setCountryId] = useState<string>('');
@@ -103,6 +108,7 @@ const DEFAULT_COMPANY_TYPES = [
    e.target.value = ''; // reset input
   }
  };
+ void handleLogoUpload;
  
  const handleLicenseUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
   const file = e.target.files?.[0];
@@ -141,262 +147,255 @@ const DEFAULT_COMPANY_TYPES = [
  };
 
  return (
-  <div className="min-h-screen bg-neutral-50 text-[#3835A4] font-sans p-4 md:p-8 lg:p-12 relative overflow-hidden">
-   
-   {/* Background aesthetic */}
-   <div className="absolute inset-0 pointer-events-none opacity-[0.03]">
-    <div className="absolute left-1/6 top-0 w-px h-full bg-[#3835A4]" />
-    <div className="absolute left-5/6 top-0 w-px h-full bg-[#3835A4]" />
-   </div>
-
-   <div className="w-full max-w-4xl mx-auto space-y-10 relative z-10">
-    
-    {/* Header Block Frame */}
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-[#3835A4]/10 pb-6">
-     <div>
-      <h1 className="text-3xl md:text-4xl font-black tracking-tight text-[#3835A4]">
-       Company Profile
+  <div className="bg-white font-jakarta text-[#0B1E6B]">
+   {/* Hero */}
+   <section className="relative overflow-hidden bg-[#0B1E6B] text-white">
+    <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
+    <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+    <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-10 px-[clamp(20px,5.5vw,80px)] pb-[70px] pt-16">
+     <div className="min-w-0 flex-1 basis-[420px]">
+      <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Recruiter profile</div>
+      <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
+       Company <span className="text-[#FF4FA3]">Profile</span>
       </h1>
+      <p className="mt-4 text-[17px] font-bold leading-[1.6] text-[#FFD1E8]">
+       Manage your company information and branding.
+      </p>
      </div>
-    </div>
 
-    {/* Notifications */}
-    {(error || success) && (
-     <div className="space-y-2 animate-fadeIn">
-      {error && (
-       <div className="p-3 rounded-xl bg-red-50/60 border border-red-100 text-red-600 text-xs font-semibold flex items-center gap-2">
-        <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
-        {error}
-       </div>
-      )}
-      {success && (
-       <div className="p-3 rounded-xl bg-[#3835A4]/5 border border-[#3835A4]/10 text-[#3835A4] text-xs font-semibold flex items-center gap-2">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#C6007E] shrink-0 animate-pulse" />
-        {success}
-       </div>
-      )}
-     </div>
-    )}
-
-  {!options ? (
-   <div className="w-full min-h-[400px] flex items-center justify-center">
-    <div className="text-xs font-black tracking-widest text-[#3835A4]/60 animate-pulse">
-     Loading...
+     {logo ? (
+      <img
+       src={logo}
+       alt="Company Logo"
+       className="aspect-square w-[150px] flex-none rounded-[28px] border-[6px] border-white bg-[#0B1E6B] object-cover sm:w-[190px]"
+       referrerPolicy="no-referrer"
+      />
+     ) : (
+      <div className="flex aspect-square w-[150px] flex-none items-center justify-center rounded-[28px] border-[6px] border-white bg-[#FF4FA3] font-grotesque text-[72px] font-extrabold text-[#0B1E6B] sm:w-[190px]">
+       {form.companyName?.[0] || 'C'}
+      </div>
+     )}
     </div>
-   </div>
-  ) : (
-    <form onSubmit={handleSubmit} className="bg-white border border-[#3835A4]/10 rounded-2xl p-6 md:p-10 shadow-xl shadow-[#3835A4]/5 space-y-8">
-     
-     {/* Logo Upload Section */}
-     {/* <div className="flex flex-col sm:flex-row items-center gap-8 pb-8 border-b border-[#3835A4]/10">
-      <div className="relative group w-32 h-32 rounded-2xl border-2 border-dashed border-[#3835A4]/30 flex items-center justify-center overflow-hidden bg-[#3835A4]/5 hover:border-[#3835A4] transition-all">
-       {logo ? (
-        <img src={logo} alt="Company Logo" className="w-full h-full object-cover" />
-       ) : (
-        <div className="text-center">
-         <span className="text-2xl block mb-1 opacity-50">🏢</span>
-         <span className="text-[9px] font-bold tracking-widest opacity-50">Logo</span>
+   </section>
+
+   <section>
+    <div className="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-12">
+     {/* Notifications */}
+     {(error || success) && (
+      <div className="mb-6 space-y-2">
+       {error && (
+        <div className="rounded-2xl border-2 border-[#FF4FA3] bg-[#FFEAF4] px-5 py-3 text-sm font-bold text-[#C71E7B]">
+         {error}
         </div>
        )}
-       <label className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer">
-        <span className="text-white text-[10px] font-black tracking-widest bg-[#C6007E] px-3 py-1.5 rounded-lg">
-         {uploading ? 'Uploading...' : 'Change'}
-        </span>
-        <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" disabled={uploading} />
-       </label>
+       {success && (
+        <div className="rounded-2xl border-2 border-[#0B1E6B] bg-white px-5 py-3 text-sm font-bold text-[#0B1E6B]">
+         {success}
+        </div>
+       )}
       </div>
-      <div className="text-center sm:text-left">
-       <h3 className="text-sm font-black text-[#3835A4]">Corporate Branding Asset</h3>
-       <p className="text-xs text-[#3835A4]/50 mt-1">Upload your company logo. Square formats (1:1) work best.</p>
+     )}
+
+     {!options ? (
+      <div className="flex min-h-[400px] w-full items-center justify-center">
+       <div className="flex flex-col items-center gap-5">
+        <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
+        <span className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading profile</span>
+       </div>
       </div>
-     </div> */}
+     ) : (
+      <form onSubmit={handleSubmit} className="space-y-8 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-6 shadow-[0_14px_40px_rgba(11,30,107,0.18)] sm:p-9">
+       {/* Grid Layout for Inputs */}
+       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div>
+         <label htmlFor="companyName" className={labelClass}>Company Name *</label>
+         <input
+          id="companyName"
+          name="companyName"
+          value={form.companyName}
+          onChange={handleChange}
+          required
+          className={inputClass}
+         />
+        </div>
 
-     {/* Grid Layout for Inputs */}
-     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      
-      <div className="space-y-1.5">
-       <label className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 ">Company Name *</label>
-       <input 
-        name="companyName"
-        value={form.companyName}
-        onChange={handleChange}
-        required
-        className="w-full bg-transparent border-b-2 border-[#3835A4]/20 focus:border-[#3835A4] py-3 text-sm font-medium outline-none transition-colors" 
-       />
-      </div>
+        <div>
+         <label htmlFor="contactPerson" className={labelClass}>Contact Person</label>
+         <input
+          id="contactPerson"
+          name="contactPerson"
+          value={form.contactPerson}
+          onChange={handleChange}
+          className={inputClass}
+         />
+        </div>
 
-      <div className="space-y-1.5">
-       <label className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 ">Contact Person</label>
-       <input 
-        name="contactPerson"
-        value={form.contactPerson}
-        onChange={handleChange}
-        className="w-full bg-transparent border-b-2 border-[#3835A4]/20 focus:border-[#3835A4] py-3 text-sm font-medium outline-none transition-colors" 
-       />
-      </div>
+        <div>
+         <label htmlFor="phone" className={labelClass}>Phone Number</label>
+         <input
+          id="phone"
+          name="phone"
+          value={form.phone}
+          onChange={handleChange}
+          type="tel"
+          className={inputClass}
+         />
+        </div>
 
-            <div className="space-y-1.5">
-       <label className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 ">Phone Number</label>
-       <input 
-        name="phone"
-        value={form.phone}
-        onChange={handleChange}
-        type="tel"
-        className="w-full bg-transparent border-b-2 border-[#3835A4]/20 focus:border-[#3835A4] py-3 text-sm font-medium outline-none transition-colors" 
-       />
-      </div>
+        <div>
+         <label htmlFor="whatsappNo" className={labelClass}>WhatsApp Number</label>
+         <input
+          id="whatsappNo"
+          name="whatsappNo"
+          value={form.whatsappNo}
+          onChange={handleChange}
+          className={inputClass}
+          placeholder="+971xxxxxxxxx"
+         />
+        </div>
 
-      <div className="space-y-1.5">
-       <label className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 ">WhatsApp Number</label>
-       <input 
-        name="whatsappNo"
-        value={form.whatsappNo}
-        onChange={handleChange}
-        className="w-full bg-transparent border-b-2 border-[#3835A4]/20 focus:border-[#3835A4] py-3 text-sm font-medium outline-none transition-colors placeholder:text-[#3835A4]/30" 
-        placeholder="+971xxxxxxxxx"
-       />
-      </div>
+        {/* Location Dropdowns */}
+        <div>
+         <label htmlFor="country" className={labelClass}>Country</label>
+         <select
+          id="country"
+          value={countryId}
+          onChange={(e) => { setCountryId(e.target.value); setCityId(''); }} // Reset city when country changes
+          className={selectClass}
+         >
+          <option value="">Select Country...</option>
+          {options?.countries?.map((c: any) => (
+           <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+         </select>
+        </div>
 
-            {/* Location Dropdowns */}
-      <div className="space-y-1.5">
-       <label className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 ">Country</label>
-       <select 
-        value={countryId}
-        onChange={(e) => { setCountryId(e.target.value); setCityId(''); }} // Reset city when country changes
-        className="w-full bg-transparent border-b-2 border-[#3835A4]/20 focus:border-[#3835A4] py-3 text-sm font-medium outline-none cursor-pointer transition-colors"
-       >
-        <option value="">Select Country...</option>
-        {options?.countries?.map((c: any) => (
-         <option key={c.id} value={c.id}>{c.name}</option>
-        ))}
-       </select>
-      </div>
+        <div>
+         <label htmlFor="city" className={labelClass}>City *</label>
+         <select
+          id="city"
+          value={cityId}
+          onChange={(e) => handleLocationChange(e.target.value)}
+          className={selectClass}
+         >
+          <option value="">Select City...</option>
+          {options?.cities
+           ?.filter((c: any) => !countryId || c.countryId === countryId)
+           .map((c: any) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
+           ))}
+         </select>
+        </div>
 
-      <div className="space-y-1.5">
-       <label className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 ">City *</label>
-       <select 
-        value={cityId}
-        onChange={(e) => handleLocationChange(e.target.value)}
-        className="w-full bg-transparent border-b-2 border-[#3835A4]/20 focus:border-[#3835A4] py-3 text-sm font-medium outline-none cursor-pointer transition-colors"
-       >
-        <option value="">Select City...</option>
-        {options?.cities
-         ?.filter((c: any) => !countryId || c.countryId === countryId)
-         .map((c: any) => (
-          <option key={c.id} value={c.id}>{c.name}</option>
-         ))}
-       </select>
-      </div>
+        <div>
+         <label htmlFor="companyType" className={labelClass}>Company Type</label>
+         <select
+          id="companyType"
+          name="companyType"
+          value={form.companyType}
+          onChange={handleChange}
+          className={selectClass}
+         >
+          <option value="">Select Type...</option>
+          {companyTypes.map((type) => (
+           <option key={type} value={type}>{type}</option>
+          ))}
+         </select>
+        </div>
 
-               <div className="space-y-1.5">
-       <label className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 ">Company Type</label>
-       <select 
-        name="companyType"
-        value={form.companyType}
-        onChange={handleChange}
-        className="w-full bg-transparent border-b-2 border-[#3835A4]/20 focus:border-[#3835A4] py-3 text-sm font-medium outline-none cursor-pointer transition-colors"
-       >
-        <option value="">Select Type...</option>
-        {companyTypes.map((type) => (
-         <option key={type} value={type}>{type}</option>
-        ))}
-       </select>
-      </div>      
+        <div>
+         <label htmlFor="website" className={labelClass}>Website</label>
+         <input
+          id="website"
+          type="url"
+          name="website"
+          value={form.website}
+          onChange={handleChange}
+          placeholder="https://"
+          className={inputClass}
+         />
+        </div>
+       </div>
 
-      
+       {/* Full Width Textarea */}
+       <div>
+        <label htmlFor="description" className={labelClass}>Description</label>
+        <textarea
+         id="description"
+         name="description"
+         value={form.description}
+         onChange={handleChange}
+         rows={4}
+         placeholder="Brief overview of your company..."
+         className={`${inputClass} resize-none`}
+        />
+       </div>
 
-      <div className="space-y-1.5">
-       <label className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 ">Website</label>
-       <input 
-        type="url"
-        name="website"
-        value={form.website}
-        onChange={handleChange}
-        placeholder="https://"
-        className="w-full bg-transparent border-b-2 border-[#3835A4]/20 focus:border-[#3835A4] py-3 text-sm font-medium outline-none transition-colors placeholder:text-[#3835A4]/30" 
-       />
-      </div>
-     </div>
+       {/* Trade License Section */}
+       <div className="space-y-6 rounded-[28px] bg-[#FFEAF4] p-6 sm:p-7">
+        <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#C71E7B]">Trade License</div>
 
-     {/* Full Width Textarea */}
-     <div className="space-y-1.5">
-      <label className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 ">Description</label>
-      <textarea 
-       name="description"
-       value={form.description}
-       onChange={handleChange}
-       rows={4}
-       placeholder="Brief overview of your company..."
-       className="w-full bg-[#3835A4]/5 border border-[#3835A4]/10 focus:border-[#3835A4] p-4 rounded-xl text-sm font-medium outline-none transition-colors resize-none placeholder:text-[#3835A4]/30" 
-      />
-     </div>
+        <div>
+         <label htmlFor="tradeLicense" className={labelClass}>License Number / ID</label>
+         <input
+          id="tradeLicense"
+          name="tradeLicense"
+          value={form.tradeLicense}
+          onChange={handleChange}
+          placeholder="e.g., CN-1234567"
+          className={inputClass}
+         />
+        </div>
 
-         {/* Trade License Section */}
-     <div className="bg-[#fdfbf7] border-2 border-[#3835A4] p-6 rounded-2xl space-y-6 shadow-[4px_4px_0px_0px_#3835A4]">
-      <h3 className="text-xs font-black tracking-widest text-[#C6007E] ">Trade License</h3>
-      
-      <div className="space-y-1.5">
-       <label className="block text-[9px] font-extrabold tracking-widest text-[#3835A4]/40 ">License Number / ID</label>
-       <input 
-        name="tradeLicense"
-        value={form.tradeLicense}
-        onChange={handleChange}
-        placeholder="e.g., CN-1234567"
-        className="w-full bg-transparent border-b-2 border-[#3835A4]/20 focus:border-[#3835A4] py-3 text-sm font-medium outline-none transition-colors placeholder:text-[#3835A4]/30" 
-       />
-      </div>
-
-      {/* NEW: File Upload Area */}
-      <div className="border-2 border-dashed border-[#3835A4]/30 rounded-xl p-6 text-center hover:border-[#3835A4] transition-colors relative group">
-              {licenseFile ? (
-        <div className="space-y-3">
-         <div className="inline-flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 text-xs font-bold px-4 py-2 rounded-lg">
-          <span>✅ Document Attached</span>
-         </div>
-         <div className="flex items-center gap-6 justify-center">
-          <a 
-           href={licenseFile} 
-           target="_blank" 
-           rel="noreferrer"
-           className="text-[10px] font-black tracking-widest text-[#3835A4] hover:text-[#C6007E] transition-colors underline underline-offset-4"
-          >
-           Preview Document ↗
-          </a>
-          <label className="cursor-pointer text-[10px] font-black tracking-widest text-[#3835A4]/50 hover:text-[#C6007E] transition-colors">
-           Replace Document
+        {/* File Upload Area */}
+        <div className="group relative rounded-[20px] border-2 border-dashed border-[#0B1E6B]/40 bg-white/60 p-6 text-center transition-colors hover:border-[#FF4FA3]">
+         {licenseFile ? (
+          <div className="space-y-3">
+           <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#0B1E6B] bg-white px-4 py-2 text-xs font-extrabold text-[#0B1E6B]">
+            <Check className="h-4 w-4 text-[#C71E7B]" strokeWidth={2.6} />
+            Document Attached
+           </div>
+           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <a
+             href={licenseFile}
+             target="_blank"
+             rel="noreferrer"
+             className="text-[13px] font-extrabold text-[#C71E7B] underline underline-offset-4 transition-opacity hover:opacity-70"
+            >
+             Preview Document ↗
+            </a>
+            <label className="cursor-pointer text-[13px] font-extrabold text-[#0B1E6B] transition-opacity hover:opacity-70">
+             Replace Document
+             <input type="file" accept=".pdf,image/*" onChange={handleLicenseUpload} className="hidden" disabled={uploading} />
+            </label>
+           </div>
+          </div>
+         ) : (
+          <label className="block cursor-pointer">
+           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FF4FA3] transition-transform group-hover:scale-105">
+            <FileText className="h-6 w-6 text-[#0B1E6B]" strokeWidth={2.2} />
+           </span>
+           <span className="mt-3 block text-[15px] font-bold text-[#4A5588] transition-colors group-hover:text-[#0B1E6B]">
+            {uploading ? 'Uploading...' : 'Click to upload Trade License (PDF/Image)'}
+           </span>
            <input type="file" accept=".pdf,image/*" onChange={handleLicenseUpload} className="hidden" disabled={uploading} />
           </label>
-         </div>
+         )}
         </div>
-       ) : (
-        <label className="cursor-pointer block">
-         <span className="text-2xl block mb-2 opacity-50 group-hover:opacity-100 transition-opacity">📄</span>
-         <span className="text-xs font-bold text-[#3835A4]/50 group-hover:text-[#3835A4] transition-colors">
-          {uploading ? 'Uploading...' : 'Click to upload Trade License (PDF/Image)'}
-         </span>
-         <input type="file" accept=".pdf,image/*" onChange={handleLicenseUpload} className="hidden" disabled={uploading} />
-        </label>
-       )}
-      </div>
-     </div>  {/* Trade License Section */}
-    
+       </div>
 
-     {/* Submit Action */}
-     <button 
-      type="submit" 
-      disabled={loading}
-      className="w-full bg-[#3835A4] hover:bg-[#2a2780] disabled:bg-[#3835A4]/50 text-white font-black text-[12px] tracking-widest py-4 rounded-xl transition-all duration-150 shadow-md shadow-[#3835A4]/20"
-     >
-      {loading ? 'Saving...' : 'Save Profile'}
-     </button>
-
-    </form>
-  )}
-    
-
-    {/* Form Container */}
-   
-   </div>
+       {/* Submit Action */}
+       <button
+        type="submit"
+        disabled={loading}
+        className="w-full cursor-pointer rounded-full bg-[#FF4FA3] py-4 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95 disabled:pointer-events-none disabled:opacity-60"
+       >
+        {loading ? 'Saving...' : 'Save Profile'}
+       </button>
+      </form>
+     )}
+    </div>
+   </section>
   </div>
  );
 };

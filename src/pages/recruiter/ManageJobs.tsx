@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Clapperboard, Inbox } from 'lucide-react';
 import RecruiterGuard from '../../auth/RecruiterGuard';
 import { getMyJobs } from '../../api/job.api';
+
+const selectClass =
+  'w-full cursor-pointer rounded-full border-2 border-[#0B1E6B] bg-white px-4 py-2.5 text-sm font-bold text-[#0B1E6B] outline-none transition-colors focus:border-[#FF4FA3]';
 
 export default function ManageJobs() {
  const navigate = useNavigate();
@@ -51,154 +55,185 @@ export default function ManageJobs() {
 
  if (loading) {
   return (
-   <div className="min-h-screen flex items-center justify-center bg-neutral-50 text-[#3835A4]">
-    <div className="animate-pulse text-xs font-black ">Loading Ledger...</div>
+   <div className="flex min-h-screen w-full items-center justify-center bg-white font-jakarta">
+    <div className="flex flex-col items-center gap-5">
+     <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
+     <span className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading jobs</span>
+    </div>
    </div>
   );
  }
 
  return (
   <RecruiterGuard>
-  <div className="min-h-screen bg-neutral-50 text-[#3835A4] font-sans p-4 md:p-8 lg:p-12">
-   <div className="max-w-6xl mx-auto space-y-8">
-    
-    {/* Header */}
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#3835A4]/10">
-     <div>
-      {/* <span className="text-[9px] font-black text-[#C6007E] block mb-1">Recruiter Console</span> */}
-      <h1 className="text-3xl md:text-4xl font-black">Manage Jobs</h1>
+  <div className="bg-white font-jakarta text-[#0B1E6B]">
+   {/* Hero */}
+   <section className="relative overflow-hidden bg-[#0B1E6B] text-white">
+    <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
+    <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+    <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-start justify-between gap-8 px-[clamp(20px,5.5vw,80px)] pb-[70px] pt-16">
+     <div className="min-w-0 flex-1 basis-[420px]">
+      <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Recruiter</div>
+      <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
+       Manage <span className="text-[#FF4FA3]">Jobs</span>
+      </h1>
+      <p className="mt-4 text-[17px] font-bold leading-[1.6] text-[#FFD1E8]">View and manage your job postings.</p>
      </div>
-     <Link to="/dashboard/recruiter/post-job" className="bg-[#C6007E] text-white px-6 py-3 rounded-xl font-black  text-xs hover:bg-[#a10065] transition-colors whitespace-nowrap">
+     <Link
+      to="/dashboard/recruiter/post-job"
+      className="rounded-full bg-[#FF4FA3] px-6 py-3.5 text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+     >
       + Post New Job
      </Link>
     </div>
+   </section>
 
-    {/* Stats */}
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-     <div className="bg-white border-2 border-[#3835A4]/10 rounded-2xl p-6 shadow-sm flex items-center justify-between">
-      <div>
-       <h3 className="text-[10px] font-extrabold text-[#3835A4]/50 ">Total Jobs Posted</h3>
-       <p className="text-3xl font-black text-[#3835A4]">{totalJobs}</p>
+   <section>
+    <div className="mx-auto max-w-[1440px] space-y-8 px-[clamp(20px,5.5vw,80px)] pb-24 pt-12">
+     {/* Stats */}
+     <div className="grid grid-cols-1 gap-[22px] md:grid-cols-2">
+      <div className="yc-lift flex items-center justify-between rounded-[28px] border-2 border-[#0B1E6B] bg-white p-6">
+       <div>
+        <p className="m-0 text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">Total Jobs Posted</p>
+        <p className="m-0 mt-2 font-grotesque text-[40px] font-extrabold leading-none text-[#0B1E6B]">{totalJobs}</p>
+       </div>
+       <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-[#FF4FA3]">
+        <Clapperboard className="h-7 w-7 text-[#0B1E6B]" strokeWidth={2.2} />
+       </span>
       </div>
-      <div className="text-4xl opacity-20">🎬</div>
-     </div>
-     <div className="bg-white border-2 border-[#3835A4]/10 rounded-2xl p-6 shadow-sm flex items-center justify-between">
-      <div>
-       <h3 className="text-[10px] font-extrabold text-[#3835A4]/50 ">Total Applications</h3>
-       <p className="text-3xl font-black text-[#C6007E]">{totalApplications}</p>
+      <div className="yc-lift flex items-center justify-between rounded-[28px] border-2 border-[#0B1E6B] bg-white p-6">
+       <div>
+        <p className="m-0 text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">Total Applications</p>
+        <p className="m-0 mt-2 font-grotesque text-[40px] font-extrabold leading-none text-[#0B1E6B]">{totalApplications}</p>
+       </div>
+       <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-[#FFEAF4]">
+        <Inbox className="h-7 w-7 text-[#C71E7B]" strokeWidth={2.2} />
+       </span>
       </div>
-      <div className="text-4xl opacity-20">📥</div>
      </div>
-    </div>
 
-    {/* Filters & Sorting */}
-    <div className="flex flex-col sm:flex-row gap-4 bg-white p-4 rounded-xl border border-[#3835A4]/10 shadow-sm">
-     <div className="flex-1 space-y-1">
-      <label className="text-[9px] font-bold  text-[#3835A4]/50">Filter By Status</label>
-      <select 
-       value={filter} 
-       onChange={e => setFilter(e.target.value)}
-       className="w-full bg-[#3835A4]/5 border border-[#3835A4]/10 rounded-lg p-2 text-sm font-bold text-[#3835A4] outline-none cursor-pointer"
-      >
-       <option value="all">All Jobs</option>
-       <option value="active">Active Jobs</option>
-       <option value="inactive">Inactive / Pending Jobs</option>
-       <option value="expired">Expired Jobs</option>
-      </select>
+     {/* Filters & Sorting */}
+     <div className="grid grid-cols-1 gap-4 rounded-[28px] border-2 border-[#0B1E6B] bg-white p-5 sm:grid-cols-2">
+      <div>
+       <label htmlFor="status-filter" className="mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]">Filter By Status</label>
+       <select
+        id="status-filter"
+        value={filter}
+        onChange={e => setFilter(e.target.value)}
+        className={selectClass}
+       >
+        <option value="all">All Jobs</option>
+        <option value="active">Active Jobs</option>
+        <option value="inactive">Inactive / Pending Jobs</option>
+        <option value="expired">Expired Jobs</option>
+       </select>
+      </div>
+      <div>
+       <label htmlFor="sort-by" className="mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]">Sort By</label>
+       <select
+        id="sort-by"
+        value={sort}
+        onChange={e => setSort(e.target.value)}
+        className={selectClass}
+       >
+        <option value="latest">Latest Jobs</option>
+        <option value="oldest">Oldest Jobs</option>
+        <option value="expiring_soon">Expiring Soon</option>
+        <option value="most_applied">Most Applied Jobs</option>
+        <option value="least_applied">Least Applied Jobs</option>
+       </select>
+      </div>
      </div>
-     <div className="flex-1 space-y-1">
-      <label className="text-[9px] font-bold  text-[#3835A4]/50">Sort By</label>
-      <select 
-       value={sort} 
-       onChange={e => setSort(e.target.value)}
-       className="w-full bg-[#3835A4]/5 border border-[#3835A4]/10 rounded-lg p-2 text-sm font-bold text-[#3835A4] outline-none cursor-pointer"
-      >
-       <option value="latest">Latest Jobs</option>
-       <option value="oldest">Oldest Jobs</option>
-       <option value="expiring_soon">Expiring Soon</option>
-       <option value="most_applied">Most Applied Jobs</option>
-       <option value="least_applied">Least Applied Jobs</option>
-      </select>
-     </div>
-    </div>
 
-    {/* Table */}
-    <div className="bg-white border border-[#3835A4]/10 rounded-2xl overflow-hidden shadow-xl shadow-[#3835A4]/5 overflow-x-auto">
-     <table className="w-full text-left border-collapse min-w-[800px]">
-      <thead>
-       <tr className="bg-[#3835A4]/5 border-b border-[#3835A4]/10">
-        <th className="p-4 text-[10px] font-black  text-[#3835A4]/60">Title</th>
-        <th className="p-4 text-[10px] font-black  text-[#3835A4]/60 text-center">Applications</th>
-        <th className="p-4 text-[10px] font-black  text-[#3835A4]/60 text-center">Shortlisted</th>
-        <th className="p-4 text-[10px] font-black  text-[#3835A4]/60 text-center">Selected</th>
-        <th className="p-4 text-[10px] font-black  text-[#3835A4]/60 text-center">Views</th>
-        <th className="p-4 text-[10px] font-black  text-[#3835A4]/60">Created</th>
-        <th className="p-4 text-[10px] font-black  text-[#3835A4]/60">Expired</th>
-        <th className="p-4 text-[10px] font-black  text-[#3835A4]/60">Status</th>
-        <th className="p-4 text-[10px] font-black  text-[#3835A4]/60 text-right">Action</th>
-       </tr>
-      </thead>
-      <tbody className="divide-y divide-[#3835A4]/5">
-       {processedJobs.length === 0 ? (
-        <tr>
-         <td colSpan={9} className="p-8 text-center text-sm font-bold text-[#3835A4]/40">No jobs found matching criteria.</td>
+     {/* Table */}
+     <div className="overflow-x-auto rounded-[28px] border-2 border-[#0B1E6B] bg-white shadow-[0_14px_40px_rgba(11,30,107,0.18)]">
+      <table className="w-full min-w-[860px] text-left">
+       <thead>
+        <tr className="bg-[#FFEAF4] text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">
+         <th className="px-6 py-4">Title</th>
+         <th className="px-6 py-4 text-center">Applications</th>
+         <th className="px-6 py-4 text-center">Shortlisted</th>
+         <th className="px-6 py-4 text-center">Selected</th>
+         <th className="px-6 py-4 text-center">Views</th>
+         <th className="px-6 py-4">Created</th>
+         <th className="px-6 py-4">Expired</th>
+         <th className="px-6 py-4">Status</th>
+         <th className="px-6 py-4 text-right">Action</th>
         </tr>
-       ) : (
-        processedJobs.map((job) => {
-         const isExpired = job.lastDateToApply && new Date(job.lastDateToApply) < new Date();
-         
-         return (
-          <tr key={job.id} className="hover:bg-[#3835A4]/[0.02] transition-colors">
-           <td className="p-4">
-            <div className="font-bold text-[#3835A4] truncate max-w-[200px]">{job.title || 'Untitled'}</div>
-            <div className="text-xs text-[#3835A4]/50">{job._count?.roles || 0} Roles</div>
-           </td>
-           <td className="p-4 text-center">
-            <Link to={`/dashboard/recruiter/jobs/${job.id}/applications`} className="font-bold text-[#C6007E] hover:text-[#3835A4] transition-colors">
-             {job.totalApplications || 0}
-            </Link>
-           </td>
-           <td className="p-4 text-center font-bold text-orange-500">
-            <Link to={`/dashboard/recruiter/jobs/${job.id}/applications?status=SHORTLISTED`} className="hover:text-[#3835A4] transition-colors">
-             {job.shortlistedCount || 0}
-            </Link>
-           </td>
-           <td className="p-4 text-center font-bold text-green-600">
-            <Link to={`/dashboard/recruiter/jobs/${job.id}/applications?status=SELECTED`} className="hover:text-[#3835A4] transition-colors">
-             {job.selectedCount || 0}
-            </Link>
-           </td>
-           <td className="p-4 text-center text-sm text-[#3835A4]/70">{job.views || 0}</td>
-           <td className="p-4 text-xs text-[#3835A4]/70 font-medium whitespace-nowrap">
-            {new Date(job.createdAt).toLocaleDateString()}
-           </td>
-           <td className="p-4 text-xs text-[#3835A4]/70 font-medium whitespace-nowrap">
-            {job.lastDateToApply ? new Date(job.lastDateToApply).toLocaleDateString() : 'N/A'}
-           </td>
-           <td className="p-4">
-            {isExpired ? (
-             <span className="bg-red-50 text-red-600 border border-red-200 px-2 py-1 rounded text-[10px] font-bold ">Expired</span>
-            ) : job.status === 'APPROVED' ? (
-             <span className="bg-green-50 text-green-600 border border-green-200 px-2 py-1 rounded text-[10px] font-bold ">Active</span>
-            ) : job.status === 'PENDING' ? (
-             <span className="bg-orange-50 text-orange-600 border border-orange-200 px-2 py-1 rounded text-[10px] font-bold ">Inactive</span>
-            ) : (
-             <span className="bg-gray-100 text-gray-600 border border-gray-200 px-2 py-1 rounded text-[10px] font-bold ">{job.status}</span>
-            )}
-           </td>
-            <td className="p-4 text-right space-x-3 whitespace-nowrap">
-             <Link to={`/jobs/${job.id}`} className="text-xs font-bold text-[#3835A4] hover:text-[#C6007E] transition-colors">View</Link>
-             <Link to={`/dashboard/recruiter/jobs/${job.id}/edit`} className="text-xs font-bold text-[#3835A4]/50 hover:text-[#3835A4] transition-colors">Edit</Link>
+       </thead>
+       <tbody className="divide-y divide-[#0B1E6B]/10">
+        {processedJobs.length === 0 ? (
+         <tr>
+          <td colSpan={9} className="px-6 py-10 text-center text-[15px] font-bold text-[#4A5588]">No jobs found matching criteria.</td>
+         </tr>
+        ) : (
+         processedJobs.map((job) => {
+          const isExpired = job.lastDateToApply && new Date(job.lastDateToApply) < new Date();
+          
+          return (
+           <tr key={job.id} className="transition-colors hover:bg-[#FFEAF4]/60">
+            <td className="px-6 py-4">
+             <div className="max-w-[220px] truncate font-grotesque text-[17px] font-extrabold text-[#0B1E6B]">{job.title || 'Untitled'}</div>
+             <div className="mt-0.5 text-xs font-bold text-[#4A5588]">{job._count?.roles || 0} Roles</div>
             </td>
-          </tr>
-         );
-        })
-       )}
-      </tbody>
-     </table>
-    </div>
+            <td className="px-6 py-4 text-center">
+             <Link
+              to={`/dashboard/recruiter/jobs/${job.id}/applications`}
+              className="inline-block rounded-full bg-[#FF4FA3] px-3.5 py-1.5 text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+             >
+              {job.totalApplications || 0}
+             </Link>
+            </td>
+            <td className="px-6 py-4 text-center">
+             <Link
+              to={`/dashboard/recruiter/jobs/${job.id}/applications?status=SHORTLISTED`}
+              className="inline-block rounded-full border-2 border-[#0B1E6B] bg-white px-3.5 py-1 text-sm font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
+             >
+              {job.shortlistedCount || 0}
+             </Link>
+            </td>
+            <td className="px-6 py-4 text-center">
+             <Link
+              to={`/dashboard/recruiter/jobs/${job.id}/applications?status=SELECTED`}
+              className="inline-block rounded-full bg-[#0B1E6B] px-3.5 py-1.5 text-sm font-extrabold text-white transition hover:opacity-90"
+             >
+              {job.selectedCount || 0}
+             </Link>
+            </td>
+            <td className="px-6 py-4 text-center text-[15px] font-bold text-[#4A5588]">{job.views || 0}</td>
+            <td className="whitespace-nowrap px-6 py-4 text-sm font-bold text-[#4A5588]">
+             {new Date(job.createdAt).toLocaleDateString()}
+            </td>
+            <td className="whitespace-nowrap px-6 py-4 text-sm font-bold text-[#4A5588]">
+             {job.lastDateToApply ? new Date(job.lastDateToApply).toLocaleDateString() : 'N/A'}
+            </td>
+            <td className="px-6 py-4">
+             {isExpired ? (
+              <span className="inline-block rounded-full border-2 border-[#5B6285] bg-[#E7E8EF] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.5px] text-[#5B6285]">Expired</span>
+             ) : job.status === 'APPROVED' ? (
+              <span className="inline-block rounded-full border-2 border-[#0B1E6B] bg-[#FF4FA3] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.5px] text-[#0B1E6B]">Active</span>
+             ) : job.status === 'PENDING' ? (
+              <span className="inline-block rounded-full border-2 border-[#0B1E6B] bg-white px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.5px] text-[#0B1E6B]">Inactive</span>
+             ) : (
+              <span className="inline-block rounded-full border-2 border-[#5B6285] bg-[#E7E8EF] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.5px] text-[#5B6285]">{job.status}</span>
+             )}
+            </td>
+             <td className="whitespace-nowrap px-6 py-4">
+              <div className="flex items-center justify-end gap-4">
+               <Link to={`/jobs/${job.id}`} className="text-sm font-extrabold text-[#C71E7B] transition-colors hover:text-[#0B1E6B]">View</Link>
+               <Link to={`/dashboard/recruiter/jobs/${job.id}/edit`} className="text-sm font-extrabold text-[#4A5588] transition-colors hover:text-[#0B1E6B]">Edit</Link>
+              </div>
+             </td>
+           </tr>
+          );
+         })
+        )}
+       </tbody>
+      </table>
+     </div>
 
-   </div>
+    </div>
+   </section>
   </div>
   </RecruiterGuard>
  );
