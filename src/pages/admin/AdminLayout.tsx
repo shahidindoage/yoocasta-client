@@ -276,7 +276,7 @@ const AdminLayout = () => {
 
       {/* Page Content */}
       <main className="flex-1">
-        <div className={pathname === '/admin' ? '' : 'p-6'}>
+        <div className={pathname === '/admin' || pathname.startsWith('/admin/talents') || pathname.startsWith('/admin/companies') || pathname.startsWith('/admin/sub-admins') || pathname.startsWith('/admin/talents') || pathname.startsWith('/admin/jobs') ? '' : 'p-6'}>
           <Outlet />
         </div>
       </main>

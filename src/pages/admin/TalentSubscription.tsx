@@ -6,6 +6,20 @@ import { ArrowLeft, User, Pencil, X } from 'lucide-react';
 
 const R2_PROFILE_URL = 'https://pub-9a6daccdd56649a4bb690162026e4c5d.r2.dev/profile/';
 
+const inputClass =
+  'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
+const thClass =
+  'whitespace-nowrap px-4 py-3 text-left text-[12px] font-extrabold uppercase tracking-[1px] text-white';
+const tdClass = 'px-4 py-3.5 text-sm font-bold text-[#4A5588]';
+
+const statusPill = (status: string) => {
+  const s = (status || '').toUpperCase();
+  if (s === 'ACTIVE') return 'border-[#0B1E6B] bg-[#FF4FA3] text-[#0B1E6B]';
+  if (s === 'CANCELLED') return 'border-[#5B6285] bg-[#E7E8EF] text-[#5B6285]';
+  return 'border-[#C71E7B] bg-[#FFEAF4] text-[#C71E7B]';
+};
+
 interface Profile {
   name: string;
   email: string;
@@ -119,164 +133,178 @@ const TalentSubscription = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64 text-sm font-bold text-stone-400">
-        Loading...
+      <div className="flex min-h-[320px] w-full items-center justify-center bg-white font-jakarta">
+        <div className="flex flex-col items-center gap-5">
+          <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
+          <span className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading subscription</span>
+        </div>
       </div>
     );
   }
 
   return (
-    <div>
-      <div className="flex items-center gap-3 mb-6">
-        <Link
-          to="/admin/talents"
-          className="flex items-center gap-1 text-xs font-bold text-stone-400 hover:text-[#3835A4] transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Talents
-        </Link>
-      </div>
+    <div className="bg-white font-jakarta text-[#0B1E6B]">
+      {/* Hero band */}
+      <section className="border-b-2 border-[#0B1E6B] bg-[#FFEAF4]">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-[clamp(16px,3vw,48px)] py-[26px]">
+          <div className="min-w-0">
+            <Link
+              to="/admin/talents"
+              className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#C71E7B] transition-opacity hover:opacity-70"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={2.4} />
+              Back to talents
+            </Link>
+            <h1 className="mt-2 font-grotesque text-[clamp(32px,4vw,48px)] font-extrabold leading-none tracking-[-1.5px] text-[#0B1E6B]">
+              Subscription
+            </h1>
+            <div className="mt-1.5 flex items-center gap-2 text-[15px] text-[#4A5588]">
+              {profile?.name}
+              {profile?.location ? ` · ${profile.location}` : ''}
+            </div>
+          </div>
+          {subscription && (
+            <span
+              className={`inline-flex items-center rounded-full border-2 px-4 py-2 text-[13px] font-extrabold uppercase tracking-[0.5px] ${statusPill(subscription.status)}`}
+            >
+              {subscription.status === 'ACTIVE' ? 'Active subscription' : `${subscription.status} subscription`}
+            </span>
+          )}
+        </div>
+      </section>
 
-      <div className="flex gap-6">
-        {/* Left - Profile Details */}
-        <div className="w-72 shrink-0">
-          <div className="bg-white border border-stone-200 p-6 text-center">
+      <section>
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-start gap-6 px-[clamp(16px,3vw,48px)] pb-10 pt-7">
+          {/* Profile card */}
+          <div className="w-full flex-none rounded-[24px] border-2 border-[#0B1E6B] bg-white p-6 text-center sm:w-72">
             {profile?.image ? (
               <img
                 src={R2_PROFILE_URL + profile.image}
                 alt={profile?.name}
-                className="w-24 h-24 object-cover mx-auto mb-4"
+                className="mx-auto mb-4 h-24 w-24 rounded-[20px] border-2 border-[#0B1E6B] object-cover"
               />
             ) : (
-              <div className="w-24 h-24 bg-stone-100 flex items-center justify-center mx-auto mb-4">
-                <User className="w-10 h-10 text-stone-400" />
+              <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-[20px] bg-[#FFEAF4]">
+                <User className="h-10 w-10 text-[#C71E7B]" />
               </div>
             )}
-            <h3 className="text-base font-bold text-stone-800">{profile?.name}</h3>
-            <p className="text-xs text-stone-400 mt-0.5">{profile?.location}</p>
-          </div>
-        </div>
-
-        {/* Right - Details */}
-        <div className="flex-1 min-w-0 space-y-6">
-          {/* Active Subscriptions */}
-          <div className="bg-white border border-stone-200">
-            <div className="px-4 py-3 border-b border-stone-200 bg-stone-50">
-              <h3 className="text-sm font-bold text-stone-700">Active Subscription</h3>
-            </div>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-stone-200 bg-stone-50">
-                  <th className="text-left px-4 py-2.5 text-[10px] font-bold text-stone-500 uppercase border-r border-stone-100">Sl No</th>
-                  <th className="text-left px-4 py-2.5 text-[10px] font-bold text-stone-500 uppercase border-r border-stone-100">Plan</th>
-                  <th className="text-left px-4 py-2.5 text-[10px] font-bold text-stone-500 uppercase border-r border-stone-100">Activated Date</th>
-                  <th className="text-left px-4 py-2.5 text-[10px] font-bold text-stone-500 uppercase border-r border-stone-100">Expire On</th>
-                  <th className="text-left px-4 py-2.5 text-[10px] font-bold text-stone-500 uppercase border-r border-stone-100">Duration</th>
-                  <th className="text-left px-4 py-2.5 text-[10px] font-bold text-stone-500 uppercase border-r border-stone-100">Status</th>
-                  <th className="text-center px-4 py-2.5 text-[10px] font-bold text-stone-500 uppercase">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {subscription ? (
-                  <tr className="border-b border-stone-100">
-                    <td className="px-4 py-3 text-stone-400 border-r border-stone-100">1</td>
-                    <td className="px-4 py-3 font-medium text-stone-800 border-r border-stone-100">{subscription.planName}</td>
-                    <td className="px-4 py-3 text-stone-500 border-r border-stone-100">
-                      {new Date(subscription.activatedDate).toLocaleDateString('en-IN')}
-                    </td>
-                    <td className="px-4 py-3 text-stone-500 border-r border-stone-100">
-                      {subscription.expiresAt
-                        ? new Date(subscription.expiresAt).toLocaleDateString('en-IN')
-                        : 'Lifetime'}
-                    </td>
-                    <td className="px-4 py-3 text-stone-500 border-r border-stone-100">{subscription.duration}</td>
-                    <td className="px-4 py-3">
-                      <span className={`text-[10px] font-bold ${
-                        subscription.status === 'ACTIVE' ? 'text-green-600' : 'text-red-500'
-                      }`}>
-                        {subscription.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <button onClick={openEdit}
-                        className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-blue-500 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer">
-                        <Pencil className="w-3.5 h-3.5" /> Edit
-                      </button>
-                    </td>
-                  </tr>
-                ) : (
-                  <tr>
-                    <td colSpan={7} className="text-center py-8 text-xs text-stone-400">
-                      No active subscription
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+            <h3 className="m-0 font-grotesque text-[20px] font-extrabold text-[#0B1E6B]">{profile?.name}</h3>
+            <p className="m-0 mt-1 text-sm font-bold text-[#4A5588]">{profile?.location}</p>
           </div>
 
-          {/* Payment Transaction History */}
-          <div className="bg-white border border-stone-200">
-            <div className="px-4 py-3 border-b border-stone-200 bg-stone-50">
-              <h3 className="text-sm font-bold text-stone-700">Payment Transaction History</h3>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-stone-200 bg-stone-50">
-                    {['No.', 'Order Id', 'Date', 'Package', 'Duration', 'Cost', 'Ref Id'].map((h) => (
-                      <th key={h} className="text-left px-4 py-2.5 text-[10px] font-bold text-stone-500 uppercase border-r border-stone-100 last:border-r-0 whitespace-nowrap">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {paymentHistory.length > 0 ? (
-                    paymentHistory.map((p) => (
-                      <tr key={p.orderId} className="border-b border-stone-100 hover:bg-stone-50">
-                        <td className="px-4 py-3 text-stone-400 border-r border-stone-100">{p.no}</td>
-                        <td className="px-4 py-3 text-stone-600 font-medium border-r border-stone-100">{p.orderId}</td>
-                        <td className="px-4 py-3 text-stone-500 border-r border-stone-100 whitespace-nowrap">
-                          {new Date(p.date).toLocaleDateString('en-IN')}
-                        </td>
-                        <td className="px-4 py-3 text-stone-500 border-r border-stone-100">{p.packageName}</td>
-                        <td className="px-4 py-3 text-stone-500 border-r border-stone-100">{p.duration}</td>
-                        <td className="px-4 py-3 text-stone-500 border-r border-stone-100">{p.cost} AED</td>
-                        <td className="px-4 py-3 text-stone-400 text-[11px]">{p.refId}</td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={7} className="text-center py-8 text-xs text-stone-400">
-                        No payment history
-                      </td>
+          {/* Right - Details */}
+          <div className="min-w-0 flex-1 space-y-7">
+            {/* Active Subscription */}
+            <div>
+              <h2 className="mb-3 font-grotesque text-[24px] font-extrabold text-[#0B1E6B]">Active subscription</h2>
+              <div className="overflow-hidden overflow-x-auto rounded-[20px] border-2 border-[#0B1E6B]">
+                <table className="w-full min-w-[640px] border-collapse text-sm">
+                  <thead>
+                    <tr className="bg-[#0B1E6B]">
+                      {['Sl no', 'Plan', 'Activated date', 'Expire on', 'Duration', 'Status', 'Action'].map((h) => (
+                        <th key={h} className={thClass}>{h}</th>
+                      ))}
                     </tr>
-                  )}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {subscription ? (
+                      <tr className="border-t border-[#0B1E6B]/15">
+                        <td className={tdClass}>1</td>
+                        <td className="px-4 py-3.5 text-sm font-extrabold text-[#0B1E6B]">{subscription.planName}</td>
+                        <td className={tdClass}>{new Date(subscription.activatedDate).toLocaleDateString('en-IN')}</td>
+                        <td className={tdClass}>
+                          {subscription.expiresAt
+                            ? new Date(subscription.expiresAt).toLocaleDateString('en-IN')
+                            : 'Lifetime'}
+                        </td>
+                        <td className={tdClass}>{subscription.duration}</td>
+                        <td className="px-4 py-3.5">
+                          <span className={`inline-block rounded-full px-3.5 py-1.5 text-[12px] font-extrabold uppercase ${subscription.status === 'ACTIVE' ? 'bg-[#0B1E6B] text-white' : 'bg-[#E7E8EF] text-[#5B6285]'}`}>
+                            {subscription.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <button
+                            onClick={openEdit}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border-2 border-[#0B1E6B] bg-white px-3.5 py-1.5 text-[12px] font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
+                          >
+                            <Pencil className="h-3.5 w-3.5 text-[#C71E7B]" strokeWidth={2.4} /> Edit
+                          </button>
+                        </td>
+                      </tr>
+                    ) : (
+                      <tr>
+                        <td colSpan={7} className="px-4 py-10 text-center text-sm font-bold text-[#4A5588]">
+                          No active subscription
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Payment Transaction History */}
+            <div>
+              <h2 className="mb-3 font-grotesque text-[24px] font-extrabold text-[#0B1E6B]">Payment transaction history</h2>
+              <div className="overflow-hidden overflow-x-auto rounded-[20px] border-2 border-[#0B1E6B]">
+                <table className="w-full min-w-[640px] border-collapse text-sm">
+                  <thead>
+                    <tr className="bg-[#0B1E6B]">
+                      {['No.', 'Order ID', 'Date', 'Package', 'Duration', 'Cost', 'Ref ID'].map((h) => (
+                        <th key={h} className={thClass}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {paymentHistory.length > 0 ? (
+                      paymentHistory.map((p, idx) => (
+                        <tr key={p.orderId} className={`border-t border-[#0B1E6B]/15 ${idx % 2 === 1 ? 'bg-[#FFEAF4]/40' : ''}`}>
+                          <td className={tdClass}>{p.no}</td>
+                          <td className="px-4 py-3.5 text-sm font-extrabold text-[#0B1E6B]">{p.orderId}</td>
+                          <td className={`${tdClass} whitespace-nowrap`}>{new Date(p.date).toLocaleDateString('en-IN')}</td>
+                          <td className={tdClass}>{p.packageName}</td>
+                          <td className={tdClass}>{p.duration}</td>
+                          <td className={tdClass}>{p.cost} AED</td>
+                          <td className="px-4 py-3.5 text-xs font-bold text-[#4A5588]">{p.refId}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={7} className="px-4 py-10 text-center text-sm font-bold text-[#4A5588]">
+                          No payment history
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Edit Subscription Modal */}
       {editOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={(e) => { if (e.target === e.currentTarget) closeEdit(); }}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-black text-[#3835A4]">Edit Subscription</h3>
-              <button onClick={closeEdit} className="text-stone-400 hover:text-stone-600 text-xl leading-none cursor-pointer"><X /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(6,18,74,0.8)] p-5" onClick={(e) => { if (e.target === e.currentTarget) closeEdit(); }}>
+          <div role="dialog" aria-modal="true" aria-label="Edit Subscription" className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-[32px] border-2 border-[#0B1E6B] bg-white p-6 shadow-2xl sm:p-[30px]">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">Subscription</div>
+                <h3 className="mt-1 font-grotesque text-[26px] font-extrabold leading-[1.15] text-[#0B1E6B]">Edit Subscription</h3>
+              </div>
+              <button onClick={closeEdit} aria-label="Close" className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#0B1E6B] bg-white text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]">
+                <X className="h-5 w-5" />
+              </button>
             </div>
 
-            {saveError && <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-xs font-bold">{saveError}</div>}
-            {saveSuccess && <div className="p-3 bg-green-50 border border-green-200 text-green-600 text-xs font-bold">{saveSuccess}</div>}
+            {saveError && <div className="mt-4 rounded-2xl border-2 border-[#FF4FA3] bg-[#FFEAF4] px-5 py-3 text-sm font-bold text-[#C71E7B]">{saveError}</div>}
+            {saveSuccess && <div className="mt-4 rounded-2xl border-2 border-[#0B1E6B] bg-white px-5 py-3 text-sm font-bold text-[#0B1E6B]">{saveSuccess}</div>}
 
-            <form onSubmit={handleSave} className="space-y-5">
+            <form onSubmit={handleSave} className="mt-5 space-y-5">
               <div>
-                <label className="block text-[10px] font-bold text-stone-500 uppercase mb-2">Plan *</label>
-                <select value={editPlanId} onChange={(e) => setEditPlanId(e.target.value)}
-                  className="w-full bg-transparent border-b-2 border-stone-200 py-3 text-sm outline-none focus:border-[#3835A4]">
+                <label htmlFor="es-plan" className={labelClass}>Plan *</label>
+                <select id="es-plan" value={editPlanId} onChange={(e) => setEditPlanId(e.target.value)} className={`${inputClass} cursor-pointer`}>
                   <option value="">Select a plan</option>
                   {plans.map((p) => (
                     <option key={p.id} value={p.id}>{p.name}</option>
@@ -284,31 +312,27 @@ const TalentSubscription = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-stone-500 uppercase mb-2">Status</label>
-                <select value={editStatus} onChange={(e) => setEditStatus(e.target.value)}
-                  className="w-full bg-transparent border-b-2 border-stone-200 py-3 text-sm outline-none focus:border-[#3835A4]">
+                <label htmlFor="es-status" className={labelClass}>Status</label>
+                <select id="es-status" value={editStatus} onChange={(e) => setEditStatus(e.target.value)} className={`${inputClass} cursor-pointer`}>
                   <option value="ACTIVE">ACTIVE</option>
                   <option value="EXPIRED">EXPIRED</option>
                   <option value="CANCELLED">CANCELLED</option>
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-stone-500 uppercase mb-2">Activated On</label>
-                <input type="date" value={editActivatedAt} onChange={(e) => setEditActivatedAt(e.target.value)}
-                  className="w-full bg-transparent border-b-2 border-stone-200 py-3 text-sm outline-none focus:border-[#3835A4]" />
+                <label htmlFor="es-activated" className={labelClass}>Activated On</label>
+                <input id="es-activated" type="date" value={editActivatedAt} onChange={(e) => setEditActivatedAt(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-stone-500 uppercase mb-2">Expire On</label>
-                <input type="date" value={editExpiresAt} onChange={(e) => setEditExpiresAt(e.target.value)}
-                  className="w-full bg-transparent border-b-2 border-stone-200 py-3 text-sm outline-none focus:border-[#3835A4]" />
-                <p className="text-[10px] text-stone-400 mt-1">Leave empty for Lifetime / no expiry</p>
+                <label htmlFor="es-expires" className={labelClass}>Expire On</label>
+                <input id="es-expires" type="date" value={editExpiresAt} onChange={(e) => setEditExpiresAt(e.target.value)} className={inputClass} />
+                <p className="mt-1.5 text-xs font-bold text-[#4A5588]">Leave empty for Lifetime / no expiry</p>
               </div>
-              <div className="flex justify-end gap-3">
-                <button type="button" onClick={closeEdit}
-                  className="text-stone-500 font-bold hover:text-stone-700 transition-colors text-xs uppercase tracking-widest cursor-pointer">Cancel</button>
-                <button type="submit" disabled={saving}
-                  className="bg-[#C6007E] text-white px-8 py-3 font-black uppercase tracking-widest hover:bg-[#a10065] transition-colors text-xs disabled:opacity-50 cursor-pointer">
-                  {saving ? 'Saving...' : 'Update Subscription'}</button>
+              <div className="flex items-center justify-end gap-3">
+                <button type="button" onClick={closeEdit} className="cursor-pointer px-3 py-2 text-sm font-extrabold text-[#4A5588] transition-colors hover:text-[#0B1E6B]">Cancel</button>
+                <button type="submit" disabled={saving} className="cursor-pointer rounded-full bg-[#FF4FA3] px-7 py-3 text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95 disabled:pointer-events-none disabled:opacity-50">
+                  {saving ? 'Saving...' : 'Update Subscription'}
+                </button>
               </div>
             </form>
           </div>

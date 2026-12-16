@@ -4,11 +4,11 @@ import { getAdminJobApplications, updateAdminApplicationStatus } from '../../api
 import { ArrowLeft, Briefcase, Search } from 'lucide-react';
 
 const STATUS_STYLES: Record<string, string> = {
-  APPLIED: 'bg-stone-100 text-stone-600 border-stone-200',
-  UNDER_REVIEW: 'bg-amber-50 text-amber-700 border-amber-200',
-  SHORTLISTED: 'bg-blue-50 text-blue-700 border-blue-200',
-  SELECTED: 'bg-green-50 text-green-700 border-green-200',
-  REJECTED: 'bg-red-50 text-red-700 border-red-200',
+  APPLIED: 'border-[#FF4FA3] bg-[#FFEAF4] text-[#C71E7B]',
+  UNDER_REVIEW: 'border-[#0B1E6B] bg-white text-[#0B1E6B]',
+  SHORTLISTED: 'border-[#0B1E6B] bg-[#FF4FA3] text-[#0B1E6B]',
+  SELECTED: 'border-[#0B1E6B] bg-[#0B1E6B] text-white',
+  REJECTED: 'border-[#5B6285] bg-[#E7E8EF] text-[#5B6285]',
 };
 
 const STATUS_OPTIONS = ['APPLIED', 'UNDER_REVIEW', 'SHORTLISTED', 'SELECTED', 'REJECTED'];
@@ -64,108 +64,144 @@ const AdminJobApplications = () => {
   });
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <Link to="/admin/jobs" className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-400 hover:text-[#3835A4] transition-colors">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Manage Jobs
-        </Link>
-        <div className="flex items-center justify-between mt-3 flex-wrap gap-4">
-          <div>
-            <h1 className="text-2xl font-black text-[#3835A4]">{data?.jobTitle || 'Job Applications'}</h1>
-            <p className="text-xs text-stone-500 mt-1">{data?.total ?? 0} talent{data?.total !== 1 ? 's' : ''} applied</p>
+    <div className="bg-white font-jakarta text-[#0B1E6B]">
+      {/* Hero band */}
+      <section className="border-b-2 border-[#0B1E6B] bg-[#FFEAF4]">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-4 px-[clamp(16px,3vw,48px)] py-[26px]">
+          <div className="min-w-0">
+            <Link
+              to="/admin/jobs"
+              className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#C71E7B] transition-opacity hover:opacity-70"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={2.4} />
+              Back to jobs
+            </Link>
+            <h1 className="mt-2 font-grotesque text-[clamp(32px,4vw,48px)] font-extrabold leading-none tracking-[-1.5px] text-[#0B1E6B] [overflow-wrap:anywhere]">
+              Applications
+            </h1>
+            <div className="mt-1.5 text-[15px] text-[#4A5588]">
+              {data?.jobTitle || 'Job applications'} · {data?.total ?? 0} talent{data?.total !== 1 ? 's' : ''} applied
+            </div>
           </div>
-          {msg && <p className="text-xs font-bold text-green-600 bg-green-50 px-3 py-1.5 rounded-lg">{msg}</p>}
+          {msg && (
+            <span
+              className={`rounded-full border-2 px-4 py-2 text-[13px] font-extrabold ${
+                msg === 'Status updated'
+                  ? 'border-[#0B1E6B] bg-[#FF4FA3] text-[#0B1E6B]'
+                  : 'border-[#C71E7B] bg-[#FFEAF4] text-[#C71E7B]'
+              }`}
+            >
+              {msg}
+            </span>
+          )}
         </div>
-      </div>
+      </section>
 
-      {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="w-10 h-10 border-4 border-[#3835A4] border-t-[#C6007E] rounded-full animate-spin" />
+      <section>
+        <div className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,48px)] pb-10 pt-7">
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-20">
+              <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
+              <span className="mt-5 text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading applications</span>
+            </div>
+          ) : error ? (
+            <div className="rounded-[24px] border-2 border-[#FF4FA3] bg-[#FFEAF4] px-6 py-10 text-center">
+              <p className="m-0 text-sm font-bold text-[#C71E7B]">{error}</p>
+            </div>
+          ) : data?.applications?.length === 0 ? (
+            <div className="rounded-[24px] bg-[#FFEAF4] px-6 py-12 text-center">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FF4FA3]">
+                <Briefcase className="h-7 w-7 text-[#0B1E6B]" strokeWidth={2.2} />
+              </span>
+              <p className="m-0 mt-5 font-grotesque text-[24px] font-extrabold leading-tight text-[#0B1E6B]">No applications yet for this job</p>
+            </div>
+          ) : (
+            <div className="overflow-hidden rounded-[24px] border-2 border-[#0B1E6B] bg-white">
+              <div className="flex items-center gap-3 border-b-2 border-[#0B1E6B] bg-white px-5 py-3.5">
+                <Search className="h-4 w-4 shrink-0 text-[#0B1E6B]" strokeWidth={2.2} />
+                <input
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder="Search by talent, email or role..."
+                  aria-label="Search applications"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-[#0B1E6B] outline-none placeholder:text-[#4A5588]/60"
+                />
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="bg-[#0B1E6B] text-white">
+                      <th className="px-4 py-3.5 text-[12px] font-extrabold uppercase tracking-[1px]">#</th>
+                      <th className="px-4 py-3.5 text-[12px] font-extrabold uppercase tracking-[1px]">Talent</th>
+                      <th className="px-4 py-3.5 text-[12px] font-extrabold uppercase tracking-[1px]">Email</th>
+                      <th className="px-4 py-3.5 text-[12px] font-extrabold uppercase tracking-[1px]">Role Applied</th>
+                      <th className="px-4 py-3.5 text-[12px] font-extrabold uppercase tracking-[1px]">Applied On</th>
+                      <th className="px-4 py-3.5 text-center text-[12px] font-extrabold uppercase tracking-[1px]">Status</th>
+                      <th className="px-4 py-3.5 text-center text-[12px] font-extrabold uppercase tracking-[1px]">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filtered.map((a: any, idx: number) => (
+                      <tr key={a.id} className={`border-t border-[#0B1E6B]/15 text-[#0B1E6B] ${idx % 2 === 1 ? 'bg-[#FFEAF4]/40' : ''}`}>
+                        <td className="px-4 py-3.5 text-[#4A5588]">{idx + 1}</td>
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={a.talent?.image || 'https://via.placeholder.com/80x80?text=No+Photo'}
+                              alt={a.talent?.firstName}
+                              className="h-9 w-9 rounded-xl border-2 border-[#0B1E6B] bg-[#FFEAF4] object-cover"
+                              referrerPolicy="no-referrer"
+                            />
+                            <div className="min-w-0">
+                              <p className="m-0 text-sm font-extrabold text-[#0B1E6B]">
+                                {a.talent?.firstName} {a.talent?.lastName || ''}
+                              </p>
+                              <p className="m-0 text-[11px] font-bold text-[#C71E7B]">@{a.talent?.username}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5 text-[#4A5588]">{a.talent?.email}</td>
+                        <td className="px-4 py-3.5 font-bold text-[#0B1E6B]">{a.roleTitle}</td>
+                        <td className="whitespace-nowrap px-4 py-3.5 text-[#4A5588]">
+                          {new Date(a.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        </td>
+                        <td className="px-4 py-3.5 text-center">
+                          <select
+                            value={a.status}
+                            disabled={updatingId === a.id}
+                            onChange={(e) => handleStatusChange(a.id, e.target.value)}
+                            aria-label={`Status for ${a.talent?.firstName || 'talent'}`}
+                            className={`cursor-pointer rounded-full border-2 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.5px] outline-none transition-opacity disabled:opacity-50 ${STATUS_STYLES[a.status] || STATUS_STYLES.APPLIED}`}
+                          >
+                            {STATUS_OPTIONS.map(s => (
+                              <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="px-4 py-3.5 text-center">
+                          <Link
+                            to={`/talent/${a.talent?.username}`}
+                            className="inline-block rounded-full border-2 border-[#0B1E6B] bg-white px-3.5 py-1.5 text-[12px] font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
+                          >
+                            View profile
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                    {filtered.length === 0 && (
+                      <tr>
+                        <td colSpan={7} className="px-4 py-12 text-center text-sm font-bold text-[#4A5588]">
+                          No applications match your search
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
-      ) : error ? (
-        <div className="text-center py-20">
-          <p className="text-sm font-bold text-red-500">{error}</p>
-        </div>
-      ) : data?.applications?.length === 0 ? (
-        <div className="text-center py-20 space-y-3">
-          <span className="text-5xl block">📭</span>
-          <p className="text-sm font-medium text-stone-500">No applications yet for this job</p>
-        </div>
-      ) : (
-        <div className="bg-white rounded-2xl border border-stone-100 shadow-sm overflow-hidden">
-          <div className="flex items-center gap-2 px-4 py-3 border-b border-stone-100">
-            <Search className="h-4 w-4 text-stone-400" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search by talent, email or role..."
-              className="flex-1 text-sm outline-none placeholder:text-stone-300"
-            />
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead>
-                <tr className="bg-stone-50 text-[10px] font-black uppercase tracking-wider text-stone-500">
-                  <th className="px-4 py-3">#</th>
-                  <th className="px-4 py-3">Talent</th>
-                  <th className="px-4 py-3">Email</th>
-                  <th className="px-4 py-3">Role Applied</th>
-                  <th className="px-4 py-3">Applied On</th>
-                  <th className="px-4 py-3 text-center">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-50">
-                {filtered.map((a: any, idx: number) => (
-                  <tr key={a.id} className="hover:bg-stone-50/50 transition-colors">
-                    <td className="px-4 py-3 text-stone-400 text-sm">{idx + 1}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={a.talent?.image || 'https://via.placeholder.com/80x80?text=No+Photo'}
-                          alt={a.talent?.firstName}
-                          className="w-9 h-9 rounded-xl object-cover bg-stone-100"
-                          referrerPolicy="no-referrer"
-                        />
-                        <div>
-                          <p className="text-sm font-bold text-[#3835A4]">
-                            {a.talent?.firstName} {a.talent?.lastName || ''}
-                          </p>
-                          <p className="text-[10px] text-stone-400">@{a.talent?.username}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-stone-500">{a.talent?.email}</td>
-                    <td className="px-4 py-3 text-sm text-stone-600">{a.roleTitle}</td>
-                    <td className="px-4 py-3 text-sm text-stone-500 whitespace-nowrap">
-                      {new Date(a.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <select
-                        value={a.status}
-                        disabled={updatingId === a.id}
-                        onChange={(e) => handleStatusChange(a.id, e.target.value)}
-                        className={`text-[10px] font-black uppercase tracking-wider border rounded-lg px-3 py-2 outline-none cursor-pointer disabled:opacity-50 ${STATUS_STYLES[a.status] || STATUS_STYLES.APPLIED}`}
-                      >
-                        {STATUS_OPTIONS.map(s => (
-                          <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
-                        ))}
-                      </select>
-                    </td>
-                  </tr>
-                ))}
-                {filtered.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="text-center py-12 text-stone-400 text-sm font-bold">
-                      No applications match your search
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      </section>
     </div>
   );
 };
