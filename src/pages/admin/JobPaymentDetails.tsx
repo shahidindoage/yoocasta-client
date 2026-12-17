@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getJobPaymentDetails } from '../../api/admin.api';
-import { ArrowLeft, DollarSign } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 const LABEL_MAP: Record<string, string> = {
   per_hour: 'Per Hour',
@@ -39,7 +39,7 @@ const getPaymentFields = (type: string, p: any): PaymentField[] => {
     case 'per_hour':
       return [
         { label: 'Hours / Day', value: p.hourPerDay },
-        { label: 'Budget / Hour (AED)', value: p.hourBudgetPerHour },
+        { label: 'Budget / Hour', value: p.hourBudgetPerHour },
         { label: 'No of Days', value: p.hourNoOfDays },
         { label: 'Commission', value: p.hourCommission },
         { label: 'Talent Budget', value: p.hourTalentBudget },
@@ -62,7 +62,7 @@ const getPaymentFields = (type: string, p: any): PaymentField[] => {
       return [
         { label: 'No of Weeks', value: p.weekNoOfWeek },
         { label: 'Days / Week', value: p.weekDaysPerWeek },
-        { label: 'Budget / Week (AED)', value: p.weekBudgetPerWeek },
+        { label: 'Budget / Week', value: p.weekBudgetPerWeek },
         { label: 'Commission', value: p.weekCommission },
         { label: 'Talent Budget', value: p.weekTalentBudget },
         { label: 'Profit', value: p.weekProfit },
@@ -71,7 +71,7 @@ const getPaymentFields = (type: string, p: any): PaymentField[] => {
       return [
         { label: 'No of Months', value: p.monthNoOfMonth },
         { label: 'Days / Month', value: p.monthDayPerMonth },
-        { label: 'Budget / Month (AED)', value: p.monthBudgetPerMonth },
+        { label: 'Budget / Month', value: p.monthBudgetPerMonth },
         { label: 'Commission', value: p.monthCommission },
         { label: 'Talent Budget', value: p.monthTalentBudget },
         { label: 'Profit', value: p.monthProfit },
@@ -90,6 +90,14 @@ const getPaymentFields = (type: string, p: any): PaymentField[] => {
   }
 };
 
+const isCurrencyField = (label: string) =>
+  /budget|talent|commission|profit|total/i.test(label) && !/no of|hours|days/i.test(label);
+
+const formatValue = (field: PaymentField) => {
+  if (field.value == null || field.value === '') return '—';
+  return isCurrencyField(field.label) ? `AED ${field.value}` : field.value;
+};
+
 const JobPaymentDetails = () => {
   const { id } = useParams<{ id: string }>();
   const [data, setData] = useState<any>(null);
@@ -106,7 +114,7 @@ const JobPaymentDetails = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-[320px] w-full items-center justify-center bg-white font-jakarta">
+      <div className="-mx-6 -mb-6 flex min-h-[320px] w-full items-center justify-center bg-white font-jakarta">
         <div className="flex flex-col items-center gap-5">
           <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
           <span className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading payment details</span>
@@ -117,7 +125,7 @@ const JobPaymentDetails = () => {
 
   if (!data) {
     return (
-      <div className="flex min-h-[320px] w-full items-center justify-center bg-white px-5 font-jakarta">
+      <div className="-mx-6 -mb-6 flex min-h-[320px] w-full items-center justify-center bg-white px-5 font-jakarta">
         <div className="w-full max-w-md rounded-[24px] border-2 border-[#0B1E6B] bg-[#FFEAF4] px-6 py-10 text-center">
           <p className="m-0 text-sm font-bold text-[#0B1E6B]">Job not found</p>
         </div>
@@ -128,8 +136,7 @@ const JobPaymentDetails = () => {
   const hasPaymentRoles = data.roles?.some((r: any) => r.payment);
 
   return (
-    <div className="bg-white font-jakarta text-[#0B1E6B]">
-      {/* Hero band */}
+    <div className="-mx-6 -mb-6 bg-white font-jakarta text-[#0B1E6B]">
       <section className="border-b-2 border-[#0B1E6B] bg-[#FFEAF4]">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-4 px-[clamp(16px,3vw,48px)] py-[26px]">
           <div className="min-w-0">
@@ -148,15 +155,6 @@ const JobPaymentDetails = () => {
               {data.company?.companyName ? ` · ${data.company.companyName}` : ''}
             </div>
           </div>
-          <span
-            className={`rounded-full border-2 px-4 py-2 text-[13px] font-extrabold uppercase tracking-[0.5px] ${
-              data.paymentInfo === 'paid'
-                ? 'border-[#0B1E6B] bg-[#FF4FA3] text-[#0B1E6B]'
-                : 'border-[#0B1E6B] bg-white text-[#0B1E6B]'
-            }`}
-          >
-            Payment: {data.paymentInfo === 'paid' ? 'Paid' : 'Unpaid'}
-          </span>
         </div>
       </section>
 
@@ -167,33 +165,38 @@ const JobPaymentDetails = () => {
               <p className="m-0 text-sm font-bold text-[#4A5588]">No payment details found for this job.</p>
             </div>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-9">
               {data.roles?.map((role: any) => {
                 const fields = getPaymentFields(role.paymentType, role.payment);
                 if (fields.length === 0) return null;
 
                 return (
-                  <div key={role.id} className="overflow-hidden rounded-[24px] border-2 border-[#0B1E6B] bg-white">
-                    <div className="flex flex-wrap items-center gap-3 bg-[#0B1E6B] px-5 py-3.5">
-                      <DollarSign className="h-4 w-4 shrink-0 text-[#FF4FA3]" strokeWidth={2.4} />
-                      <h3 className="m-0 font-grotesque text-[17px] font-extrabold text-white">{role.title}</h3>
-                      <span className="ml-auto rounded-full bg-[#FF4FA3] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.5px] text-[#0B1E6B]">
+                  <div key={role.id}>
+                    <div className="mb-[18px] flex flex-wrap items-center gap-3">
+                      <h2 className="font-grotesque text-[24px] font-extrabold leading-tight">{role.title}</h2>
+                      <span
+                        className={`rounded-full px-3.5 py-[5px] text-xs font-extrabold uppercase tracking-[0.5px] ${
+                          data.paymentInfo === 'paid'
+                            ? 'bg-[#0B1E6B] text-white'
+                            : 'border-2 border-[#0B1E6B] bg-white text-[#0B1E6B]'
+                        }`}
+                      >
+                        Payment: {data.paymentInfo === 'paid' ? 'Paid' : 'Unpaid'}
+                      </span>
+                      <span className="rounded-full bg-[#FFEAF4] px-3.5 py-[5px] text-xs font-extrabold uppercase tracking-[0.5px] text-[#C71E7B]">
                         {LABEL_MAP[role.paymentType] || role.paymentType}
                       </span>
                     </div>
-                    <div className="p-4 sm:p-5">
-                      <table className="w-full text-sm">
-                        <tbody>
-                          {fields.map((f, i) =>
-                            f.value != null ? (
-                              <tr key={f.label} className={`border-t border-[#0B1E6B]/15 first:border-t-0 ${i % 2 === 1 ? 'bg-[#FFEAF4]/40' : ''}`}>
-                                <td className="w-48 py-2.5 pr-4 text-[12px] font-extrabold uppercase tracking-[0.8px] text-[#4A5588]">{f.label}</td>
-                                <td className="py-2.5 text-[15px] font-extrabold text-[#0B1E6B]">{f.value} AED</td>
-                              </tr>
-                            ) : null,
-                          )}
-                        </tbody>
-                      </table>
+
+                    <div className="flex flex-wrap gap-4">
+                      {fields.filter((f) => f.value != null && f.value !== '').map((f) => (
+                        <div key={f.label} className="min-w-[180px] flex-[1_1_200px] rounded-[24px] border-2 border-[#0B1E6B] bg-white p-[22px]">
+                          <div className="text-xs font-extrabold uppercase tracking-[1px] text-[#C71E7B]">{f.label}</div>
+                          <div className="mt-1.5 font-grotesque text-[34px] font-extrabold leading-none [overflow-wrap:anywhere]">
+                            {formatValue(f)}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 );

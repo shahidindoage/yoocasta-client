@@ -27,7 +27,10 @@ const INITIAL_ROLE = {
 
 const EXP_OPTIONS = ['Any', 'Amature', 'Intermediate', 'Experienced', 'Professional'];
 
-// ─── Dropdown Multi-Select Checkbox Component ──────────────────────────
+const fieldClass = 'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
+const pillClass = 'inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-xs font-extrabold transition-colors';
+
 function MultiSelectDropdown({
  label,
  field,
@@ -49,7 +52,6 @@ function MultiSelectDropdown({
  const [query, setQuery] = useState('');
  const ref = useRef<HTMLDivElement>(null);
 
- // Close on outside click
  useEffect(() => {
   const handler = (e: MouseEvent) => {
    if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
@@ -73,60 +75,53 @@ function MultiSelectDropdown({
 
  return (
   <div className="space-y-1.5" ref={ref}>
-   <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">
-    {label}
-   </label>
+   <label className={labelClass}>{label}</label>
    <div className="relative">
-    {/* Trigger */}
     <button
      type="button"
      onClick={() => setOpen(v => !v)}
-     className="w-full flex items-center justify-between bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm text-left outline-none cursor-pointer hover:border-[#3835A4] transition-colors"
+     className={`${fieldClass} flex items-center justify-between text-left`}
     >
-     <span className={values.length === 0 && !isAny ? 'text-[#3835A4]/40' : 'text-[#3835A4]'}>
+     <span className={values.length === 0 && !isAny ? 'text-[#4A5588]/60' : ''}>
       {displayText}
      </span>
      <svg
-      className={`w-4 h-4 text-[#3835A4]/50 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+      className={`h-4 w-4 text-[#0B1E6B] transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
       fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
      >
       <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
      </svg>
     </button>
 
-    {/* Dropdown Panel */}
     {open && (
-     <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-white border border-[#3835A4]/20 rounded-xl shadow-xl overflow-hidden">
-      {/* Search */}
-      <div className="sticky top-0 z-10 bg-white px-3 py-2 border-b border-[#3835A4]/10">
+     <div className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-[18px] border-2 border-[#0B1E6B] bg-white shadow-[0_18px_40px_rgba(11,30,107,0.25)]">
+      <div className="sticky top-0 z-10 border-b border-[#0B1E6B]/15 bg-white px-3 py-2">
        <input
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={`Search ${label.toLowerCase()}...`}
-        className="w-full bg-[#3835A4]/5 border border-[#3835A4]/10 rounded-lg px-3 py-1.5 text-sm text-[#3835A4] outline-none focus:border-[#3835A4]"
+        className="w-full rounded-[10px] border-2 border-[#0B1E6B]/20 bg-[#FFEAF4] px-3 py-1.5 text-sm text-[#0B1E6B] outline-none focus:border-[#FF4FA3]"
        />
       </div>
-      <div className="max-h-52 overflow-y-auto divide-y divide-[#3835A4]/5">
-       {/* Any option */}
-       <label className="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-[#C6007E]/5 transition-colors">
+      <div className="max-h-52 divide-y divide-[#0B1E6B]/10 overflow-y-auto">
+       <label className="flex cursor-pointer items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[#FFEAF4]">
         <input
          type="checkbox"
          checked={isAny}
          onChange={() => onToggle(field, 'any')}
-         className="accent-[#C6007E] w-4 h-4 flex-shrink-0"
+         className="h-4 w-4 flex-shrink-0 accent-[#FF4FA3]"
         />
-        <span className="text-sm font-bold text-[#C6007E]">{anyLabel}</span>
+        <span className="text-sm font-extrabold text-[#C71E7B]">{anyLabel}</span>
        </label>
-       {/* Individual items */}
        {filteredItems.length === 0 && !isAny && (
-        <p className="px-4 py-3 text-xs text-[#3835A4]/40">No options found</p>
+        <p className="px-4 py-3 text-xs text-[#4A5588]">No options found</p>
        )}
        {filteredItems.map(item => (
         <label
          key={item.id}
-         className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors ${
-          isAny ? 'opacity-40 pointer-events-none' : 'hover:bg-[#3835A4]/5'
+         className={`flex cursor-pointer items-center gap-3 px-4 py-2.5 transition-colors ${
+          isAny ? 'pointer-events-none opacity-40' : 'hover:bg-[#FFEAF4]'
          }`}
         >
          <input
@@ -134,21 +129,20 @@ function MultiSelectDropdown({
           checked={values.includes(item.id)}
           onChange={() => onToggle(field, item.id)}
           disabled={isAny}
-          className="accent-[#3835A4] w-4 h-4 flex-shrink-0"
+          className="h-4 w-4 flex-shrink-0 accent-[#FF4FA3]"
          />
-         <span className="text-sm text-[#3835A4]">{item.name}</span>
+         <span className="text-sm text-[#0B1E6B]">{item.name}</span>
         </label>
        ))}
       </div>
-      {/* Footer: summary + done */}
-      <div className="border-t border-[#3835A4]/10 px-4 py-2 flex items-center justify-between bg-[#3835A4]/3">
-       <span className="text-[10px] text-[#3835A4]/50">
+      <div className="flex items-center justify-between border-t border-[#0B1E6B]/15 bg-[#FFEAF4] px-4 py-2">
+       <span className="text-xs text-[#4A5588]">
         {isAny ? anyLabel : values.length > 0 ? `${values.length} selected` : 'None selected'}
        </span>
        <button
         type="button"
         onClick={() => setOpen(false)}
-        className="text-[10px] font-bold text-[#C6007E] hover:underline"
+        className="text-xs font-extrabold text-[#C71E7B] hover:underline"
        >
         Done ✓
        </button>
@@ -160,7 +154,6 @@ function MultiSelectDropdown({
  );
 }
 
-// ─── Main Component ────────────────────────────────────────────────────
 export default function RolesStep({ roles, setRoles, jobPaymentInfo, options, onBack, onSubmit, submitting, submitLabel = 'Finish & Post Job' }: any) {
  const [form, setForm] = useState<typeof INITIAL_ROLE>({ ...INITIAL_ROLE });
  const [editingIndex, setEditingIndex] = useState<number | null>(null);
@@ -226,70 +219,67 @@ export default function RolesStep({ roles, setRoles, jobPaymentInfo, options, on
  const ageOptions = Array.from({ length: 100 }, (_, i) => i + 1);
 
  return (
-  <div className="space-y-8 animate-fadeIn">
-   <div className="border-b border-[#3835A4]/10 pb-4 flex justify-between items-center">
-    <h2 className="text-xl font-black text-[#C6007E]">Step 2: Roles Configuration</h2>
-    <button type="button" onClick={onBack} className="text-[#3835A4] text-sm font-bold">&larr; Back to Job Info</button>
+  <div className="space-y-6">
+   <div className="flex flex-wrap items-center justify-between gap-3">
+    <h3 className="font-grotesque text-[22px] font-extrabold">Roles configuration</h3>
+    <button type="button" onClick={onBack} className="text-sm font-extrabold text-[#C71E7B] hover:underline">&larr; Back to Job Info</button>
    </div>
 
-   {/* Role List */}
    {roles.length > 0 && (
-    <div className="space-y-4 mb-8">
-     <h3 className="font-bold text-[#3835A4]">Added Roles</h3>
+    <div className="space-y-3">
+     <h4 className="font-grotesque text-[20px] font-extrabold">Added roles</h4>
      {roles.map((r: any, i: number) => (
-      <div key={i} className="bg-[#3835A4]/5 p-4 rounded-xl border border-[#3835A4]/20 flex justify-between items-center">
-       <div>
-        <h4 className="font-black text-[#C6007E] ">{r.title}</h4>
-        <p className="text-xs text-[#3835A4]/70">{r.noOfCast} Casts • Gender: {r.gender} • Ages: {r.ageMin}–{r.ageMax}</p>
+      <div key={i} className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border-2 border-[#0B1E6B] bg-[#FFEAF4] px-[22px] py-[18px]">
+       <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF4FA3] font-extrabold">{i + 1}</span>
+        <div>
+         <h4 className="font-grotesque text-lg font-extrabold">{r.title}</h4>
+         <p className="text-xs text-[#4A5588]">{r.noOfCast} Casts • Gender: {r.gender} • Ages: {r.ageMin}–{r.ageMax}</p>
+        </div>
        </div>
-       <div className="flex gap-4">
-        <button type="button" onClick={() => editRole(i)} className="text-sm font-bold text-[#3835A4] hover:underline">Edit</button>
-        <button type="button" onClick={() => removeRole(i)} className="text-sm font-bold text-red-500 hover:underline">Remove</button>
+       <div className="flex flex-wrap gap-1.5">
+        <button type="button" onClick={() => editRole(i)} className={`${pillClass} border-[#0B1E6B] bg-white text-[#0B1E6B] hover:bg-[#FFEAF4]`}>Edit</button>
+        <button type="button" onClick={() => removeRole(i)} className={`${pillClass} border-[#C71E7B] bg-white text-[#C71E7B] hover:bg-[#FFEAF4]`}>Remove</button>
        </div>
       </div>
      ))}
     </div>
    )}
 
-   {/* Add/Edit Role Form */}
    {showForm ? (
-    <div className="bg-white border-2 border-[#3835A4]/10 p-6 rounded-2xl shadow-sm space-y-6">
-     <h3 className="font-black text-[#3835A4]">{editingIndex !== null ? 'Edit Role' : 'Add New Role'}</h3>
+    <div className="space-y-5 rounded-[28px] bg-[#FFEAF4] p-6 sm:px-7 sm:py-[26px]">
+     <h3 className="font-grotesque text-[22px] font-extrabold">{editingIndex !== null ? 'Edit role' : 'Add new role'}</h3>
 
-     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-      {/* Role Title */}
+     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div className="space-y-1.5 md:col-span-2">
-       <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Role Title *</label>
-       <input name="title" value={form.title} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none focus:border-[#3835A4]" />
+       <label className={labelClass}>Role Title *</label>
+       <input name="title" value={form.title} onChange={handleChange} className={fieldClass} placeholder="e.g. Co-Actor" />
       </div>
 
-      {/* Description */}
       <div className="space-y-1.5 md:col-span-2">
-       <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Description *</label>
-       <HtmlEditor value={form.description} onChange={(html) => handleChange({ target: { name: 'description', value: html } } as any)} />
+       <label className={labelClass}>Description *</label>
+       <div className="overflow-hidden rounded-[14px] border-2 border-[#0B1E6B] bg-white">
+        <HtmlEditor value={form.description} onChange={(html) => handleChange({ target: { name: 'description', value: html } } as any)} />
+       </div>
       </div>
 
-      {/* Role Usage */}
       <div className="space-y-1.5 md:col-span-2">
-       <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Role Usage *</label>
-       <input name="usage" value={form.usage} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none focus:border-[#3835A4]" />
+       <label className={labelClass}>Role Usage *</label>
+       <input name="usage" value={form.usage} onChange={handleChange} className={fieldClass} />
       </div>
 
-      {/* Experience */}
       <div className="space-y-1.5 md:col-span-2">
-       <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Experience *</label>
-       <div className="flex flex-wrap gap-4 mt-2">
+       <label className={labelClass}>Experience *</label>
+       <div className="mt-2 flex flex-wrap gap-2.5">
         {EXP_OPTIONS.map(exp => (
-         <label key={exp} className="flex items-center gap-2 text-sm text-[#3835A4] cursor-pointer">
-          <input type="checkbox" checked={form.experience.includes(exp)} onChange={() => handleMultiSelect('experience', exp)} className="accent-[#C6007E]" />
+         <label key={exp} className="flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#0B1E6B] bg-white px-4 py-2 text-sm font-bold">
+          <input type="checkbox" checked={form.experience.includes(exp)} onChange={() => handleMultiSelect('experience', exp)} className="accent-[#FF4FA3]" />
           {exp}
          </label>
         ))}
        </div>
       </div>
 
-      {/* Ethnicity */}
       <MultiSelectDropdown
        label="Ethnicity *"
        field="ethnicityIds"
@@ -300,7 +290,6 @@ export default function RolesStep({ roles, setRoles, jobPaymentInfo, options, on
        placeholder="Select ethnicity..."
       />
 
-      {/* Nationality */}
       <MultiSelectDropdown
        label="Nationality *"
        field="nationalityIds"
@@ -311,7 +300,6 @@ export default function RolesStep({ roles, setRoles, jobPaymentInfo, options, on
        placeholder="Select nationality..."
       />
 
-      {/* Language */}
       <MultiSelectDropdown
        label="Language *"
        field="languageIds"
@@ -322,7 +310,6 @@ export default function RolesStep({ roles, setRoles, jobPaymentInfo, options, on
        placeholder="Select language..."
       />
 
-      {/* Dialects */}
       <MultiSelectDropdown
        label="Dialects"
        field="dialectIds"
@@ -333,16 +320,14 @@ export default function RolesStep({ roles, setRoles, jobPaymentInfo, options, on
        placeholder="Select dialect..."
       />
 
-      {/* No of Casts */}
       <div className="space-y-1.5">
-       <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">No of Casts *</label>
-       <input type="number" name="noOfCast" value={form.noOfCast} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none focus:border-[#3835A4]" />
+       <label className={labelClass}>No of Casts *</label>
+       <input type="number" name="noOfCast" value={form.noOfCast} onChange={handleChange} className={fieldClass} />
       </div>
 
-      {/* Gender */}
       <div className="space-y-1.5">
-       <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Gender *</label>
-       <select name="gender" value={form.gender} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none cursor-pointer">
+       <label className={labelClass}>Gender *</label>
+       <select name="gender" value={form.gender} onChange={handleChange} className={`${fieldClass} cursor-pointer`}>
         <option value="">Select...</option>
         <option value="male">Male</option>
         <option value="female">Female</option>
@@ -350,26 +335,23 @@ export default function RolesStep({ roles, setRoles, jobPaymentInfo, options, on
        </select>
       </div>
 
-      {/* Age From */}
       <div className="space-y-1.5">
-       <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Age From *</label>
-       <select name="ageMin" value={form.ageMin} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none cursor-pointer">
+       <label className={labelClass}>Age From *</label>
+       <select name="ageMin" value={form.ageMin} onChange={handleChange} className={`${fieldClass} cursor-pointer`}>
         {ageOptions.map(val => <option key={val} value={val.toString()}>{val}</option>)}
        </select>
       </div>
 
-      {/* Age To */}
       <div className="space-y-1.5">
-       <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Age To *</label>
-       <select name="ageMax" value={form.ageMax} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none cursor-pointer">
+       <label className={labelClass}>Age To *</label>
+       <select name="ageMax" value={form.ageMax} onChange={handleChange} className={`${fieldClass} cursor-pointer`}>
         {ageOptions.map(val => <option key={val} value={val.toString()}>{val}</option>)}
        </select>
       </div>
 
-      {/* Location from where talent can apply */}
       <div className="space-y-2 md:col-span-2">
-       <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Location from where Talent can Apply *</label>
-       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <label className={labelClass}>Location from where Talent can Apply *</label>
+       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <MultiSelectDropdown
          label="Country"
          field="locationCountryIds"
@@ -395,91 +377,92 @@ export default function RolesStep({ roles, setRoles, jobPaymentInfo, options, on
        </div>
       </div>
 
-      {/* Post Questions */}
-      <div className="space-y-4 md:col-span-2 border-t border-[#3835A4]/10 pt-6">
-       <h4 className="font-bold text-[#3835A4]">Post Questions (Optional)</h4>
-       <input name="question1" value={form.question1} onChange={handleChange} placeholder="Question 1" className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-2 text-sm outline-none focus:border-[#3835A4]" />
-       <input name="question2" value={form.question2} onChange={handleChange} placeholder="Question 2" className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-2 text-sm outline-none focus:border-[#3835A4]" />
-       <input name="question3" value={form.question3} onChange={handleChange} placeholder="Question 3" className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-2 text-sm outline-none focus:border-[#3835A4]" />
+      <div className="space-y-3 border-t border-[#0B1E6B]/15 pt-5 md:col-span-2">
+       <h4 className="font-grotesque text-lg font-extrabold">Post questions (optional)</h4>
+       <input name="question1" value={form.question1} onChange={handleChange} placeholder="Question 1" className={fieldClass} />
+       <input name="question2" value={form.question2} onChange={handleChange} placeholder="Question 2" className={fieldClass} />
+       <input name="question3" value={form.question3} onChange={handleChange} placeholder="Question 3" className={fieldClass} />
       </div>
 
-      {/* Video Requirements */}
-      <div className="space-y-2 md:col-span-2">
-       <label className="flex items-center gap-2 text-sm text-[#3835A4] cursor-pointer">
-        <input type="checkbox" name="requiredProfileVideo" checked={form.requiredProfileVideo} onChange={handleChange} className="accent-[#C6007E]" />
-        Required to Upload Acting Video
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:col-span-2">
+       <label className="flex cursor-pointer items-center gap-2.5 rounded-[14px] border-2 border-[#0B1E6B] bg-white px-3.5 py-2.5 text-sm font-semibold">
+        <input type="checkbox" name="requiredProfileVideo" checked={form.requiredProfileVideo} onChange={handleChange} className="h-[18px] w-[18px] accent-[#0B1E6B]" />
+        Required to upload acting video
        </label>
-       <label className="flex items-center gap-2 text-sm text-[#3835A4] cursor-pointer">
-        <input type="checkbox" name="requiredCastingVideo" checked={form.requiredCastingVideo} onChange={handleChange} className="accent-[#C6007E]" />
-        Required to Upload Casting Video
+       <label className="flex cursor-pointer items-center gap-2.5 rounded-[14px] border-2 border-[#0B1E6B] bg-white px-3.5 py-2.5 text-sm font-semibold">
+        <input type="checkbox" name="requiredCastingVideo" checked={form.requiredCastingVideo} onChange={handleChange} className="h-[18px] w-[18px] accent-[#0B1E6B]" />
+        Required to upload casting video
        </label>
       </div>
 
-      {/* Payment Section — Only if Paid */}
       {jobPaymentInfo === 'paid' && (
-       <div className="space-y-4 md:col-span-2 border-t border-[#3835A4]/10 pt-6 bg-green-50/50 -mx-6 px-6 pb-6 rounded-b-2xl">
-        <label className="block text-[10px] font-extrabold text-[#3835A4]/50 mt-6">Payment Type *</label>
-        <select name="paymentType" value={form.paymentType} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none cursor-pointer">
-         <option value="">Select Payment Type...</option>
-         <option value="per_hour">Per Hour</option>
-         <option value="per_day">Per Day</option>
-         <option value="per_week">Per Week</option>
-         <option value="per_month">Per Month</option>
-         <option value="package">Package</option>
-        </select>
+       <div className="space-y-4 rounded-[22px] border-2 border-[#0B1E6B] bg-white p-5 md:col-span-2">
+        <h4 className="font-grotesque text-lg font-extrabold">Payment</h4>
+
+        <div>
+         <label className={labelClass}>Payment Type *</label>
+         <select name="paymentType" value={form.paymentType} onChange={handleChange} className={`${fieldClass} cursor-pointer`}>
+          <option value="">Select Payment Type...</option>
+          <option value="per_hour">Per Hour</option>
+          <option value="per_day">Per Day</option>
+          <option value="per_week">Per Week</option>
+          <option value="per_month">Per Month</option>
+          <option value="package">Package</option>
+         </select>
+        </div>
 
         {form.paymentType === 'per_hour' && (
-         <div className="grid grid-cols-3 gap-4">
-          <input type="number" name="hoursPerDay" placeholder="No of Hours/Day" value={form.paymentDetails?.hoursPerDay ?? ''} onChange={handlePaymentChange} className="border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
-          <input type="number" name="budgetPerHour" placeholder="Budget/Hour (AED)" value={form.paymentDetails?.budgetPerHour ?? ''} onChange={handlePaymentChange} className="border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
-          <input type="number" name="noOfDays" placeholder="No of Days" value={form.paymentDetails?.noOfDays ?? ''} onChange={handlePaymentChange} className="border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
+         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <input type="number" name="hoursPerDay" placeholder="No of Hours/Day" value={form.paymentDetails?.hoursPerDay ?? ''} onChange={handlePaymentChange} className={fieldClass} />
+          <input type="number" name="budgetPerHour" placeholder="Budget/Hour (AED)" value={form.paymentDetails?.budgetPerHour ?? ''} onChange={handlePaymentChange} className={fieldClass} />
+          <input type="number" name="noOfDays" placeholder="No of Days" value={form.paymentDetails?.noOfDays ?? ''} onChange={handlePaymentChange} className={fieldClass} />
          </div>
         )}
 
         {form.paymentType === 'per_day' && (
          <div className="space-y-4">
-          <p className="text-xs text-[#C6007E] font-bold">The talent budget will be the total of half day and full day budget. Enter accordingly!</p>
-          <div className="grid grid-cols-2 gap-4 border-l-2 border-[#3835A4]/20 pl-4">
+          <p className="text-xs font-bold text-[#C71E7B]">The talent budget will be the total of half day and full day budget. Enter accordingly!</p>
+          <div className="grid grid-cols-1 gap-4 border-l-2 border-[#0B1E6B]/20 pl-4 sm:grid-cols-2">
            <div className="space-y-2">
-            <label className="text-xs font-bold text-[#3835A4]">No of Days</label>
-            <input type="number" name="fullDay" placeholder="Full Day" value={form.paymentDetails?.fullDay ?? ''} onChange={handlePaymentChange} className="w-full border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
-            <input type="number" name="halfDay" placeholder="Half Day" value={form.paymentDetails?.halfDay ?? ''} onChange={handlePaymentChange} className="w-full border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
+            <label className="text-xs font-extrabold text-[#0B1E6B]">No of Days</label>
+            <input type="number" name="fullDay" placeholder="Full Day" value={form.paymentDetails?.fullDay ?? ''} onChange={handlePaymentChange} className={fieldClass} />
+            <input type="number" name="halfDay" placeholder="Half Day" value={form.paymentDetails?.halfDay ?? ''} onChange={handlePaymentChange} className={fieldClass} />
            </div>
            <div className="space-y-2">
-            <label className="text-xs font-bold text-[#3835A4]">Budget (AED)</label>
-            <input type="number" name="budgetFullDay" placeholder="Full Day Budget" value={form.paymentDetails?.budgetFullDay ?? ''} onChange={handlePaymentChange} className="w-full border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
-            <input type="number" name="budgetHalfDay" placeholder="Half Day Budget" value={form.paymentDetails?.budgetHalfDay ?? ''} onChange={handlePaymentChange} className="w-full border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
+            <label className="text-xs font-extrabold text-[#0B1E6B]">Budget (AED)</label>
+            <input type="number" name="budgetFullDay" placeholder="Full Day Budget" value={form.paymentDetails?.budgetFullDay ?? ''} onChange={handlePaymentChange} className={fieldClass} />
+            <input type="number" name="budgetHalfDay" placeholder="Half Day Budget" value={form.paymentDetails?.budgetHalfDay ?? ''} onChange={handlePaymentChange} className={fieldClass} />
            </div>
           </div>
          </div>
         )}
 
         {form.paymentType === 'per_week' && (
-         <div className="grid grid-cols-3 gap-4">
-          <input type="number" name="noOfWeek" placeholder="No of Week" value={form.paymentDetails?.noOfWeek ?? ''} onChange={handlePaymentChange} className="border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
-          <input type="number" name="daysPerWeek" placeholder="No of Day/Week" value={form.paymentDetails?.daysPerWeek ?? ''} onChange={handlePaymentChange} className="border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
-          <input type="number" name="budgetPerWeek" placeholder="Budget/Week (AED)" value={form.paymentDetails?.budgetPerWeek ?? ''} onChange={handlePaymentChange} className="border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
+         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <input type="number" name="noOfWeek" placeholder="No of Week" value={form.paymentDetails?.noOfWeek ?? ''} onChange={handlePaymentChange} className={fieldClass} />
+          <input type="number" name="daysPerWeek" placeholder="No of Day/Week" value={form.paymentDetails?.daysPerWeek ?? ''} onChange={handlePaymentChange} className={fieldClass} />
+          <input type="number" name="budgetPerWeek" placeholder="Budget/Week (AED)" value={form.paymentDetails?.budgetPerWeek ?? ''} onChange={handlePaymentChange} className={fieldClass} />
          </div>
         )}
 
         {form.paymentType === 'per_month' && (
-         <div className="grid grid-cols-3 gap-4">
-          <input type="number" name="noOfMonth" placeholder="No of Months" value={form.paymentDetails?.noOfMonth ?? ''} onChange={handlePaymentChange} className="border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
-          <input type="number" name="daysPerMonth" placeholder="No of Days/Month" value={form.paymentDetails?.daysPerMonth ?? ''} onChange={handlePaymentChange} className="border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
-          <input type="number" name="budgetPerMonth" placeholder="Budget/Month (AED)" value={form.paymentDetails?.budgetPerMonth ?? ''} onChange={handlePaymentChange} className="border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
+         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <input type="number" name="noOfMonth" placeholder="No of Months" value={form.paymentDetails?.noOfMonth ?? ''} onChange={handlePaymentChange} className={fieldClass} />
+          <input type="number" name="daysPerMonth" placeholder="No of Days/Month" value={form.paymentDetails?.daysPerMonth ?? ''} onChange={handlePaymentChange} className={fieldClass} />
+          <input type="number" name="budgetPerMonth" placeholder="Budget/Month (AED)" value={form.paymentDetails?.budgetPerMonth ?? ''} onChange={handlePaymentChange} className={fieldClass} />
          </div>
         )}
 
         {form.paymentType === 'package' && (
-         <div className="grid grid-cols-2 gap-4 border-l-2 border-[#3835A4]/20 pl-4">
+         <div className="grid grid-cols-1 gap-4 border-l-2 border-[#0B1E6B]/20 pl-4 sm:grid-cols-2">
           <div className="space-y-2">
-           <label className="text-xs font-bold text-[#3835A4]">Total no of days</label>
-           <input type="number" name="fullDay" placeholder="Full Day" value={form.paymentDetails?.fullDay ?? ''} onChange={handlePaymentChange} className="w-full border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
-           <input type="number" name="halfDay" placeholder="Half Day" value={form.paymentDetails?.halfDay ?? ''} onChange={handlePaymentChange} className="w-full border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
+           <label className="text-xs font-extrabold text-[#0B1E6B]">Total no of days</label>
+           <input type="number" name="fullDay" placeholder="Full Day" value={form.paymentDetails?.fullDay ?? ''} onChange={handlePaymentChange} className={fieldClass} />
+           <input type="number" name="halfDay" placeholder="Half Day" value={form.paymentDetails?.halfDay ?? ''} onChange={handlePaymentChange} className={fieldClass} />
           </div>
           <div className="space-y-2">
-           <label className="text-xs font-bold text-[#3835A4]">Talent Total Budget (AED)</label>
-           <input type="number" name="totalBudget" placeholder="Total Budget" value={form.paymentDetails?.totalBudget ?? ''} onChange={handlePaymentChange} className="w-full border-b-2 border-[#3835A4]/20 py-2 text-sm bg-transparent outline-none" />
+           <label className="text-xs font-extrabold text-[#0B1E6B]">Talent Total Budget (AED)</label>
+           <input type="number" name="totalBudget" placeholder="Total Budget" value={form.paymentDetails?.totalBudget ?? ''} onChange={handlePaymentChange} className={fieldClass} />
           </div>
          </div>
         )}
@@ -487,26 +470,25 @@ export default function RolesStep({ roles, setRoles, jobPaymentInfo, options, on
       )}
      </div>
 
-     <div className="flex justify-end pt-4">
-      <button type="button" onClick={handleSaveRole} className="bg-[#3835A4] text-white px-6 py-2 rounded-xl text-xs font-bold  hover:bg-[#2a2780]">
-       Save Role
+     <div className="flex justify-end pt-2">
+      <button type="button" onClick={handleSaveRole} className="rounded-full border-2 border-[#0B1E6B] bg-white px-6 py-3 text-sm font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]">
+       Save role
       </button>
      </div>
     </div>
    ) : (
-    <button type="button" onClick={() => setShowForm(true)} className="w-full py-4 border-2 border-dashed border-[#3835A4]/30 rounded-xl text-[#3835A4] font-bold hover:bg-[#3835A4]/5 transition-colors">
-     + Add Another Role
+    <button type="button" onClick={() => setShowForm(true)} className="flex w-full items-center justify-center gap-2 rounded-[22px] border-[3px] border-dashed border-[#0B1E6B]/40 bg-[#FFEAF4] px-5 py-5 text-sm font-extrabold text-[#0B1E6B] transition-colors hover:border-[#FF4FA3]">
+     + Add another role
     </button>
    )}
 
-   {/* Final Submit */}
-   <div className="flex justify-between pt-8 border-t border-[#3835A4]/10">
-    <div className="text-xs text-[#3835A4]/50 italic">Jobs require admin approval after posting.</div>
+   <div className="flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-[#0B1E6B] py-3 pl-6 pr-3 text-white sm:rounded-full sm:pl-[28px]">
+    <span className="text-sm font-semibold text-white/80">Jobs require admin approval after posting</span>
     <button
      type="button"
      onClick={onSubmit}
      disabled={submitting || roles.length === 0}
-     className="bg-[#C6007E] disabled:bg-[#C6007E]/50 disabled:cursor-not-allowed text-white px-10 py-4 rounded-xl font-black  hover:bg-[#a10065] transition-colors"
+     className="rounded-full bg-[#FF4FA3] px-[30px] py-3.5 text-sm font-extrabold text-[#0B1E6B] transition-transform hover:-translate-y-0.5 active:scale-95 disabled:pointer-events-none disabled:opacity-60"
     >
      {submitting ? 'Saving...' : submitLabel}
     </button>

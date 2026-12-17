@@ -1,6 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import HtmlEditor from '../../../components/HtmlEditor';
 import { uploadJobImage } from '../../../api/job.api';
+import { Upload } from 'lucide-react';
+
+const cardClass = 'rounded-[28px] bg-[#FFEAF4] p-6 sm:px-7 sm:py-[26px]';
+const fieldClass = 'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
 
 export default function JobInformationStep({ data, updateData, options, onNext }: any) {
  const [castingDateWarn, setCastingDateWarn] = useState('');
@@ -34,7 +39,6 @@ export default function JobInformationStep({ data, updateData, options, onNext }
   const val = input?.value;
   if (!val) return;
 
-  // Casting date must be AFTER Last Date To Apply
   if (data.lastDateToApply && new Date(val) <= new Date(data.lastDateToApply)) {
    setCastingDateWarn('Casting Date must be after the Last Date To Apply.');
    return;
@@ -52,7 +56,6 @@ export default function JobInformationStep({ data, updateData, options, onNext }
   const val = input?.value;
   if (!val) return;
 
-  // Shoot date must also be after Last Date To Apply
   if (data.lastDateToApply && new Date(val) <= new Date(data.lastDateToApply)) {
    setShootingDateWarn('Shoot Date must be after the Last Date To Apply.');
    return;
@@ -71,7 +74,6 @@ export default function JobInformationStep({ data, updateData, options, onNext }
   updateData({ [field]: newDates });
  };
 
- // All required fields must be filled before Next is enabled
  const isFormValid = useMemo(() => {
   return (
    data.castingService === 'portal' &&
@@ -83,11 +85,9 @@ export default function JobInformationStep({ data, updateData, options, onNext }
    data.projectTypeId &&
    data.paymentInfo &&
    data.lastDateToApply &&
-   // Casting location
    data.castingCountryId &&
    data.castingCityId &&
    data.castingDates?.length > 0 &&
-   // Shoot location
    data.shootingCountryId &&
    data.shootingCityId &&
    data.shootingDates?.length > 0
@@ -96,238 +96,233 @@ export default function JobInformationStep({ data, updateData, options, onNext }
 
  if (data.castingService === 'manual') {
   return (
-   <div className="space-y-6 text-center py-10">
-    <select
-     name="castingService"
-     value={data.castingService}
-     onChange={handleChange}
-     className="bg-transparent border-b-2 border-[#3835A4]/20 py-2 mx-auto block outline-none font-bold text-[#3835A4]"
-    >
-     <option value="portal">Portal Casting</option>
-     <option value="manual">Manual Casting</option>
-    </select>
-    <div className="bg-[#3835A4]/5 p-6 rounded-xl border border-[#3835A4]/10 max-w-lg mx-auto">
-     <h2 className="text-xl font-black mb-2 text-[#C6007E]">Manual Casting Selected</h2>
-     <p className="font-medium text-[#3835A4]/80">
-      Thank You for selecting Manual Casting. Please send an email to{' '}
-      <a href="mailto:casting@yoocasta.com" className="underline font-bold">casting@yoocasta.com</a>{' '}
-      with your requirements.
-     </p>
+   <div className="space-y-5">
+    <div className={cardClass}>
+     <label className={labelClass}>Casting service *</label>
+     <select
+      name="castingService"
+      value={data.castingService}
+      onChange={handleChange}
+      className={`${fieldClass} cursor-pointer`}
+     >
+      <option value="portal">Portal Casting</option>
+      <option value="manual">Manual Casting</option>
+     </select>
+
+     <div className="mt-5 rounded-[22px] border-2 border-[#0B1E6B] bg-white p-6 text-center">
+      <h2 className="font-grotesque text-[22px] font-extrabold text-[#C71E7B]">Manual casting selected</h2>
+      <p className="mt-2 text-[15px] font-medium text-[#4A5588]">
+       Thank you for selecting manual casting. Please send an email to{' '}
+       <a href="mailto:casting@yoocasta.com" className="font-extrabold text-[#0B1E6B] underline">casting@yoocasta.com</a>{' '}
+       with your requirements.
+      </p>
+     </div>
     </div>
    </div>
   );
  }
 
  return (
-  <div className="space-y-8 animate-fadeIn">
-   <div className="border-b border-[#3835A4]/10 pb-4 mb-6">
-    <h2 className="text-xl font-black text-[#C6007E]">Step 1: Job Information</h2>
-   </div>
+  <div className="flex flex-col gap-5">
+   <div className={cardClass}>
+    <h2 className="mb-[18px] font-grotesque text-[22px] font-extrabold">Job info</h2>
 
-   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-    {/* Casting Service */}
-    <div className="space-y-1.5 md:col-span-2">
-     <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Casting Service *</label>
-     <select name="castingService" value={data.castingService} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm font-bold outline-none cursor-pointer">
+    <div className="mb-4 max-w-[320px]">
+     <label className={labelClass}>Casting service *</label>
+     <select name="castingService" value={data.castingService} onChange={handleChange} className={`${fieldClass} cursor-pointer`}>
       <option value="portal">Portal</option>
       <option value="manual">Manual</option>
      </select>
     </div>
 
-    {/* Job Title */}
-    <div className="space-y-1.5">
-     <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Job Title *</label>
-     <input name="title" value={data.title} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none focus:border-[#3835A4]" />
-    </div>
-
-    {/* Job Sub Title */}
-    <div className="space-y-1.5">
-     <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Job Sub Title *</label>
-     <input name="subTitle" value={data.subTitle} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none focus:border-[#3835A4]" />
-    </div>
-
-    {/* Description */}
-    <div className="space-y-1.5 md:col-span-2">
-     <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Description *</label>
-     <HtmlEditor value={data.description} onChange={(html) => updateData({ description: html })} />
-    </div>
-
-    {/* Usage */}
-    <div className="space-y-1.5 md:col-span-2">
-     <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Usage *</label>
-     <input name="usage" value={data.usage} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none focus:border-[#3835A4]" />
-    </div>
-
-    {/* Job Image */}
-    <div className="space-y-1.5 md:col-span-2">
-     <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Job Image</label>
-     <div className="flex items-center gap-4">
-      <input
-       type="file"
-       accept="image/*"
-       onChange={handleImageUpload}
-       className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none focus:border-[#3835A4] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#3835A4]/10 file:text-[#3835A4]"
-      />
-      {imageUploading && <span className="text-xs text-[#C6007E] font-bold whitespace-nowrap animate-pulse">Uploading...</span>}
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+     <div>
+      <label className={labelClass}>Job title *</label>
+      <input name="title" value={data.title} onChange={handleChange} className={fieldClass} placeholder="Hiring co-actor" />
      </div>
-     {data.image && (
-      <div className="mt-2">
-       <img src={data.image} alt="Job" className="h-28 w-auto object-contain border border-[#3835A4]/20 rounded-lg" />
-       <button type="button" onClick={() => updateData({ image: '' })} className="mt-1 text-[10px] font-bold text-red-500 hover:underline">Remove</button>
+
+     <div>
+      <label className={labelClass}>Job sub title *</label>
+      <input name="subTitle" value={data.subTitle} onChange={handleChange} className={fieldClass} placeholder="Optional sub title" />
+     </div>
+
+     <div className="sm:col-span-2">
+      <label className={labelClass}>Description *</label>
+      <div className="overflow-hidden rounded-[14px] border-2 border-[#0B1E6B] bg-white">
+       <HtmlEditor value={data.description} onChange={(html) => updateData({ description: html })} />
       </div>
-     )}
-    </div>
+     </div>
 
-    {/* Category */}
-    <div className="space-y-1.5">
-     <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Category *</label>
-     <select name="categoryId" value={data.categoryId} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none cursor-pointer">
-      <option value="">Select Category...</option>
-      {options?.categories?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-     </select>
-    </div>
-
-    {/* Project Type */}
-    <div className="space-y-1.5">
-     <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Project Type *</label>
-     <select name="projectTypeId" value={data.projectTypeId} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none cursor-pointer">
-      <option value="">Select Project Type...</option>
-      {options?.projectTypes?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-     </select>
-    </div>
-
-    {/* Payment Info */}
-    <div className="space-y-1.5">
-     <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Payment Info *</label>
-     <select name="paymentInfo" value={data.paymentInfo} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none cursor-pointer">
-      <option value="">Select...</option>
-      <option value="paid">Paid</option>
-      <option value="unpaid">Unpaid</option>
-     </select>
-    </div>
-
-    {/* Last Date To Apply */}
-    <div className="space-y-1.5">
-     <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">
-      Last Date To Apply *
-     </label>
-     <input
-      type="date"
-      name="lastDateToApply"
-      value={data.lastDateToApply}
-      onChange={(e) => {
-       handleChange(e);
-       setCastingDateWarn('');
-      }}
-      className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none focus:border-[#3835A4]"
-     />
-     <p className="text-[10px] text-[#3835A4]/40 mt-1">Must be less than Casting Date</p>
+     <div className="sm:col-span-2">
+      <label className={labelClass}>Job image</label>
+      {data.image && (
+       <div className="mb-3 flex items-center gap-3">
+        <img src={data.image} alt="Job" className="h-24 w-auto rounded-[14px] border-2 border-[#FF4FA3] bg-white object-contain p-1" />
+        <button type="button" onClick={() => updateData({ image: '' })} className="text-xs font-extrabold text-[#C71E7B] hover:underline">Remove</button>
+       </div>
+      )}
+      <label className="flex cursor-pointer items-center gap-3.5 rounded-[18px] border-[3px] border-dashed border-[#0B1E6B] bg-white px-[22px] py-[22px] transition-colors hover:border-[#FF4FA3]">
+       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FF4FA3] text-[#0B1E6B]">
+        <Upload className="h-5 w-5" />
+       </span>
+       <span>
+        <b className="block text-sm font-extrabold">{imageUploading ? 'Uploading...' : 'Choose file'}</b>
+        <span className="text-[13px] text-[#4A5588]">JPEG or PNG</span>
+       </span>
+       <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+      </label>
+      {imageUploading && <p className="mt-1.5 text-xs font-bold text-[#C71E7B]">Uploading image...</p>}
+     </div>
     </div>
    </div>
 
-   {/* Casting & Shoot Locations */}
-   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-[#3835A4]/10 pt-8 mt-8">
+   <div className={cardClass}>
+    <h2 className="mb-[18px] font-grotesque text-[22px] font-extrabold">Details</h2>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+     <div>
+      <label className={labelClass}>Usage *</label>
+      <input name="usage" value={data.usage} onChange={handleChange} className={fieldClass} placeholder="e.g. 1 year digital" />
+     </div>
+     <div>
+      <label className={labelClass}>Category *</label>
+      <select name="categoryId" value={data.categoryId} onChange={handleChange} className={`${fieldClass} cursor-pointer`}>
+       <option value="">Select category...</option>
+       {options?.categories?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+      </select>
+     </div>
+     <div>
+      <label className={labelClass}>Project type *</label>
+      <select name="projectTypeId" value={data.projectTypeId} onChange={handleChange} className={`${fieldClass} cursor-pointer`}>
+       <option value="">Select project type...</option>
+       {options?.projectTypes?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+      </select>
+     </div>
+     <div>
+      <label className={labelClass}>Payment info *</label>
+      <select name="paymentInfo" value={data.paymentInfo} onChange={handleChange} className={`${fieldClass} cursor-pointer`}>
+       <option value="">Select...</option>
+       <option value="paid">Paid</option>
+       <option value="unpaid">Unpaid</option>
+      </select>
+     </div>
+    </div>
+   </div>
 
-    {/* Casting Location */}
-    <div className="space-y-6">
-     <h3 className="text-sm font-bold  text-[#3835A4]">Casting Location &amp; Dates</h3>
-     <div className="space-y-1.5">
-      <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Country</label>
-      <select name="castingCountryId" value={data.castingCountryId} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none cursor-pointer">
+   <div className={cardClass}>
+    <h2 className="mb-[18px] font-grotesque text-[22px] font-extrabold">Location</h2>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+     <div>
+      <label className={labelClass}>Casting country *</label>
+      <select name="castingCountryId" value={data.castingCountryId} onChange={handleChange} className={`${fieldClass} cursor-pointer`}>
        <option value="">Select...</option>
        {options?.countries?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select>
      </div>
-     <div className="space-y-1.5">
-      <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">City</label>
-      <select name="castingCityId" value={data.castingCityId} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none cursor-pointer">
+     <div>
+      <label className={labelClass}>Casting city *</label>
+      <select name="castingCityId" value={data.castingCityId} onChange={handleChange} className={`${fieldClass} cursor-pointer`}>
        <option value="">Select...</option>
        {options?.cities?.filter((c: any) => !data.castingCountryId || c.countryId === data.castingCountryId).map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select>
      </div>
-     <div className="space-y-2">
-      <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Casting Dates *</label>
-      <div className="flex gap-2">
-       <input
-        type="date"
-        id="newCastingDate"
-        min={data.lastDateToApply || undefined}
-        className="flex-1 bg-transparent border-b-2 border-[#3835A4]/20 py-2 text-sm outline-none focus:border-[#3835A4]"
-       />
-       <button type="button" onClick={handleAddCastingDate} className="bg-[#3835A4] text-white px-4 text-xs font-bold rounded">Add</button>
-      </div>
-      {castingDateWarn && (
-       <p className="text-[10px] text-amber-600 font-semibold">{castingDateWarn}</p>
-      )}
-      <div className="flex flex-wrap gap-2 mt-2">
-       {data.castingDates.map((date: string, i: number) => (
-        <span key={i} className="bg-[#3835A4]/10 text-[#3835A4] px-2 py-1 rounded text-xs flex items-center gap-2">
-         {date}
-         <button type="button" onClick={() => handleRemoveDate('castingDates', i)} className="text-red-500 font-bold">&times;</button>
-        </span>
-       ))}
-      </div>
-      <p className="text-[10px] text-[#3835A4]/40 leading-relaxed">
-       Note: Please add all casting dates for this job. Click &ldquo;Add&rdquo; after selecting a date. You can remove any date by clicking the &times; button.
-      </p>
-     </div>
-    </div>
-
-    {/* Shoot Location */}
-    <div className="space-y-6">
-     <h3 className="text-sm font-bold  text-[#3835A4]">Shoot / Project Location</h3>
-     <div className="space-y-1.5">
-      <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Country *</label>
-      <select name="shootingCountryId" value={data.shootingCountryId} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none cursor-pointer">
+     <div>
+      <label className={labelClass}>Shooting country *</label>
+      <select name="shootingCountryId" value={data.shootingCountryId} onChange={handleChange} className={`${fieldClass} cursor-pointer`}>
        <option value="">Select...</option>
        {options?.countries?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select>
      </div>
-     <div className="space-y-1.5">
-      <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">City</label>
-      <select name="shootingCityId" value={data.shootingCityId} onChange={handleChange} className="w-full bg-transparent border-b-2 border-[#3835A4]/20 py-3 text-sm outline-none cursor-pointer">
+     <div>
+      <label className={labelClass}>Shooting city *</label>
+      <select name="shootingCityId" value={data.shootingCityId} onChange={handleChange} className={`${fieldClass} cursor-pointer`}>
        <option value="">Select...</option>
        {options?.cities?.filter((c: any) => !data.shootingCountryId || c.countryId === data.shootingCountryId).map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select>
      </div>
-     <div className="space-y-2">
-      <label className="block text-[10px] font-extrabold text-[#3835A4]/50 ">Shoot Dates *</label>
-      <div className="flex gap-2">
+    </div>
+   </div>
+
+   <div className={cardClass}>
+    <h2 className="mb-[18px] font-grotesque text-[22px] font-extrabold">Dates</h2>
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+     <div>
+      <label className={labelClass}>Casting dates *</label>
+      <div className="mb-2 flex gap-2">
+       <input
+        type="date"
+        id="newCastingDate"
+        min={data.lastDateToApply || undefined}
+        className={fieldClass}
+       />
+       <button type="button" onClick={handleAddCastingDate} className="shrink-0 rounded-full bg-[#0B1E6B] px-[22px] text-sm font-extrabold text-white">Add</button>
+      </div>
+      {castingDateWarn && <p className="mb-1 text-xs font-bold text-[#C71E7B]">{castingDateWarn}</p>}
+      <div className="flex flex-wrap gap-1.5">
+       {data.castingDates.map((date: string, i: number) => (
+        <span key={i} className="flex items-center gap-1.5 rounded-full border-2 border-[#0B1E6B]/20 bg-white px-3 py-1 text-xs font-bold">
+         {new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+         <button type="button" onClick={() => handleRemoveDate('castingDates', i)} className="font-extrabold leading-none text-[#C71E7B]">&times;</button>
+        </span>
+       ))}
+      </div>
+      <p className="mt-1.5 text-xs leading-relaxed text-[#4A5588]">
+       Add all casting dates for this job. Click "Add" after selecting a date.
+      </p>
+     </div>
+
+     <div>
+      <label className={labelClass}>Shooting dates *</label>
+      <div className="mb-2 flex gap-2">
        <input
         type="date"
         id="newShootingDate"
         min={data.lastDateToApply || undefined}
-        className="flex-1 bg-transparent border-b-2 border-[#3835A4]/20 py-2 text-sm outline-none focus:border-[#3835A4]"
+        className={fieldClass}
        />
-       <button type="button" onClick={handleAddShootingDate} className="bg-[#3835A4] text-white px-4 text-xs font-bold rounded">Add</button>
+       <button type="button" onClick={handleAddShootingDate} className="shrink-0 rounded-full bg-[#0B1E6B] px-[22px] text-sm font-extrabold text-white">Add</button>
       </div>
-      <div className="flex flex-wrap gap-2 mt-2">
+      {shootingDateWarn && <p className="mb-1 text-xs font-bold text-[#C71E7B]">{shootingDateWarn}</p>}
+      <div className="flex flex-wrap gap-1.5">
        {data.shootingDates.map((date: string, i: number) => (
-        <span key={i} className="bg-[#3835A4]/10 text-[#3835A4] px-2 py-1 rounded text-xs flex items-center gap-2">
-         {date}
-         <button type="button" onClick={() => handleRemoveDate('shootingDates', i)} className="text-red-500 font-bold">&times;</button>
+        <span key={i} className="flex items-center gap-1.5 rounded-full border-2 border-[#0B1E6B]/20 bg-white px-3 py-1 text-xs font-bold">
+         {new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+         <button type="button" onClick={() => handleRemoveDate('shootingDates', i)} className="font-extrabold leading-none text-[#C71E7B]">&times;</button>
         </span>
        ))}
       </div>
-      <p className="text-[10px] text-[#3835A4]/40 leading-relaxed">
-       Note: Please add all shoot / project dates for this job. Click &ldquo;Add&rdquo; after selecting a date. You can remove any date by clicking the &times; button.
+      <p className="mt-1.5 text-xs leading-relaxed text-[#4A5588]">
+       Add all shoot / project dates for this job. Click "Add" after selecting a date.
       </p>
+     </div>
+
+     <div className="lg:col-span-2">
+      <label className={labelClass}>Last date to apply *</label>
+      <input
+       type="date"
+       name="lastDateToApply"
+       value={data.lastDateToApply}
+       onChange={(e) => {
+        handleChange(e);
+        setCastingDateWarn('');
+       }}
+       className={fieldClass}
+      />
+      <p className="mt-1.5 text-xs text-[#4A5588]">Must be before the casting date.</p>
      </div>
     </div>
    </div>
 
-   {/* Next Button */}
-   <div className="flex justify-end items-center gap-3 pt-6">
-    {!isFormValid && (
-     <span className="text-[10px] text-[#3835A4]/40 italic">Fill all required fields (*) to continue</span>
-    )}
+   <div className="flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-[#0B1E6B] py-3 pl-6 pr-3 text-white sm:rounded-full sm:pl-[28px]">
+    <span className="text-sm font-semibold text-white/80">
+     {isFormValid ? 'Everything looks good — continue to roles.' : 'Fill all required fields (*) to continue.'}
+    </span>
     <button
      type="button"
      onClick={onNext}
      disabled={!isFormValid}
-     className="bg-[#C6007E] disabled:opacity-40 disabled:cursor-not-allowed text-white px-8 py-3 rounded-xl font-black  hover:bg-[#a10065] transition-all"
+     className="rounded-full bg-[#FF4FA3] px-[30px] py-3.5 text-sm font-extrabold text-[#0B1E6B] transition-transform hover:-translate-y-0.5 active:scale-95 disabled:pointer-events-none disabled:opacity-60"
     >
-     Next Step &rarr;
+     Next step →
     </button>
    </div>
   </div>

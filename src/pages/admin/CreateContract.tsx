@@ -1,9 +1,13 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createContract } from '../../api/contracts.api';
 import { getAdminJobs } from '../../api/admin.api';
 import { getAdminJobApplications } from '../../api/admin.api';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+
+const cardClass = 'rounded-[28px] bg-[#FFEAF4] p-6 sm:px-7 sm:py-[26px]';
+const fieldClass = 'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
 
 const CreateContract = () => {
   const navigate = useNavigate();
@@ -124,181 +128,176 @@ const CreateContract = () => {
     }
   };
 
-  const inputClass = "w-full bg-transparent border-b-2 border-stone-200 py-3 text-sm outline-none focus:border-[#3835A4]";
+  const selectedCount = Object.values(selected).filter(Boolean).length;
 
   return (
-    <div>
-      <div className="flex items-center gap-3 mb-6">
-        <Link
-          to="/admin/contracts"
-          className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-[#3835A4] bg-[#3835A4]/10 hover:bg-[#3835A4]/20 transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-        </Link>
-        <div>
-          <h2 className="text-2xl font-black text-[#3835A4]">Create Contract</h2>
-          <p className="text-xs text-stone-400">Map selected talents to a job and set contract details</p>
-        </div>
-      </div>
-
-      {error && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-xs font-bold">
-          {error}
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left: job + details */}
-        <div className="space-y-6">
-          <div className="bg-white border border-stone-200 p-6">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#3835A4] mb-4">Job & Contract</h3>
-
-            <div className="space-y-1.5 mb-4">
-              <label className="block text-[10px] font-extrabold tracking-widest text-stone-500 uppercase">Select Job *</label>
-              <select
-                value={selectedJobId}
-                onChange={e => loadApplications(e.target.value)}
-                className="w-full bg-transparent border-b-2 border-stone-200 py-3 text-sm outline-none cursor-pointer"
-              >
-                <option value="">{loadingJobs ? 'Loading jobs...' : 'Select a job...'}</option>
-                {jobs.map((j: any) => (
-                  <option key={j.id} value={j.id}>{j.title} — {j.companyName}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5 mb-4">
-              <label className="block text-[10px] font-extrabold tracking-widest text-stone-500 uppercase">Project Name</label>
-              <input
-                type="text"
-                value={form.projectName}
-                onChange={e => updateForm('projectName', e.target.value)}
-                placeholder="e.g. Season 2 Casting"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div className="space-y-1.5">
-                <label className="block text-[10px] font-extrabold tracking-widest text-stone-500 uppercase">Contract Start *</label>
-                <input
-                  type="date"
-                  value={form.contractStart}
-                  onChange={e => handleDateChange('contractStart', e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="block text-[10px] font-extrabold tracking-widest text-stone-500 uppercase">Contract Expiry *</label>
-                <input
-                  type="date"
-                  value={form.contractExpiry}
-                  onChange={e => handleDateChange('contractExpiry', e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div className="space-y-1.5">
-                <label className="block text-[10px] font-extrabold tracking-widest text-stone-500 uppercase">Usage Duration (days)</label>
-                <input
-                  type="number"
-                  min={1}
-                  value={form.usageDurationDays}
-                  readOnly
-                  title="Auto-calculated from start and expiry dates"
-                  className={`${inputClass} cursor-not-allowed bg-stone-50`}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="block text-[10px] font-extrabold tracking-widest text-stone-500 uppercase">Usage Duration Label</label>
-                <input
-                  type="text"
-                  value={form.usageDurationLabel}
-                  readOnly
-                  title="Auto-calculated from start and expiry dates"
-                  className={`${inputClass} cursor-not-allowed bg-stone-50`}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-[10px] font-extrabold tracking-widest text-stone-500 uppercase">Notes</label>
-              <textarea
-                value={form.notes}
-                onChange={e => updateForm('notes', e.target.value)}
-                rows={3}
-                className="w-full bg-transparent border-b-2 border-stone-200 py-3 text-sm outline-none focus:border-[#3835A4]"
-              />
-            </div>
+    <div className="-m-6 bg-white font-jakarta text-[#0B1E6B]">
+      <section className="border-b-2 border-[#0B1E6B] bg-[#FFEAF4]">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-4 px-[clamp(16px,3vw,48px)] py-[26px]">
+          <div>
+            <Link to="/admin/contracts" className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#C71E7B] hover:underline">
+              <ArrowLeft className="h-4 w-4" /> Back to contracts
+            </Link>
+            <h1 className="mt-2 font-grotesque text-[clamp(32px,4vw,48px)] font-extrabold leading-none tracking-[-1.5px]">Create contract</h1>
           </div>
         </div>
+      </section>
 
-        {/* Right: talents */}
-        <div className="bg-white border border-stone-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#3835A4]">Select Talents *</h3>
-            {selectedJobId && (
-              <span className="text-[10px] font-bold text-stone-400">
-                {Object.values(selected).filter(Boolean).length} selected
-              </span>
-            )}
-          </div>
-
-          {!selectedJobId ? (
-            <p className="text-center py-12 text-stone-400 text-sm font-bold">Select a job to load its applicants</p>
-          ) : loadingApps ? (
-            <p className="text-center py-12 text-stone-400 text-sm font-bold">Loading applicants...</p>
-          ) : applications.length === 0 ? (
-            <p className="text-center py-12 text-stone-400 text-sm font-bold">No selected talents for this job</p>
-          ) : (
-            <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
-              {applications.map((a: any) => (
-                <label
-                  key={a.id}
-                  className={`flex items-center gap-3 p-3 border rounded-xl cursor-pointer transition-colors ${
-                    selected[a.id] ? 'border-[#3835A4] bg-[#3835A4]/5' : 'border-stone-200 hover:border-stone-300'
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={!!selected[a.id]}
-                    onChange={() => toggle(a.id)}
-                    className="accent-[#3835A4] w-4 h-4"
-                  />
-                  <img
-                    src={a.talent?.image || 'https://via.placeholder.com/80x80?text=No+Photo'}
-                    alt={a.talent?.firstName}
-                    className="w-10 h-10 rounded-xl object-cover bg-stone-100"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-[#3835A4] truncate">
-                      {a.talent?.firstName} {a.talent?.lastName || ''}
-                    </p>
-                    <p className="text-[10px] text-stone-400 truncate">
-                      @{a.talent?.username} · {a.roleTitle} · {a.status?.replace(/_/g, ' ')}
-                    </p>
-                  </div>
-                  {selected[a.id] && <CheckCircle2 className="w-5 h-5 text-[#3835A4] shrink-0" />}
-                </label>
-              ))}
-            </div>
+      <section>
+        <div className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,48px)] pb-10 pt-7">
+          {error && (
+            <div className="mb-5 rounded-2xl border-2 border-[#FF4FA3] bg-[#FFEAF4] px-5 py-3 text-sm font-bold text-[#C71E7B]">{error}</div>
           )}
-        </div>
-      </div>
 
-      <div className="flex justify-end pt-6">
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={submitting}
-          className="bg-[#C6007E] text-white px-8 py-3 font-black uppercase tracking-widest hover:bg-[#a10065] transition-colors text-xs disabled:opacity-50 cursor-pointer"
-        >
-          {submitting ? 'Creating...' : 'Create Contract'}
-        </button>
-      </div>
+          <div className="flex flex-col gap-5">
+            <div className={cardClass}>
+              <h2 className="mb-[18px] font-grotesque text-[22px] font-extrabold">Job and contract</h2>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="sm:col-span-2">
+                  <label className={labelClass}>Select job *</label>
+                  <select
+                    value={selectedJobId}
+                    onChange={e => loadApplications(e.target.value)}
+                    className={`${fieldClass} cursor-pointer`}
+                  >
+                    <option value="">{loadingJobs ? 'Loading jobs...' : 'Select job...'}</option>
+                    {jobs.map((j: any) => (
+                      <option key={j.id} value={j.id}>{j.title} &mdash; {j.companyName}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className={labelClass}>Project name</label>
+                  <input
+                    type="text"
+                    value={form.projectName}
+                    onChange={e => updateForm('projectName', e.target.value)}
+                    placeholder="e.g. Season 2 casting"
+                    className={fieldClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Contract start *</label>
+                  <input
+                    type="date"
+                    value={form.contractStart}
+                    onChange={e => handleDateChange('contractStart', e.target.value)}
+                    className={fieldClass}
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Contract expiry *</label>
+                  <input
+                    type="date"
+                    value={form.contractExpiry}
+                    onChange={e => handleDateChange('contractExpiry', e.target.value)}
+                    className={fieldClass}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Usage duration (days)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={form.usageDurationDays}
+                    readOnly
+                    title="Auto-calculated from start and expiry dates"
+                    className={`${fieldClass} cursor-not-allowed bg-white/70`}
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Usage duration label</label>
+                  <input
+                    type="text"
+                    value={form.usageDurationLabel}
+                    readOnly
+                    title="Auto-calculated from start and expiry dates"
+                    className={`${fieldClass} cursor-not-allowed bg-white/70`}
+                  />
+                </div>
+
+                <div className="sm:col-span-2 lg:col-span-4">
+                  <label className={labelClass}>Notes</label>
+                  <textarea
+                    value={form.notes}
+                    onChange={e => updateForm('notes', e.target.value)}
+                    rows={4}
+                    placeholder="Notes for this contract"
+                    className={`${fieldClass} resize-y`}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className={cardClass}>
+              <div className="mb-[18px] flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-grotesque text-[22px] font-extrabold">Select talents *</h2>
+                {selectedJobId && (
+                  <span className="rounded-full bg-white px-4 py-[7px] text-xs font-extrabold text-[#C71E7B]">
+                    {selectedCount} selected
+                  </span>
+                )}
+              </div>
+
+              {!selectedJobId ? (
+                <p className="rounded-[18px] bg-white px-5 py-10 text-center text-sm font-bold text-[#4A5588]">Select a job to load its applicants.</p>
+              ) : loadingApps ? (
+                <p className="rounded-[18px] bg-white px-5 py-10 text-center text-sm font-bold text-[#4A5588]">Loading applicants...</p>
+              ) : applications.length === 0 ? (
+                <p className="rounded-[18px] bg-white px-5 py-10 text-center text-sm font-bold text-[#4A5588]">No selected talents for this job.</p>
+              ) : (
+                <div className="grid max-h-[480px] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
+                  {applications.map((a: any) => (
+                    <label
+                      key={a.id}
+                      className={`flex cursor-pointer items-center gap-3 rounded-[14px] border-2 bg-white px-3.5 py-2.5 transition-colors ${
+                        selected[a.id] ? 'border-[#FF4FA3]' : 'border-[#0B1E6B] hover:bg-[#FFEAF4]'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={!!selected[a.id]}
+                        onChange={() => toggle(a.id)}
+                        className="h-[18px] w-[18px] accent-[#0B1E6B]"
+                      />
+                      <img
+                        src={a.talent?.image || 'https://via.placeholder.com/80x80?text=No+Photo'}
+                        alt={a.talent?.firstName}
+                        className="h-10 w-10 rounded-[12px] bg-[#FFEAF4] object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-extrabold">
+                          {a.talent?.firstName} {a.talent?.lastName || ''}
+                        </p>
+                        <p className="truncate text-xs text-[#4A5588]">
+                          @{a.talent?.username} &middot; {a.roleTitle} &middot; {a.status?.replace(/_/g, ' ')}
+                        </p>
+                      </div>
+                      {selected[a.id] && <CheckCircle2 className="h-5 w-5 shrink-0 text-[#C71E7B]" />}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-[#0B1E6B] py-3 pl-6 pr-3 text-white sm:rounded-full sm:pl-[28px]">
+              <span className="text-sm font-semibold text-white/80">Changes are saved when you press save</span>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={submitting}
+                className="rounded-full bg-[#FF4FA3] px-[30px] py-3.5 text-sm font-extrabold text-[#0B1E6B] transition-transform hover:-translate-y-0.5 active:scale-95 disabled:pointer-events-none disabled:opacity-60"
+              >
+                {submitting ? 'Creating...' : 'Create contract'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

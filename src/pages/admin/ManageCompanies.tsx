@@ -374,18 +374,18 @@ const ManageCompanies = () => {
       {/* Contact Details modal */}
       {contactPopup && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(6,18,74,0.8)] p-5"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(11,30,107,0.6)] p-4 pt-[100px]"
           onClick={() => setContactPopup(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Contact Details"
-            className="max-h-[80vh] w-full max-w-sm overflow-y-auto rounded-[28px] border-2 border-[#0B1E6B] bg-white p-6 shadow-2xl"
+            className="max-h-[86vh] w-full max-w-[520px] overflow-y-auto rounded-[28px] bg-white p-7 shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="m-0 font-grotesque text-[22px] font-extrabold leading-tight text-[#0B1E6B]">Contact Details</h3>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="m-0 font-grotesque text-[26px] font-extrabold leading-tight text-[#0B1E6B]">Contact details</h3>
               <button
                 type="button"
                 aria-label="Close"
@@ -395,7 +395,8 @@ const ManageCompanies = () => {
                 <X className="h-4 w-4" strokeWidth={2.4} />
               </button>
             </div>
-            <div className="mt-4 space-y-3 text-sm">
+
+            <div className="mt-5">
               {[
                 { label: 'Country', value: contactPopup.country },
                 { label: 'City', value: contactPopup.city },
@@ -407,17 +408,27 @@ const ManageCompanies = () => {
                 { label: 'License No', value: contactPopup.tradeLicense },
                 { label: 'License File', value: contactPopup.tradeLicenseFile, isLink: true },
               ].map((item: any) => (
-                <div key={item.label} className="flex items-start gap-3">
-                  <span className="w-20 shrink-0 pt-0.5 text-[11px] font-extrabold uppercase tracking-[1px] text-[#4A5588]">{item.label}</span>
+                <div key={item.label} className="flex items-start justify-between gap-6 border-b border-[#0B1E6B]/15 py-4">
+                  <span className="shrink-0 text-[15px] font-semibold text-[#4A5588]">{item.label}</span>
                   {item.isLink && item.value ? (
-                    <a href={item.value} target="_blank" rel="noreferrer" className="break-all font-extrabold text-[#C71E7B] underline underline-offset-4">
+                    <a href={item.value} target="_blank" rel="noreferrer" className="break-all text-right text-[15px] font-extrabold text-[#C71E7B] underline underline-offset-4">
                       View License ↗
                     </a>
                   ) : (
-                    <span className="break-all font-extrabold text-[#0B1E6B]">{item.value || '—'}</span>
+                    <span className="text-right text-[15px] font-extrabold text-[#0B1E6B] [overflow-wrap:anywhere]">{item.value || '—'}</span>
                   )}
                 </div>
               ))}
+            </div>
+
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setContactPopup(null)}
+                className="rounded-full border-2 border-[#0B1E6B] bg-white px-6 py-2.5 text-sm font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>

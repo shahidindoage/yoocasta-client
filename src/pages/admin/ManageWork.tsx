@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getAdminBlogs, createBlog, deleteBlog, uploadBlogImage, updateBlog } from '../../api/admin.api';
 import api from '../../api/axios';
-import { Trash2, Pencil, Plus, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 
@@ -14,6 +14,10 @@ interface Blog {
   date: string;
   image: string;
 }
+
+const fieldClass = 'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
+const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
+const pillClass = 'inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-xs font-extrabold transition-colors';
 
 const ManageWork = () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
@@ -166,175 +170,238 @@ const ManageWork = () => {
     }
   };
 
+  const pageNumbers = (() => {
+    const pages: (number | string)[] = []; const t = totalPages, c = page;
+    if (t <= 7) { for (let i = 1; i <= t; i++) pages.push(i); }
+    else {
+      let s = c - 2, e = c + 2;
+      if (s < 1) { e += 1 - s; s = 1; }
+      if (e > t) { s -= e - t; e = t; }
+      s = Math.max(1, s); e = Math.min(t, e);
+      if (s > 1) { pages.push(1); if (s > 2) pages.push('...'); }
+      for (let i = s; i <= e; i++) pages.push(i);
+      if (e < t) { if (e < t - 1) pages.push('...'); pages.push(t); }
+    }
+    return pages;
+  })();
+
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-2xl font-black text-[#3835A4]">Work List</h2>
-          <p className="text-xs text-stone-400">{total} total works</p>
+    <div className="-m-6 bg-white font-jakarta text-[#0B1E6B]">
+      <section className="border-b-2 border-[#0B1E6B] bg-[#FFEAF4]">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-4 px-[clamp(16px,3vw,48px)] py-[26px]">
+          <div>
+            <span className="text-[13px] font-bold text-[#4A5588]">Admin / Content</span>
+            <h1 className="mt-2 font-grotesque text-[clamp(32px,4vw,48px)] font-extrabold leading-none tracking-[-1.5px]">Work</h1>
+            <div className="mt-1.5 text-[15px] text-[#4A5588]">{total} total works</div>
+          </div>
+          <button
+            onClick={openAdd}
+            className="inline-flex items-center gap-2 rounded-full bg-[#FF4FA3] px-6 py-3 text-sm font-extrabold text-[#0B1E6B] transition-transform hover:-translate-y-0.5 active:scale-95"
+          >
+            <Plus className="h-4 w-4" /> Add work
+          </button>
         </div>
-        <button onClick={openAdd}
-          className="inline-flex items-center gap-2 bg-[#C6007E] text-white px-5 py-2.5 font-black uppercase tracking-widest text-xs hover:bg-[#a10065] transition-colors cursor-pointer">
-          <Plus className="w-4 h-4" /> Add Work
-        </button>
-      </div>
+      </section>
 
-      {success && !modalOpen && <div className="mb-4 p-3 bg-green-50 border border-green-200 text-green-600 text-xs font-bold">{success}</div>}
+      <section>
+        <div className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,48px)] pb-10 pt-7">
+          {success && !modalOpen && (
+            <div className="mb-5 rounded-2xl border-2 border-[#0B1E6B] bg-white px-5 py-3 text-sm font-bold text-[#0B1E6B]">{success}</div>
+          )}
 
-      <div className="bg-white border border-stone-200">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-stone-50 border-b border-stone-200">
-                {['Sl No', 'Category Name', 'Blog Title', 'Action'].map((h) => (
-                  <th key={h} className={`px-4 py-3 text-[10px] font-bold text-stone-500 uppercase tracking-wider whitespace-nowrap border-r border-stone-100 last:border-r-0 ${h === 'Action' ? 'text-center' : 'text-left'}`}>
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={4} className="text-center py-12 text-stone-400 text-sm font-bold border-t border-stone-100">Loading...</td>
+          <div className="overflow-x-auto rounded-[24px] border-2 border-[#0B1E6B]">
+            <table className="w-full min-w-[760px] border-collapse text-left">
+              <thead>
+                <tr className="bg-[#0B1E6B] text-white">
+                  {['Sl no', 'Category name', 'Blog title', 'Action'].map((h) => (
+                    <th key={h} className="px-4 py-3.5 text-xs font-extrabold uppercase tracking-[1px]">{h}</th>
+                  ))}
                 </tr>
-              ) : blogs.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="text-center py-12 text-stone-400 text-sm font-bold border-t border-stone-100">No works found</td>
-                </tr>
-              ) : (
-                blogs.map((b, idx) => (
-                  <tr key={b.id} className="border-b border-stone-100 hover:bg-stone-50">
-                    <td className="px-4 py-3 text-stone-400 border-r border-stone-100">{(page - 1) * 20 + idx + 1}</td>
-                    <td className="px-4 py-3 text-stone-500 border-r border-stone-100">{b.category}</td>
-                    <td className="px-4 py-3 font-medium border-r border-stone-100">{b.title}</td>
-                    <td className="px-4 py-3 text-center">
-                      <button onClick={() => openEdit(b)}
-                        className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-blue-500 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer mr-2"><Pencil className="w-3.5 h-3.5" /> Edit</button>
-                      <button onClick={() => handleDelete(b.id)}
-                        className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-red-500 bg-red-50 hover:bg-red-100 transition-colors cursor-pointer"><Trash2 className="w-3.5 h-3.5" /> Delete</button>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr className="border-t border-[#0B1E6B]/15">
+                    <td colSpan={4} className="px-4 py-14 text-center text-sm font-bold text-[#4A5588]">Loading...</td>
+                  </tr>
+                ) : blogs.length === 0 ? (
+                  <tr className="border-t border-[#0B1E6B]/15">
+                    <td colSpan={4} className="px-4 py-14 text-center text-sm font-bold text-[#4A5588]">No works found</td>
+                  </tr>
+                ) : blogs.map((b, idx) => (
+                  <tr key={b.id} className={`border-t border-[#0B1E6B]/15 ${idx % 2 ? 'bg-[#FFEAF4]/40' : 'bg-white'}`}>
+                    <td className="px-4 py-3.5 text-sm text-[#4A5588]">{(page - 1) * 20 + idx + 1}</td>
+                    <td className="px-4 py-3.5 text-sm text-[#4A5588]">{b.category || '—'}</td>
+                    <td className="px-4 py-3.5 text-sm font-extrabold">{b.title}</td>
+                    <td className="px-4 py-3.5 text-sm">
+                      <span className="flex flex-wrap gap-1.5">
+                        <button onClick={() => openEdit(b)} className={`${pillClass} border-[#0B1E6B] text-[#0B1E6B] hover:bg-[#FFEAF4]`}>Edit</button>
+                        <button onClick={() => handleDelete(b.id)} className={`${pillClass} border-[#C71E7B] text-[#C71E7B] hover:bg-[#FFEAF4]`}>Delete</button>
+                      </span>
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-end gap-1 mt-6">
-          <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}
-            className="px-3 py-2 text-xs font-bold text-[#3835A4] disabled:text-stone-300 border border-[#3835A4]/20 rounded disabled:border-stone-100 disabled:cursor-not-allowed cursor-pointer">Previous</button>
-          <span className="px-3 py-2 text-xs font-bold text-stone-500">Page {page} of {totalPages}</span>
-          <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}
-            className="px-3 py-2 text-xs font-bold text-[#3835A4] disabled:text-stone-300 border border-[#3835A4]/20 rounded disabled:border-stone-100 disabled:cursor-not-allowed cursor-pointer">Next</button>
+          {totalPages > 1 && (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-sm text-[#4A5588]">
+                Showing {(page - 1) * 20 + 1} to {Math.min(page * 20, total)} of {total}
+              </span>
+              <span className="flex flex-wrap items-center gap-1.5">
+                <button
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                  className="flex h-[38px] w-[38px] items-center justify-center rounded-full border-2 border-[#0B1E6B] text-base font-extrabold transition-colors hover:bg-[#FFEAF4] disabled:cursor-not-allowed disabled:opacity-30"
+                  aria-label="Previous page"
+                >
+                  ‹
+                </button>
+                {pageNumbers.map((p, idx) => p === '...' ? (
+                  <span key={`e-${idx}`} className="flex h-[38px] min-w-[38px] items-center justify-center px-1 text-sm font-extrabold text-[#4A5588]">…</span>
+                ) : (
+                  <button
+                    key={p}
+                    onClick={() => setPage(p as number)}
+                    className={`flex h-[38px] min-w-[38px] items-center justify-center rounded-full text-[13px] font-extrabold transition-colors ${
+                      page === p
+                        ? 'border-2 border-[#0B1E6B] bg-[#0B1E6B] text-white'
+                        : 'border-2 border-[#0B1E6B] text-[#0B1E6B] hover:bg-[#FFEAF4]'
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+                <button
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="flex h-[38px] w-[38px] items-center justify-center rounded-full border-2 border-[#0B1E6B] text-base font-extrabold transition-colors hover:bg-[#FFEAF4] disabled:cursor-not-allowed disabled:opacity-30"
+                  aria-label="Next page"
+                >
+                  ›
+                </button>
+              </span>
+            </div>
+          )}
         </div>
-      )}
+      </section>
 
-      {/* Add / Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-black text-[#3835A4]">{editId ? 'Edit Work' : 'Add New Work'}</h3>
-              <button onClick={closeModal} className="text-stone-400 hover:text-stone-600 text-xl leading-none cursor-pointer"><X /></button>
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(11,30,107,0.6)] p-4 pt-[60px]"
+          onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}
+        >
+          <div className="w-full max-w-2xl rounded-[32px] bg-white p-6 shadow-[0_30px_80px_rgba(0,0,0,0.4)] sm:p-[30px]">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="font-grotesque text-[26px] font-extrabold leading-tight">
+                {editId ? 'Edit work' : 'Add new work'}
+              </h2>
+              <button
+                onClick={closeModal}
+                aria-label="Close"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#0B1E6B] text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            {error && <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-xs font-bold">{error}</div>}
-            {success && <div className="p-3 bg-green-50 border border-green-200 text-green-600 text-xs font-bold">{success}</div>}
+            {error && <div className="mt-5 rounded-2xl border-2 border-[#FF4FA3] bg-[#FFEAF4] px-4 py-3 text-sm font-bold text-[#C71E7B]">{error}</div>}
+            {success && <div className="mt-5 rounded-2xl border-2 border-[#0B1E6B] bg-white px-4 py-3 text-sm font-bold">{success}</div>}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label className="block text-[10px] font-bold text-stone-500 uppercase mb-2">Blog Title *</label>
-                <input
-                  type="text" value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full bg-transparent border-b-2 border-stone-200 py-3 text-sm outline-none focus:border-[#3835A4]"
-                  placeholder="Enter blog title" autoFocus
-                />
+            <form onSubmit={handleSubmit} className="mt-5 space-y-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={labelClass}>Blog title *</label>
+                  <input
+                    type="text" value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    className={fieldClass}
+                    placeholder="Enter blog title" autoFocus
+                  />
+                </div>
+                <div>
+                  <label className={labelClass}>Blog date *</label>
+                  <input
+                    type="date" value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    className={fieldClass}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className={labelClass}>Category</label>
+                  <select
+                    value={categoryId}
+                    onChange={(e) => setCategoryId(e.target.value)}
+                    className={`${fieldClass} cursor-pointer`}
+                  >
+                    <option value="">Select category...</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>{cat.name}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-stone-500 uppercase mb-2">Blog Date *</label>
-                <input
-                  type="date" value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="w-full bg-transparent border-b-2 border-stone-200 py-3 text-sm outline-none focus:border-[#3835A4]"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-[10px] font-bold text-stone-500 uppercase">Description</label>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <label className={`${labelClass} mb-0`}>Description</label>
                   <button
                     type="button"
                     onClick={() => setShowHtml(!showHtml)}
-                    className="text-xs font-bold text-[#3835A4] hover:underline cursor-pointer"
+                    className="text-xs font-extrabold text-[#C71E7B] hover:underline"
                   >
-                    {showHtml ? 'Show WYSIWYG' : 'Show HTML Code'}
+                    {showHtml ? 'Show WYSIWYG' : 'Show HTML code'}
                   </button>
                 </div>
-                <div className="bg-white pb-10">
-                  {showHtml ? (
-                    <textarea
+                {showHtml ? (
+                  <textarea
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    className="h-[250px] w-full resize-y rounded-[14px] border-2 border-[#0B1E6B] p-4 font-mono text-sm text-[#0B1E6B] outline-none focus:border-[#FF4FA3]"
+                    placeholder="<p>Enter HTML code here...</p>"
+                  />
+                ) : (
+                  <div className="overflow-hidden rounded-[14px] border-2 border-[#0B1E6B]" style={{ height: '250px' }}>
+                    <ReactQuill
+                      theme="snow"
                       value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      className="w-full h-[250px] p-4 border border-stone-300 rounded text-sm font-mono focus:outline-none focus:border-[#3835A4] resize-y"
-                      placeholder="<p>Enter HTML code here...</p>"
+                      onChange={setDescription}
+                      modules={modules}
+                      style={{ height: '100%' }}
                     />
-                  ) : (
-                    <div style={{ height: '250px' }}>
-                      <ReactQuill
-                        theme="snow"
-                        value={description}
-                        onChange={setDescription}
-                        modules={modules}
-                        style={{ height: '100%' }}
-                      />
-                    </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-stone-500 uppercase mb-2 pt-4">Image Upload</label>
+                <label className={labelClass}>Image upload</label>
 
                 {existingImageUrl && !imageFile && (
-                  <div className="mb-4">
-                    <span className="text-[10px] font-bold text-stone-400 block mb-2">Current Image:</span>
-                    <img src={existingImageUrl} alt="Current blog" className="h-24 w-auto object-contain border border-stone-200 rounded p-1" />
+                  <div className="mb-3">
+                    <span className="mb-2 block text-xs font-extrabold text-[#4A5588]">Current image</span>
+                    <img src={existingImageUrl} alt="Current work" className="h-24 w-auto rounded-[14px] border-2 border-[#FF4FA3] bg-white object-contain p-1" />
                   </div>
                 )}
 
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setImageFile(e.target.files?.[0] || null)}
-                  className="w-full bg-transparent border-b-2 border-stone-200 py-3 text-sm outline-none focus:border-[#3835A4] file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-[#3835A4]/10 file:text-[#3835A4] hover:file:bg-[#3835A4]/20"
-                />
+                <label className="flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-[22px] border-[3px] border-dashed border-[#0B1E6B] bg-[#FFEAF4] px-5 py-6 text-center transition-colors hover:border-[#FF4FA3]">
+                  <span className="text-sm font-extrabold text-[#0B1E6B]">{imageFile ? imageFile.name : 'Choose an image'}</span>
+                  <span className="text-xs text-[#4A5588]">JPEG, PNG or WebP</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                    className="hidden"
+                  />
+                </label>
               </div>
 
-              <div>
-                <label className="block text-[10px] font-bold text-stone-500 uppercase mb-2">Category</label>
-                <select
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full bg-transparent border-b-2 border-stone-200 py-3 text-sm outline-none cursor-pointer"
-                >
-                  <option value="">Select category...</option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-4">
-                <button type="button" onClick={closeModal}
-                  className="text-stone-500 font-bold hover:text-stone-700 transition-colors text-xs uppercase tracking-widest cursor-pointer">Cancel</button>
-                <button type="submit" disabled={submitting}
-                  className="bg-[#C6007E] text-white px-8 py-3 font-black uppercase tracking-widest hover:bg-[#a10065] transition-colors text-xs disabled:opacity-50 cursor-pointer">
-                  {submitting ? 'Saving...' : (editId ? 'Update Blog' : 'Create Blog')}
+              <div className="flex flex-wrap items-center justify-end gap-2.5">
+                <button type="button" onClick={closeModal} className="inline-flex items-center gap-2 rounded-full border-2 border-[#0B1E6B] bg-white px-6 py-3 text-sm font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]">
+                  Cancel
+                </button>
+                <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 rounded-full bg-[#FF4FA3] px-6 py-3 text-sm font-extrabold text-[#0B1E6B] transition-transform hover:-translate-y-0.5 active:scale-95 disabled:pointer-events-none disabled:opacity-60">
+                  {submitting ? 'Saving...' : (editId ? 'Update work' : 'Create work')}
                 </button>
               </div>
             </form>

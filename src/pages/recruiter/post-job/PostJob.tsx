@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import RecruiterGuard from '../../../auth/RecruiterGuard';
 import { getJobOptions, createJob, addRole } from '../../../api/job.api';
+import { ArrowLeft } from 'lucide-react';
 import JobInformationStep from './JobInformationStep';
 import RolesStep from './RolesStep';
 
@@ -47,7 +48,7 @@ export default function PostJob() {
  }, []);
 
  const handleNext = () => {
-  if (jobData.castingService === 'manual') return; // Cannot proceed if manual
+  if (jobData.castingService === 'manual') return;
   if (!jobData.title || !jobData.categoryId || !jobData.paymentInfo) {
    setError('Please fill in all required job fields.');
    return;
@@ -62,8 +63,7 @@ export default function PostJob() {
   try {
    setSubmitting(true);
    setError('');
-   
-   // 1. Create Job
+
    const res = await createJob({
     ...jobData,
     castingDates: jobData.castingDates.length > 0 ? jobData.castingDates : null,
@@ -71,7 +71,6 @@ export default function PostJob() {
    });
    const newJobId = res.data.data.id;
 
-   // 2. Add Roles sequentially
    for (const role of rolesData) {
     await addRole(newJobId, {
      ...role,
@@ -81,7 +80,6 @@ export default function PostJob() {
     });
    }
 
-   // Success
    navigate('/dashboard/recruiter');
   } catch (err: any) {
    setError(err.response?.data?.message || 'Failed to post job');
@@ -91,9 +89,10 @@ export default function PostJob() {
 
  if (loading) {
   return (
-   <div className="min-h-[400px] flex items-center justify-center bg-neutral-50">
-    <div className="text-xs font-black text-[#3835A4]/60 animate-pulse">
-     Loading Systems...
+   <div className="flex min-h-screen items-center justify-center bg-white font-jakarta">
+    <div className="flex flex-col items-center gap-5">
+     <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
+     <span className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading form</span>
     </div>
    </div>
   );
@@ -101,38 +100,63 @@ export default function PostJob() {
 
  return (
   <RecruiterGuard>
-  <div className="min-h-screen bg-neutral-50 text-[#3835A4] font-sans p-4 md:p-8 lg:p-12 relative overflow-hidden">
-   <div className="w-full max-w-4xl mx-auto space-y-10 relative z-10">
-    
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-[#3835A4]/10 pb-6">
-     <div>
-      {/* <span className="text-[9px] font-black text-[#C6007E] block mb-1">Job Creator</span> */}
-      <h1 className="text-3xl md:text-4xl font-black text-[#3835A4]">
-       Post a New Job
-      </h1>
+   <div className="min-h-screen bg-white font-jakarta text-[#0B1E6B]">
+    <section className="relative overflow-hidden bg-[#0B1E6B] text-white">
+     <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
+     <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+     <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-start justify-between gap-8 px-[clamp(20px,5.5vw,80px)] pb-[70px] pt-16">
+      <div className="min-w-0 flex-1 basis-[420px]">
+       <Link to="/dashboard/recruiter/jobs" className="inline-flex items-center gap-1.5 text-sm font-extrabold text-white/80 transition-colors hover:text-white">
+        <ArrowLeft className="h-4 w-4" /> Back to Manage Jobs
+       </Link>
+       <div className="mt-3 text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Recruiter</div>
+       <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
+        Post <span className="text-[#FF4FA3]">New Job</span>
+       </h1>
+       <p className="mt-4 text-[17px] font-bold leading-[1.6] text-[#FFD1E8]">Create a casting call and start receiving applications.</p>
+      </div>
      </div>
-     <div className="text-xs font-bold bg-white px-4 py-2 rounded-lg border border-[#3835A4]/10 shadow-sm">
-      Step {step} of {jobData.castingService === 'manual' ? 1 : 2}
-     </div>
-    </div>
+    </section>
 
-    {error && (
-     <div className="p-4 rounded-xl bg-red-50/60 border border-red-100 text-red-600 text-sm font-semibold animate-fadeIn">
-      {error}
+    <div className="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-12">
+     <div className="mb-6 flex flex-wrap gap-2.5">
+      <button
+       type="button"
+       onClick={() => setStep(1)}
+       className={`rounded-full px-5 py-[9px] text-sm font-extrabold transition-colors ${
+        step === 1 ? 'bg-[#FF4FA3] text-[#0B1E6B]' : 'border-2 border-[#0B1E6B] bg-white text-[#0B1E6B] hover:bg-[#FFEAF4]'
+       }`}
+      >
+       1. Job info
+      </button>
+      <button
+       type="button"
+       disabled={step < 2}
+       onClick={() => step >= 2 && setStep(2)}
+       className={`rounded-full px-5 py-[9px] text-sm font-extrabold transition-colors disabled:cursor-not-allowed ${
+        step === 2 ? 'bg-[#FF4FA3] text-[#0B1E6B]' : 'border-2 border-[#0B1E6B] bg-white text-[#0B1E6B] enabled:hover:bg-[#FFEAF4] disabled:opacity-40'
+       }`}
+      >
+       2. Roles ({rolesData.length})
+      </button>
      </div>
-    )}
 
-    <div className="bg-white border border-[#3835A4]/10 rounded-2xl p-6 md:p-10 shadow-xl shadow-[#3835A4]/5">
+     {error && (
+      <div className="mb-6 rounded-2xl border-2 border-[#FF4FA3] bg-[#FFEAF4] px-5 py-3 text-sm font-bold text-[#C71E7B]">
+       {error}
+      </div>
+     )}
+
      {step === 1 && (
-      <JobInformationStep 
-       data={jobData} 
+      <JobInformationStep
+       data={jobData}
        updateData={(updates: any) => setJobData({ ...jobData, ...updates })}
        options={options}
        onNext={handleNext}
       />
      )}
      {step === 2 && (
-      <RolesStep 
+      <RolesStep
        roles={rolesData}
        setRoles={setRolesData}
        jobPaymentInfo={jobData.paymentInfo}
@@ -143,9 +167,7 @@ export default function PostJob() {
       />
      )}
     </div>
-
    </div>
-  </div>
   </RecruiterGuard>
  );
 }

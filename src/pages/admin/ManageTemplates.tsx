@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
-import { getEmailTemplates, getEmailTemplateByKey, updateEmailTemplate } from '../../api/admin.api';
-import HtmlEditor from '../../components/HtmlEditor';
+﻿import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { getEmailTemplates } from '../../api/admin.api';
+import { Mail } from 'lucide-react';
 
 interface Template {
   id: string;
@@ -11,13 +12,9 @@ interface Template {
 }
 
 const ManageTemplates = () => {
+  const navigate = useNavigate();
   const [templates, setTemplates] = useState<Template[]>([]);
-  const [selected, setSelected] = useState<Template | null>(null);
-  const [subject, setSubject] = useState('');
-  const [body, setBody] = useState('');
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [success, setSuccess] = useState('');
 
   useEffect(() => {
     getEmailTemplates()
@@ -26,100 +23,48 @@ const ManageTemplates = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleSelect = async (key: string) => {
-    try {
-      const res = await getEmailTemplateByKey(key);
-      const tpl = res.data.data;
-      setSelected(tpl);
-      setSubject(tpl.subject);
-      setBody(tpl.body);
-      setSuccess('');
-    } catch {}
-  };
-
-  const handleSave = async () => {
-    if (!selected) return;
-    setSaving(true);
-    setSuccess('');
-    try {
-      await updateEmailTemplate(selected.templateKey, { subject, body });
-      setSuccess('Template updated successfully');
-      setTemplates((prev) => prev.map((t) => t.id === selected.id ? { ...t, subject } : t));
-    } catch {
-      setSuccess('Failed to save');
-    } finally {
-      setSaving(false);
-    }
-  };
-
   return (
-    <div className="flex gap-6 h-[calc(100vh-140px)]">
-      {/* Sidebar */}
-      <div className="w-72 shrink-0 bg-white border border-stone-200 overflow-y-auto">
-        <div className="p-4 border-b border-stone-100">
-          <h2 className="text-sm font-black text-[#3835A4]">Email Templates</h2>
-          <p className="text-[10px] text-stone-400 mt-1">{templates.length} templates</p>
+    <div className="-m-6 bg-white font-jakarta text-[#0B1E6B]">
+      <section className="border-b-2 border-[#0B1E6B] bg-[#FFEAF4]">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-4 px-[clamp(16px,3vw,48px)] py-[26px]">
+          <div>
+            <span className="text-[13px] font-bold text-[#4A5588]">Admin / Content</span>
+            <h1 className="mt-2 font-grotesque text-[clamp(32px,4vw,48px)] font-extrabold leading-none tracking-[-1.5px]">Email templates</h1>
+            <div className="mt-1.5 text-[15px] text-[#4A5588]">{templates.length} templates</div>
+          </div>
         </div>
-        {loading ? (
-          <div className="p-4 text-xs text-stone-400 font-bold">Loading...</div>
-        ) : (
-          templates.map((tpl) => (
-            <button
-              key={tpl.id}
-              onClick={() => handleSelect(tpl.templateKey)}
-              className={`w-full text-left px-4 py-3 border-b border-stone-50 hover:bg-stone-50 transition-colors cursor-pointer ${
-                selected?.templateKey === tpl.templateKey ? 'bg-[#3835A4]/5 border-l-2 border-l-[#3835A4]' : ''
-              }`}
-            >
-              <div className="text-xs font-bold text-stone-700 capitalize">{tpl.templateKey.replace(/_/g, ' ')}</div>
-              <div className="text-[10px] text-stone-400 mt-0.5 line-clamp-1">{tpl.subject}</div>
-            </button>
-          ))
-        )}
-      </div>
+      </section>
 
-      {/* Editor */}
-      <div className="flex-1 bg-white border border-stone-200 p-6 overflow-y-auto">
-        {!selected ? (
-          <div className="flex items-center justify-center h-full text-stone-400 text-sm font-bold">
-            Select a template to edit
+      <section>
+        <div className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,48px)] pb-10 pt-7">
+          <div className="overflow-hidden rounded-[24px] border-2 border-[#0B1E6B]">
+            {loading ? (
+              <div className="px-5 py-14 text-center text-sm font-bold text-[#4A5588]">Loading...</div>
+            ) : templates.length === 0 ? (
+              <div className="px-5 py-14 text-center text-sm font-bold text-[#4A5588]">No templates found</div>
+            ) : templates.map((tpl) => (
+              <div key={tpl.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-[#0B1E6B]/15 px-[22px] py-4 first:border-t-0">
+                <span className="flex min-w-0 items-center gap-3.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#FFEAF4]">
+                    <Mail className="h-5 w-5 text-[#C71E7B]" strokeWidth={2.2} />
+                  </span>
+                  <span className="min-w-0">
+                    <b className="block capitalize text-[#0B1E6B]">{tpl.templateKey.replace(/_/g, ' ')}</b>
+                    <span className="block truncate text-[14px] text-[#4A5588]">{tpl.subject}</span>
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/admin/templates/${tpl.templateKey}/edit`)}
+                  className="shrink-0 rounded-full border-2 border-[#0B1E6B] bg-white px-[18px] py-2 text-[13px] font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
+                >
+                  Edit
+                </button>
+              </div>
+            ))}
           </div>
-        ) : (
-          <div className="space-y-5 max-w-3xl">
-            <div>
-              <h3 className="text-lg font-black text-[#3835A4] capitalize">{selected.templateKey.replace(/_/g, ' ')}</h3>
-              <p className="text-xs text-stone-500 mt-1">{selected.description}</p>
-            </div>
-
-            {success && (
-              <div className="p-3 bg-green-50 border border-green-200 text-green-600 text-xs font-bold">{success}</div>
-            )}
-
-            <div>
-              <label className="block text-[10px] font-bold text-stone-500 uppercase mb-2">Subject</label>
-              <input
-                type="text" value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                className="w-full bg-transparent border-b-2 border-stone-200 py-3 text-sm outline-none focus:border-[#3835A4]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] font-bold text-stone-500 uppercase mb-2">Email Body (HTML)</label>
-              <HtmlEditor key={selected.templateKey} value={body} onChange={setBody} />
-            </div>
-
-            <div className="flex justify-end pt-4">
-              <button
-                onClick={handleSave} disabled={saving}
-                className="bg-[#C6007E] text-white px-8 py-3 font-black uppercase tracking-widest hover:bg-[#a10065] transition-colors text-xs disabled:opacity-50 cursor-pointer"
-              >
-                {saving ? 'Saving...' : 'Save Template'}
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+        </div>
+      </section>
     </div>
   );
 };

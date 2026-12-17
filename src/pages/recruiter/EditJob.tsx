@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import RecruiterGuard from '../../auth/RecruiterGuard';
 import { getJobOptions, getJobById, updateJob, addRole, updateRole, deleteRole } from '../../api/job.api';
+import { ArrowLeft } from 'lucide-react';
 import JobInformationStep from './post-job/JobInformationStep';
 import RolesStep from './post-job/RolesStep';
 
@@ -143,7 +144,7 @@ export default function EditJob() {
       });
 
       const existingRoles = await getJobById(jobId).then(r => r.data.data.roles || []);
-      const existingRoleIds = new Set(existingRoles.map((r: any) => r.id));
+      const existingRoleIds = new Set<string>(existingRoles.map((r: any) => r.id));
 
       for (const role of rolesData) {
         const payload = {
@@ -184,56 +185,86 @@ export default function EditJob() {
 
   if (loading) {
     return (
-      <div className="min-h-[400px] flex items-center justify-center bg-neutral-50">
-        <div className="text-xs font-black text-[#3835A4]/60 animate-pulse">Loading job data...</div>
+      <div className="flex min-h-[400px] items-center justify-center bg-white font-jakarta">
+        <div className="flex flex-col items-center gap-5">
+          <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#FFEAF4] border-t-[#FF4FA3]" />
+          <span className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading job</span>
+        </div>
       </div>
     );
   }
 
   return (
     <RecruiterGuard>
-    <div className="min-h-screen bg-neutral-50 text-[#3835A4] font-sans p-4 md:p-8 lg:p-12 relative overflow-hidden">
-      <div className="w-full max-w-4xl mx-auto space-y-10 relative z-10">
-        
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-[#3835A4]/10 pb-6">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-black text-[#3835A4]">Edit Job</h1>
+      <div className="min-h-screen bg-white font-jakarta text-[#0B1E6B]">
+        <section className="border-b-2 border-[#0B1E6B] bg-[#FFEAF4]">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-4 px-[clamp(16px,3vw,48px)] py-[26px]">
+            <div>
+              <Link to="/dashboard/recruiter/jobs" className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#C71E7B] hover:underline">
+                <ArrowLeft className="h-4 w-4" /> Back to Manage Jobs
+              </Link>
+              <h1 className="mt-2 font-grotesque text-[clamp(32px,4vw,48px)] font-extrabold leading-none tracking-[-1.5px]">Edit job</h1>
+            </div>
           </div>
-          <div className="text-xs font-bold bg-white px-4 py-2 rounded-lg border border-[#3835A4]/10 shadow-sm">
-            Step {step} of 2
+        </section>
+
+        <section>
+          <div className="mx-auto max-w-[1440px] px-[clamp(16px,3vw,48px)] pb-10 pt-7">
+            <div className="mb-5 flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className={`rounded-full px-5 py-[9px] text-sm font-extrabold transition-colors ${
+                  step === 1 ? 'bg-[#FF4FA3] text-[#0B1E6B]' : 'border-2 border-[#0B1E6B] bg-white text-[#0B1E6B] hover:bg-[#FFEAF4]'
+                }`}
+              >
+                1. Job info
+              </button>
+              <button
+                type="button"
+                disabled={step < 2}
+                onClick={() => step >= 2 && setStep(2)}
+                className={`rounded-full px-5 py-[9px] text-sm font-extrabold transition-colors disabled:cursor-not-allowed ${
+                  step === 2 ? 'bg-[#FF4FA3] text-[#0B1E6B]' : 'border-2 border-[#0B1E6B] bg-white text-[#0B1E6B] enabled:hover:bg-[#FFEAF4] disabled:opacity-40'
+                }`}
+              >
+                2. Roles ({rolesData.length})
+              </button>
+            </div>
+
+            {error && (
+              <div className="mb-5 rounded-2xl border-2 border-[#FF4FA3] bg-[#FFEAF4] px-5 py-3 text-sm font-bold text-[#C71E7B]">
+                {error}
+              </div>
+            )}
+
+            {step === 1 && (
+              <JobInformationStep
+                data={jobData}
+                updateData={(updates: any) => setJobData({ ...jobData, ...updates })}
+                options={options}
+                onNext={handleNext}
+              />
+            )}
+            {step === 2 && (
+              <div className="rounded-[28px] bg-[#FFEAF4] p-6 sm:px-7 sm:py-[26px]">
+                <div className="rounded-[22px] border-2 border-[#0B1E6B] bg-white p-4 sm:p-5">
+                  <RolesStep
+                    roles={rolesData}
+                    setRoles={setRolesData}
+                    jobPaymentInfo={jobData.paymentInfo}
+                    options={options}
+                    onBack={handleBack}
+                    onSubmit={handleSubmit}
+                    submitting={submitting}
+                    submitLabel="Save changes"
+                  />
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-
-        {error && (
-          <div className="p-4 rounded-xl bg-red-50/60 border border-red-100 text-red-600 text-sm font-semibold animate-fadeIn">
-            {error}
-          </div>
-        )}
-
-        <div className="bg-white border border-[#3835A4]/10 rounded-2xl p-6 md:p-10 shadow-xl shadow-[#3835A4]/5">
-          {step === 1 && (
-            <JobInformationStep 
-              data={jobData} 
-              updateData={(updates: any) => setJobData({ ...jobData, ...updates })}
-              options={options}
-              onNext={handleNext}
-            />
-          )}
-          {step === 2 && (
-            <RolesStep 
-              roles={rolesData}
-              setRoles={setRolesData}
-              jobPaymentInfo={jobData.paymentInfo}
-              options={options}
-              onBack={handleBack}
-              onSubmit={handleSubmit}
-              submitting={submitting}
-            />
-          )}
-        </div>
-
+        </section>
       </div>
-    </div>
     </RecruiterGuard>
   );
 }

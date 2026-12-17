@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+﻿import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { getAdminJobs, updateAdminJobStatus, getActiveCompanies, adminCreateJob, adminAddRole, uploadAdminJobImage } from '../../api/admin.api';
 import { getJobOptions } from '../../api/job.api';
-import { Search, Plus, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Plus, ArrowLeft, ChevronLeft, ChevronRight, Upload } from 'lucide-react';
 import RolesStep from '../recruiter/post-job/RolesStep';
 import HtmlEditor from '../../components/HtmlEditor';
 
@@ -102,7 +102,7 @@ const ManageJobs = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [handleClickOutside]);
 
-  // ─── Post Job State ──────────────────────────────────────────────
+  // â”€â”€â”€ Post Job State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [companies, setCompanies] = useState<any[]>([]);
   const [postStep, setPostStep] = useState(1);
   const [options, setOptions] = useState<any>(null);
@@ -536,14 +536,16 @@ const ManageJobs = () => {
               <span className="mt-5 text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Loading form</span>
             </div>
           ) : (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#C71E7B]">
-                  {postStep === 1 ? 'Step 1 · Job information' : 'Step 2 · Roles'}
-                </div>
-                <div className="rounded-full border-2 border-[#0B1E6B] bg-white px-4 py-2 text-xs font-extrabold text-[#0B1E6B]">
-                  Step {postStep} of {jobData.castingService === 'manual' ? 1 : 2}
-                </div>
+<div className="flex flex-col gap-5">
+              <div className="flex flex-wrap gap-2.5">
+                <button type="button" onClick={() => setPostStep(1)}
+                  className={`rounded-full px-5 py-[9px] text-sm font-extrabold transition-colors ${postStep === 1 ? 'bg-[#FF4FA3] text-[#0B1E6B]' : 'border-2 border-[#0B1E6B] bg-white text-[#0B1E6B] hover:bg-[#FFEAF4]'}`}>
+                  1. Job info
+                </button>
+                <button type="button" disabled={postStep < 2} onClick={() => postStep >= 2 && setPostStep(2)}
+                  className={`rounded-full px-5 py-[9px] text-sm font-extrabold transition-colors disabled:cursor-not-allowed ${postStep === 2 ? 'bg-[#FF4FA3] text-[#0B1E6B]' : 'border-2 border-[#0B1E6B] bg-white text-[#0B1E6B] enabled:hover:bg-[#FFEAF4] disabled:opacity-40'}`}>
+                  2. Roles ({rolesData.length})
+                </button>
               </div>
 
               {postError && (
@@ -552,261 +554,195 @@ const ManageJobs = () => {
                 </div>
               )}
 
-              {/* Company Selection */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-[24px] border-2 border-[#0B1E6B] bg-white p-5">
-                  <label htmlFor="admin-job-company" className={labelClass}>Select Company *</label>
-                  <select
-                    id="admin-job-company"
-                    value={jobData.companyId}
-                    onChange={(e) => updateJobData({ companyId: e.target.value })}
-                    className={selectClass}
-                  >
-                    <option value="">Select a company...</option>
-                    {companies.map((c: any) => (
-                      <option key={c.id} value={c.id}>
-                        {c.companyName} ({c.name})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="rounded-[24px] border-2 border-[#0B1E6B] bg-white p-5">
-                  <span className={labelClass}>Casting Service</span>
-                  <div className="rounded-[14px] bg-[#FFEAF4] px-4 py-[13px] text-[15px] font-extrabold text-[#0B1E6B]">
-                    Manual
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-[28px] border-2 border-[#0B1E6B] bg-white">
-                {postStep === 1 && (
-                  <div className="space-y-8 p-5 sm:p-7">
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                      <div className="md:col-span-2">
+              {postStep === 1 ? (
+                <div className="flex flex-col gap-5">
+                  <div className="rounded-[28px] bg-[#FFEAF4] p-6 sm:px-7 sm:py-[26px]">
+                    <h2 className="mb-[18px] font-grotesque text-[22px] font-extrabold">Job info</h2>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="admin-job-company" className={labelClass}>Select Company *</label>
+                        <select id="admin-job-company" value={jobData.companyId}
+                          onChange={(e) => updateJobData({ companyId: e.target.value })} className={selectClass}>
+                          <option value="">Select a company...</option>
+                          {companies.map((c: any) => (
+                            <option key={c.id} value={c.id}>{c.companyName} ({c.name})</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
                         <span className={labelClass}>Casting Service</span>
-                        <div className="rounded-[14px] bg-[#FFEAF4] px-4 py-[13px] text-[15px] font-extrabold text-[#0B1E6B]">
-                          Manual
-                        </div>
+                        <div className="rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] font-extrabold text-[#0B1E6B]">Manual</div>
                       </div>
                       <div>
                         <label htmlFor="admin-job-title" className={labelClass}>Job Title *</label>
-                        <input
-                          id="admin-job-title"
-                          name="title" value={jobData.title}
-                          onChange={(e) => updateJobData({ title: e.target.value })}
-                          className={inputClass}
-                        />
+                        <input id="admin-job-title" name="title" value={jobData.title}
+                          onChange={(e) => updateJobData({ title: e.target.value })} className={inputClass} />
                       </div>
                       <div>
                         <label htmlFor="admin-job-subtitle" className={labelClass}>Job Sub Title *</label>
-                        <input
-                          id="admin-job-subtitle"
-                          name="subTitle" value={jobData.subTitle}
-                          onChange={(e) => updateJobData({ subTitle: e.target.value })}
-                          className={inputClass}
-                        />
+                        <input id="admin-job-subtitle" name="subTitle" value={jobData.subTitle}
+                          onChange={(e) => updateJobData({ subTitle: e.target.value })} className={inputClass} />
                       </div>
-                      <div className="md:col-span-2">
+                      <div className="sm:col-span-2">
                         <span className={labelClass}>Description *</span>
-                        <HtmlEditor
-                          value={jobData.description}
-                          onChange={(html) => updateJobData({ description: html })}
-                        />
-                      </div>
-                      <div className="md:col-span-2">
-                        <label htmlFor="admin-job-image" className={labelClass}>Job Image</label>
-                        <div className="flex items-center gap-4">
-                          <input
-                            id="admin-job-image"
-                            type="file"
-                            accept="image/*"
-                            onChange={handleJobImageUpload}
-                            className="w-full cursor-pointer rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-3 text-sm text-[#0B1E6B] outline-none transition-colors file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#FF4FA3] file:px-4 file:py-1.5 file:text-xs file:font-extrabold file:text-[#0B1E6B] focus:border-[#FF4FA3]"
-                          />
-                          {imageUploading && <span className="whitespace-nowrap text-xs font-bold text-[#C71E7B] animate-pulse">Uploading...</span>}
+                        <div className="overflow-hidden rounded-[14px] border-2 border-[#0B1E6B] bg-white">
+                          <HtmlEditor value={jobData.description} onChange={(html) => updateJobData({ description: html })} />
                         </div>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="admin-job-image" className={labelClass}>Job Image</label>
                         {jobData.image && (
-                          <div className="mt-2">
-                            <img src={jobData.image} alt="Job" className="h-28 w-auto rounded-2xl border-2 border-[#0B1E6B] object-contain" />
-                            <button type="button" onClick={() => updateJobData({ image: '' })} className="mt-1 cursor-pointer text-[11px] font-extrabold text-[#C71E7B] hover:underline">Remove</button>
+                          <div className="mb-3 flex items-center gap-3">
+                            <img src={jobData.image} alt="Job" className="h-24 w-auto rounded-[14px] border-2 border-[#FF4FA3] bg-white object-contain p-1" />
+                            <button type="button" onClick={() => updateJobData({ image: '' })} className="cursor-pointer text-xs font-extrabold text-[#C71E7B] hover:underline">Remove</button>
                           </div>
                         )}
+                        <label htmlFor="admin-job-image" className="flex cursor-pointer items-center gap-3.5 rounded-[18px] border-[3px] border-dashed border-[#0B1E6B] bg-white px-[22px] py-[22px] transition-colors hover:border-[#FF4FA3]">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FF4FA3] text-[#0B1E6B]">
+                            <Upload className="h-5 w-5" />
+                          </span>
+                          <span>
+                            <b className="block text-sm font-extrabold">{imageUploading ? 'Uploading...' : 'Choose file'}</b>
+                            <span className="text-[13px] text-[#4A5588]">JPEG or PNG</span>
+                          </span>
+                          <input id="admin-job-image" type="file" accept="image/*" onChange={handleJobImageUpload} className="hidden" />
+                        </label>
                       </div>
-                      <div className="md:col-span-2">
+                    </div>
+                  </div>
+
+                  <div className="rounded-[28px] bg-[#FFEAF4] p-6 sm:px-7 sm:py-[26px]">
+                    <h2 className="mb-[18px] font-grotesque text-[22px] font-extrabold">Details</h2>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                      <div>
                         <label htmlFor="admin-job-usage" className={labelClass}>Usage *</label>
-                        <input
-                          id="admin-job-usage"
-                          name="usage" value={jobData.usage}
-                          onChange={(e) => updateJobData({ usage: e.target.value })}
-                          className={inputClass}
-                        />
+                        <input id="admin-job-usage" name="usage" value={jobData.usage}
+                          onChange={(e) => updateJobData({ usage: e.target.value })} className={inputClass} />
                       </div>
                       <div>
                         <label htmlFor="admin-job-category" className={labelClass}>Category *</label>
-                        <select
-                          id="admin-job-category"
-                          name="categoryId" value={jobData.categoryId}
-                          onChange={(e) => updateJobData({ categoryId: e.target.value })}
-                          className={selectClass}
-                        >
+                        <select id="admin-job-category" name="categoryId" value={jobData.categoryId}
+                          onChange={(e) => updateJobData({ categoryId: e.target.value })} className={selectClass}>
                           <option value="">Select Category...</option>
                           {options?.categories?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
                         </select>
                       </div>
                       <div>
                         <label htmlFor="admin-job-project-type" className={labelClass}>Project Type *</label>
-                        <select
-                          id="admin-job-project-type"
-                          name="projectTypeId" value={jobData.projectTypeId}
-                          onChange={(e) => updateJobData({ projectTypeId: e.target.value })}
-                          className={selectClass}
-                        >
+                        <select id="admin-job-project-type" name="projectTypeId" value={jobData.projectTypeId}
+                          onChange={(e) => updateJobData({ projectTypeId: e.target.value })} className={selectClass}>
                           <option value="">Select Project Type...</option>
                           {options?.projectTypes?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
                         </select>
                       </div>
                       <div>
                         <label htmlFor="admin-job-payment" className={labelClass}>Payment Info *</label>
-                        <select
-                          id="admin-job-payment"
-                          name="paymentInfo" value={jobData.paymentInfo}
-                          onChange={(e) => updateJobData({ paymentInfo: e.target.value })}
-                          className={selectClass}
-                        >
+                        <select id="admin-job-payment" name="paymentInfo" value={jobData.paymentInfo}
+                          onChange={(e) => updateJobData({ paymentInfo: e.target.value })} className={selectClass}>
                           <option value="">Select...</option>
                           <option value="paid">Paid</option>
                           <option value="unpaid">Unpaid</option>
                         </select>
                       </div>
-                      <div>
-                        <label htmlFor="admin-job-last-date" className={labelClass}>Last Date To Apply *</label>
-                        <input
-                          id="admin-job-last-date"
-                          type="date"
-                          name="lastDateToApply" value={jobData.lastDateToApply}
-                          onChange={(e) => updateJobData({ lastDateToApply: e.target.value })}
-                          className={inputClass}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-8 border-t-2 border-[#0B1E6B]/10 pt-8 md:grid-cols-2">
-                      <div className="space-y-5">
-                        <h3 className="m-0 text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#C71E7B]">Casting Location & Dates</h3>
-                        <div>
-                          <label htmlFor="admin-casting-country" className={labelClass}>Country</label>
-                          <select
-                            id="admin-casting-country"
-                            name="castingCountryId" value={jobData.castingCountryId}
-                            onChange={(e) => updateJobData({ castingCountryId: e.target.value })}
-                            className={selectClass}
-                          >
-                            <option value="">Select...</option>
-                            {options?.countries?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                          </select>
-                        </div>
-                        <div>
-                          <label htmlFor="admin-casting-city" className={labelClass}>City</label>
-                          <select
-                            id="admin-casting-city"
-                            name="castingCityId" value={jobData.castingCityId}
-                            onChange={(e) => updateJobData({ castingCityId: e.target.value })}
-                            className={selectClass}
-                          >
-                            <option value="">Select...</option>
-                            {options?.cities?.filter((c: any) => !jobData.castingCountryId || c.countryId === jobData.castingCountryId)
-                              .map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                          </select>
-                        </div>
-                        <div className="space-y-2">
-                          <label htmlFor="adminNewCastingDate" className={labelClass}>Casting Dates *</label>
-                          <div className="flex gap-2">
-                            <input id="adminNewCastingDate" type="date" min={jobData.lastDateToApply || undefined}
-                              className={`${inputClass} flex-1`} />
-                            <button type="button" onClick={handleAddCastingDate}
-                              className="shrink-0 cursor-pointer rounded-full bg-[#FF4FA3] px-5 text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95">Add</button>
-                          </div>
-                          {castingDateWarn && <p className="m-0 text-[11px] font-bold text-[#C71E7B]">{castingDateWarn}</p>}
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {jobData.castingDates.map((date: string, i: number) => (
-                              <span key={i} className="flex items-center gap-2 rounded-full bg-[#FFEAF4] px-3 py-1 text-xs font-extrabold text-[#0B1E6B]">
-                                {date}
-                                <button type="button" onClick={() => handleRemoveDate('castingDates', i)}
-                                  className="cursor-pointer font-extrabold text-[#C71E7B]">&times;</button>
-                              </span>
-                            ))}
-                          </div>
-                          <p className="m-0 text-[11px] leading-relaxed text-[#4A5588]">
-                            Note: Please add all casting dates for this job. Click &ldquo;Add&rdquo; after selecting a date. You can remove any date by clicking the &times; button.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-5">
-                        <h3 className="m-0 text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#C71E7B]">Shoot / Project Location</h3>
-                        <div>
-                          <label htmlFor="admin-shoot-country" className={labelClass}>Country *</label>
-                          <select
-                            id="admin-shoot-country"
-                            name="shootingCountryId" value={jobData.shootingCountryId}
-                            onChange={(e) => updateJobData({ shootingCountryId: e.target.value })}
-                            className={selectClass}
-                          >
-                            <option value="">Select...</option>
-                            {options?.countries?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                          </select>
-                        </div>
-                        <div>
-                          <label htmlFor="admin-shoot-city" className={labelClass}>City</label>
-                          <select
-                            id="admin-shoot-city"
-                            name="shootingCityId" value={jobData.shootingCityId}
-                            onChange={(e) => updateJobData({ shootingCityId: e.target.value })}
-                            className={selectClass}
-                          >
-                            <option value="">Select...</option>
-                            {options?.cities?.filter((c: any) => !jobData.shootingCountryId || c.countryId === jobData.shootingCountryId)
-                              .map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                          </select>
-                        </div>
-                        <div className="space-y-2">
-                          <label htmlFor="adminNewShootingDate" className={labelClass}>Shoot Dates *</label>
-                          <div className="flex gap-2">
-                            <input id="adminNewShootingDate" type="date" min={jobData.lastDateToApply || undefined}
-                              className={`${inputClass} flex-1`} />
-                            <button type="button" onClick={handleAddShootingDate}
-                              className="shrink-0 cursor-pointer rounded-full bg-[#FF4FA3] px-5 text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95">Add</button>
-                          </div>
-                          {shootingDateWarn && <p className="m-0 text-[11px] font-bold text-[#C71E7B]">{shootingDateWarn}</p>}
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {jobData.shootingDates.map((date: string, i: number) => (
-                              <span key={i} className="flex items-center gap-2 rounded-full bg-[#FFEAF4] px-3 py-1 text-xs font-extrabold text-[#0B1E6B]">
-                                {date}
-                                <button type="button" onClick={() => handleRemoveDate('shootingDates', i)}
-                                  className="cursor-pointer font-extrabold text-[#C71E7B]">&times;</button>
-                              </span>
-                            ))}
-                          </div>
-                          <p className="m-0 text-[11px] leading-relaxed text-[#4A5588]">
-                            Note: Please add all shoot / project dates for this job. Click &ldquo;Add&rdquo; after selecting a date. You can remove any date by clicking the &times; button.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-end pt-6">
-                      <button
-                        type="button"
-                        onClick={handlePostNext}
-                        className="cursor-pointer rounded-full bg-[#FF4FA3] px-8 py-3.5 text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95"
-                      >
-                        Next Step &rarr;
-                      </button>
                     </div>
                   </div>
-                )}
-                {postStep === 2 && (
-                  <div className="p-5 sm:p-7">
+
+                  <div className="rounded-[28px] bg-[#FFEAF4] p-6 sm:px-7 sm:py-[26px]">
+                    <h2 className="mb-[18px] font-grotesque text-[22px] font-extrabold">Location</h2>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                      <div>
+                        <label htmlFor="admin-casting-country" className={labelClass}>Casting country</label>
+                        <select id="admin-casting-country" name="castingCountryId" value={jobData.castingCountryId}
+                          onChange={(e) => updateJobData({ castingCountryId: e.target.value })} className={selectClass}>
+                          <option value="">Select...</option>
+                          {options?.countries?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor="admin-casting-city" className={labelClass}>Casting city</label>
+                        <select id="admin-casting-city" name="castingCityId" value={jobData.castingCityId}
+                          onChange={(e) => updateJobData({ castingCityId: e.target.value })} className={selectClass}>
+                          <option value="">Select...</option>
+                          {options?.cities?.filter((c: any) => !jobData.castingCountryId || c.countryId === jobData.castingCountryId)
+                            .map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor="admin-shoot-country" className={labelClass}>Shooting country</label>
+                        <select id="admin-shoot-country" name="shootingCountryId" value={jobData.shootingCountryId}
+                          onChange={(e) => updateJobData({ shootingCountryId: e.target.value })} className={selectClass}>
+                          <option value="">Select...</option>
+                          {options?.countries?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor="admin-shoot-city" className={labelClass}>Shooting city</label>
+                        <select id="admin-shoot-city" name="shootingCityId" value={jobData.shootingCityId}
+                          onChange={(e) => updateJobData({ shootingCityId: e.target.value })} className={selectClass}>
+                          <option value="">Select...</option>
+                          {options?.cities?.filter((c: any) => !jobData.shootingCountryId || c.countryId === jobData.shootingCountryId)
+                            .map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[28px] bg-[#FFEAF4] p-6 sm:px-7 sm:py-[26px]">
+                    <h2 className="mb-[18px] font-grotesque text-[22px] font-extrabold">Dates</h2>
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                      <div>
+                        <label htmlFor="adminNewCastingDate" className={labelClass}>Casting dates *</label>
+                        <div className="flex gap-2">
+                          <input id="adminNewCastingDate" type="date" min={jobData.lastDateToApply || undefined} className={`${inputClass} flex-1`} />
+                          <button type="button" onClick={handleAddCastingDate} className="shrink-0 cursor-pointer rounded-full bg-[#0B1E6B] px-[22px] text-sm font-extrabold text-white">Add</button>
+                        </div>
+                        {castingDateWarn && <p className="mt-1.5 text-xs font-bold text-[#C71E7B]">{castingDateWarn}</p>}
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {jobData.castingDates.map((date: string, i: number) => (
+                            <span key={i} className="flex items-center gap-1.5 rounded-full border-2 border-[#0B1E6B]/20 bg-white px-3 py-1 text-xs font-bold">
+                              {date}
+                              <button type="button" onClick={() => handleRemoveDate('castingDates', i)} className="cursor-pointer font-extrabold text-[#C71E7B]">&times;</button>
+                            </span>
+                          ))}
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#4A5588]">Add all casting dates for this job. Click "Add" after selecting a date.</p>
+                      </div>
+                      <div>
+                        <label htmlFor="adminNewShootingDate" className={labelClass}>Shoot dates *</label>
+                        <div className="flex gap-2">
+                          <input id="adminNewShootingDate" type="date" min={jobData.lastDateToApply || undefined} className={`${inputClass} flex-1`} />
+                          <button type="button" onClick={handleAddShootingDate} className="shrink-0 cursor-pointer rounded-full bg-[#0B1E6B] px-[22px] text-sm font-extrabold text-white">Add</button>
+                        </div>
+                        {shootingDateWarn && <p className="mt-1.5 text-xs font-bold text-[#C71E7B]">{shootingDateWarn}</p>}
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {jobData.shootingDates.map((date: string, i: number) => (
+                            <span key={i} className="flex items-center gap-1.5 rounded-full border-2 border-[#0B1E6B]/20 bg-white px-3 py-1 text-xs font-bold">
+                              {date}
+                              <button type="button" onClick={() => handleRemoveDate('shootingDates', i)} className="cursor-pointer font-extrabold text-[#C71E7B]">&times;</button>
+                            </span>
+                          ))}
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#4A5588]">Add all shoot / project dates for this job. Click "Add" after selecting a date.</p>
+                      </div>
+                      <div className="lg:col-span-2">
+                        <label htmlFor="admin-job-last-date" className={labelClass}>Last date to apply *</label>
+                        <input id="admin-job-last-date" type="date" name="lastDateToApply" value={jobData.lastDateToApply}
+                          onChange={(e) => updateJobData({ lastDateToApply: e.target.value })} className={inputClass} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-[#0B1E6B] py-3 pl-6 pr-3 text-white sm:rounded-full sm:pl-[28px]">
+                    <span className="text-sm font-semibold text-white/80">Changes are saved when you press save</span>
+                    <button type="button" onClick={handlePostNext}
+                      className="cursor-pointer rounded-full bg-[#FF4FA3] px-[30px] py-3.5 text-sm font-extrabold text-[#0B1E6B] transition-transform hover:-translate-y-0.5 active:scale-95">
+                      Next step →
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-[28px] bg-[#FFEAF4] p-6 sm:px-7 sm:py-[26px]">
+                  <div className="rounded-[22px] border-2 border-[#0B1E6B] bg-white p-4 sm:p-5">
                     <RolesStep
                       roles={rolesData}
                       setRoles={setRolesData}
@@ -817,8 +753,8 @@ const ManageJobs = () => {
                       submitting={submitting}
                     />
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           )}
         </div>

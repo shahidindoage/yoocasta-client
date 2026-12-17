@@ -67,6 +67,7 @@ import ManageCategory from './pages/admin/ManageCategory';
 import ManageCity from './pages/admin/ManageCity';
 import ManageCountry from './pages/admin/ManageCountry';
 import ManageTemplates from './pages/admin/ManageTemplates';
+import TemplateEdit from './pages/admin/TemplateEdit';
 import ManageSubAdmins from './pages/admin/ManageSubAdmins';
 import ManageCms from './pages/admin/ManageCms';
 import CmsEdit from './pages/admin/CmsEdit';
@@ -133,6 +134,7 @@ function App() {
               <Route path="/admin/city" element={<ManageCity />} />
               <Route path="/admin/country" element={<ManageCountry />} />
               <Route path="/admin/templates" element={<ManageTemplates />} />
+              <Route path="/admin/templates/:key/edit" element={<TemplateEdit />} />
               <Route path="/admin/cms" element={<ManageCms />} />
               <Route path="/admin/cms/:key/edit" element={<CmsEdit />} />
               <Route path="/admin/report" element={<Report />} />
