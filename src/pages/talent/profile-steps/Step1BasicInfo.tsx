@@ -29,6 +29,7 @@ const MultiSelect = ({
   onToggle: (id: string) => void;
 }) => {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -40,6 +41,7 @@ const MultiSelect = ({
   }, []);
 
   const selectedNames = options.filter(o => selected.includes(o.id)).map(o => o.name);
+  const filteredOptions = options.filter(o => o.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
     <div className="relative" ref={ref}>
@@ -54,11 +56,26 @@ const MultiSelect = ({
         <span className={`flex-none text-xs text-[#0B1E6B]/50 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-2 max-h-52 w-full overflow-y-auto rounded-2xl border-2 border-[#0B1E6B] bg-white p-1.5 shadow-[0_18px_40px_-18px_rgba(11,30,107,0.45)]">
-          {options.length === 0 && (
-            <p className="px-3 py-2 text-xs font-semibold text-[#4A5588]">No options available</p>
-          )}
-          {options.map((opt) => (
+        <div className="absolute left-0 top-full z-50 mt-2 w-full overflow-hidden rounded-2xl border-2 border-[#0B1E6B] bg-white shadow-[0_18px_40px_-18px_rgba(11,30,107,0.45)]">
+          <div className="border-b border-[#0B1E6B]/15 p-2">
+            <input
+              autoFocus
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`Search ${label.toLowerCase()}...`}
+              aria-label={`Search ${label}`}
+              className="w-full rounded-full border-2 border-[#0B1E6B] px-3 py-1.5 text-[13px] font-semibold text-[#0B1E6B] outline-none placeholder:text-[#4A5588] focus:border-[#FF4FA3]"
+            />
+          </div>
+          <div className="max-h-44 overflow-y-auto p-1.5">
+            {options.length === 0 && (
+              <p className="px-3 py-2 text-xs font-semibold text-[#4A5588]">No options available</p>
+            )}
+            {options.length > 0 && filteredOptions.length === 0 && (
+              <p className="px-3 py-2 text-xs font-semibold text-[#4A5588]">No options found</p>
+            )}
+            {filteredOptions.map((opt) => (
             <label
               key={opt.id}
               className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
@@ -72,6 +89,7 @@ const MultiSelect = ({
               {opt.name}
             </label>
           ))}
+          </div>
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Upload, ImagePlus } from 'lucide-react';
 import PortfolioTab, { PortfolioSummary, type MediaCounts } from './PortfolioTab';
@@ -16,6 +16,13 @@ const Step5Photo = ({ onSubmit, onBack, loading, existingProfile, isFirstTime }:
   const [preview, setPreview] = useState<string | null>(existingProfile?.image || null);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState('');
+  const [toast, setToast] = useState('');
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(''), 4500);
+    return () => clearTimeout(t);
+  }, [toast]);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -37,7 +44,9 @@ const Step5Photo = ({ onSubmit, onBack, loading, existingProfile, isFirstTime }:
       return;
     }
     if (selected.size > 5 * 1024 * 1024) {
-      setError('File size must be under 5MB.');
+      const sizeMb = (selected.size / (1024 * 1024)).toFixed(1);
+      setFile(null);
+      setToast(`Image is too large (${sizeMb} MB). Please upload an image under 5 MB.`);
       return;
     }
 
@@ -62,6 +71,12 @@ const Step5Photo = ({ onSubmit, onBack, loading, existingProfile, isFirstTime }:
 
   return (
     <div>
+      {toast && (
+        <div className="fixed right-6 top-6 z-[70] flex max-w-sm items-start gap-3 rounded-[18px] border-2 border-[#FF4FA3] bg-[#FFEAF4] px-5 py-3.5 shadow-[0_18px_40px_rgba(11,30,107,0.25)]">
+          <p className="m-0 flex-1 text-sm font-bold text-[#C71E7B]">{toast}</p>
+          <button type="button" aria-label="Dismiss" onClick={() => setToast('')} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-[#0B1E6B] bg-white text-xs font-extrabold text-[#0B1E6B]">×</button>
+        </div>
+      )}
       {error && (
         <div className="mb-4 rounded-2xl border-2 border-[#FF4FA3] bg-[#FFEAF4] px-5 py-3 text-sm font-bold text-[#C71E7B]">
           {error}
@@ -115,6 +130,12 @@ const Step5Photo = ({ onSubmit, onBack, loading, existingProfile, isFirstTime }:
                 <span className="text-right font-extrabold text-[#0B1E6B]">400 × 400 px</span>
               </div>
             </div>
+
+            {error && (
+              <p className="mt-3 rounded-[14px] border-2 border-[#FF4FA3] bg-[#FFEAF4] px-4 py-2.5 text-sm font-bold text-[#C71E7B]">
+                {error}
+              </p>
+            )}
 
             <input
               ref={inputRef}

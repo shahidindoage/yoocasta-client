@@ -168,6 +168,7 @@ const EAV_CONFIG: Record<string, Record<string, { label: string; type: 'multiSel
 };
 
 const AGE_RANGES = [
+  { id: 'below18', label: 'Below 18', from: undefined as number | undefined, to: 17 },
   { id: '18-25', label: '18–25', from: 18, to: 25 },
   { id: '26-35', label: '26–35', from: 26, to: 35 },
   { id: '36-50', label: '36–50', from: 36, to: 50 },

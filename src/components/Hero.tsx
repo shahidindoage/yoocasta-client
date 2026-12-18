@@ -9,11 +9,12 @@ const CATEGORIES = [
   'Models', 'Photographers', 'Promoters', 'Singers',
 ];
 
-const LOCATIONS = [
-  'Sharjah, United Arab Emirates', 'Dubai, United Arab Emirates',
-  'Abu Dhabi, United Arab Emirates', 'Al Ayn, United Arab Emirates',
-  '`Ajman, United Arab Emirates', 'Al Fujayrah, United Arab Emirates',
+const FALLBACK_LOCATIONS = [
+  'Dubai, United Arab Emirates', 'Sharjah, United Arab Emirates',
+  'Abu Dhabi, United Arab Emirates', '`Ajman, United Arab Emirates',
+  'Ras al Khaymah, United Arab Emirates', 'Al Fujayrah, United Arab Emirates',
 ];
+
 
 const HERO_PORTRAIT = '/home/762f745a88a6b4bcc24d2b9fbc6ae38e.jpg';
 
@@ -24,6 +25,7 @@ export default function Hero() {
   const [selectedLocation, setSelectedLocation] = useState('');
   const [selectedGender, setSelectedGender] = useState('');
   const [keyword, setKeyword] = useState('');
+  const [locations, setLocations] = useState<string[]>(FALLBACK_LOCATIONS);
   const [cms, setCms] = useState<any>(() => getCachedCms('home'));
 
   useEffect(() => {
@@ -53,6 +55,21 @@ export default function Hero() {
         applyMeta(d);
       })
       .catch(() => { if (!cached) setCms({}); });
+    return () => { active = false; };
+  }, []);
+
+  // Top locations that actually have jobs (falls back to the preset list).
+  useEffect(() => {
+    let active = true;
+    api.get('/jobs/public/top-cities?limit=6')
+      .then((res) => {
+        if (!active) return;
+        const cities = res.data?.data || [];
+        if (Array.isArray(cities) && cities.length) {
+          setLocations(cities.map((c: any) => c.country?.name ? `${c.name}, ${c.country.name}` : c.name));
+        }
+      })
+      .catch(() => {});
     return () => { active = false; };
   }, []);
 
@@ -138,7 +155,7 @@ export default function Hero() {
                 className={`${inputCls} basis-full cursor-pointer shadow-[inset_0_0_0_1.5px_#0B1E6B] sm:basis-[130px] sm:flex-1`}
               >
                 <option value="">All locations</option>
-                {LOCATIONS.map((loc) => (
+                {locations.map((loc) => (
                   <option key={loc} value={loc}>{loc}</option>
                 ))}
               </select>

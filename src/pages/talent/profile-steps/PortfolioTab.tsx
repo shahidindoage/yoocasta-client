@@ -82,7 +82,14 @@ const PortfolioTab = ({ existingProfile, showSummary = true, showLibrary = true,
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState('');
   const [error, setError] = useState('');
+  const [toast, setToast] = useState('');
   const [success, setSuccess] = useState('');
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(''), 4500);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   const imageRef = useRef<HTMLInputElement>(null);
   const actingVideoRef = useRef<HTMLInputElement>(null);
@@ -163,13 +170,33 @@ const PortfolioTab = ({ existingProfile, showSummary = true, showLibrary = true,
     const availableSlots = maxLimit - currentCount;
 
     if (availableSlots <= 0) {
-      setError(`Max limit reached. You can upload up to ${maxLimit} ${typeName}.`);
+      setToast(`Max limit reached. You can upload up to ${maxLimit} ${typeName}.`);
       return;
     }
 
     if (files.length > availableSlots) {
-      setError(`You can only add ${availableSlots} more ${typeName}. You selected ${files.length}.`);
+      setToast(`You can only add ${availableSlots} more ${typeName}. You selected ${files.length}.`);
       return;
+    }
+
+    if (type === 'IMAGE') {
+      const oversized = Array.from(files).find(f => f.size > 5 * 1024 * 1024);
+      if (oversized) {
+        const sizeMb = (oversized.size / (1024 * 1024)).toFixed(1);
+        setToast(`"${oversized.name}" is too large (${sizeMb} MB). Photos must be under 5 MB each — nothing was uploaded.`);
+        setSuccess('');
+        return;
+      }
+    }
+
+    if (type === 'ACTING_VIDEO' || type === 'VIDEO' || type === 'CASTING_VIDEO') {
+      const oversized = Array.from(files).find(f => f.size > 200 * 1024 * 1024);
+      if (oversized) {
+        const sizeMb = (oversized.size / (1024 * 1024)).toFixed(1);
+        setToast(`"${oversized.name}" is too large (${sizeMb} MB). Videos must be under 200 MB each — nothing was uploaded.`);
+        setSuccess('');
+        return;
+      }
     }
 
     try {
@@ -220,6 +247,16 @@ const PortfolioTab = ({ existingProfile, showSummary = true, showLibrary = true,
 
   const handleUploadAllLinks = async () => {
     if (pendingLinks.length === 0) return;
+    const actingLinks = pendingLinks.filter(l => l.type !== 'CASTING_VIDEO').length;
+    const castingLinks = pendingLinks.filter(l => l.type === 'CASTING_VIDEO').length;
+    if (currentVideos + actingLinks > limits.maxVideos) {
+      setToast(`Video limit reached. You can upload up to ${limits.maxVideos} acting videos — nothing was uploaded.`);
+      return;
+    }
+    if (currentCasting + castingLinks > limits.maxCasting) {
+      setToast(`Casting video limit reached. You can upload up to ${limits.maxCasting} casting video — nothing was uploaded.`);
+      return;
+    }
     try {
       setUploading(true); setError('');
       setUploadProgress(`Uploading ${pendingLinks.length} link(s)...`);
@@ -289,6 +326,12 @@ const PortfolioTab = ({ existingProfile, showSummary = true, showLibrary = true,
 
   return (
     <div className="space-y-6">
+      {toast && (
+        <div className="fixed right-6 top-6 z-[70] flex max-w-sm items-start gap-3 rounded-[18px] border-2 border-[#FF4FA3] bg-[#FFEAF4] px-5 py-3.5 shadow-[0_18px_40px_rgba(11,30,107,0.25)]">
+          <p className="m-0 flex-1 text-sm font-bold text-[#C71E7B]">{toast}</p>
+          <button type="button" aria-label="Dismiss" onClick={() => setToast('')} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-[#0B1E6B] bg-white text-xs font-extrabold text-[#0B1E6B]">×</button>
+        </div>
+      )}
       {(error || success) && (
         <div className="space-y-2">
           {error && (

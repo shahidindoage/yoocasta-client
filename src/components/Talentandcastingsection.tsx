@@ -120,13 +120,13 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
   const { user } = useAuthStore();
   const [jobs, setJobs] = useState<any[]>(() => {
     try {
-      const cached = sessionStorage.getItem('home_jobs_cache');
+      const cached = sessionStorage.getItem('home_jobs_cache_latest');
       if (cached) return JSON.parse(cached);
     } catch {}
     return [];
   });
   const [jobsLoading, setJobsLoading] = useState(() => {
-    try { return !sessionStorage.getItem('home_jobs_cache'); } catch { return true; }
+    try { return !sessionStorage.getItem('home_jobs_cache_latest'); } catch { return true; }
   });
   const [quickJob, setQuickJob] = useState<any>(null);
   const [applyRole, setApplyRole] = useState<any>(null);
@@ -148,11 +148,11 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
   }, []);
 
   useEffect(() => {
-    getPublicJobs({ page: 1, limit: 6, sort: 'latest' })
+    getPublicJobs({ page: 1, limit: 50, sort: 'latest' })
       .then(res => {
         const data = res.data.data.data || [];
         setJobs(data);
-        sessionStorage.setItem('home_jobs_cache', JSON.stringify(data));
+        sessionStorage.setItem('home_jobs_cache_latest', JSON.stringify(data));
       })
       .catch(() => {})
       .finally(() => setJobsLoading(false));
@@ -202,6 +202,16 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
     }
   };
 
+  const openJobs = jobs.filter((job: any) => !job.lastDateToApply || daysUntil(job.lastDateToApply) > 0);
+  const displayJobs = [...jobs]
+    .sort((a: any, b: any) => {
+      const aOpen = !a.lastDateToApply || daysUntil(a.lastDateToApply) > 0;
+      const bOpen = !b.lastDateToApply || daysUntil(b.lastDateToApply) > 0;
+      if (aOpen !== bOpen) return aOpen ? -1 : 1;
+      return new Date(b.datePosted || 0).getTime() - new Date(a.datePosted || 0).getTime();
+    })
+    .slice(0, 6);
+
   return (
     <section id="talent" className="bg-white font-jakarta">
       <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-20 lg:py-[72px]">
@@ -231,7 +241,7 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
                 </svg>
                 <span>Casting calls</span>
                 <span className="whitespace-nowrap text-xs font-bold opacity-80">
-                  {jobs.length > 0 ? `${jobs.length} open` : 'Open'}
+                  {openJobs.length > 0 ? `${openJobs.length} open` : 'Open'}
                 </span>
               </button>
               <button
@@ -309,7 +319,7 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
                     </div>
                   ))}
                 </div>
-              ) : jobs.length === 0 ? (
+              ) : displayJobs.length === 0 ? (
                 <div className="mx-auto max-w-2xl rounded-[32px] border border-dashed border-[#0B1E6B]/30 bg-white/60 py-20 text-center">
                   <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFEAF4]">
                     <AlertCircle className="h-7 w-7 text-[#C71E7B]" />
@@ -321,7 +331,7 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-[22px] sm:grid-cols-2 lg:grid-cols-3">
-                  {jobs.map((job: any) => {
+                  {displayJobs.map((job: any) => {
                     const firstRole = job.roles?.[0];
                     const daysLeft = job.lastDateToApply ? daysUntil(job.lastDateToApply) : null;
                     const isExpired = daysLeft !== null && daysLeft <= 0;
@@ -331,10 +341,10 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
                       <Link
                         key={job.id}
                         to={`/jobs/${job.id}`}
-                        className="yc-lift relative flex min-w-0 flex-col overflow-hidden rounded-[28px] bg-white"
+                        className="yc-lift relative flex min-w-0 flex-col rounded-[28px] bg-white"
                         style={{ border: '2px solid #0B1E6B' }}
                       >
-                        <div className="relative h-[190px] bg-[#0B1E6B]">
+                        <div className="relative h-[190px] overflow-hidden rounded-t-[26px] bg-[#0B1E6B]">
                           <img
                             src={img}
                             alt={job.title}
@@ -356,7 +366,7 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
                           </span>
                         )}
 
-                        <div className="flex flex-1 flex-col px-[22px] pb-[22px] pt-5">
+                        <div className="flex flex-1 flex-col rounded-b-[26px] px-[22px] pb-[22px] pt-5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="rounded-full bg-[#FFEAF4] px-3 py-[5px] text-[11px] font-extrabold text-[#C71E7B]">
                               {job.category?.name || 'General'}

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { getPublicJobs } from '../../api/job.api';
 import { getMyApplications } from '../../api/application.api';
 import { getMyProfile } from '../../api/profile.api';
@@ -187,14 +187,25 @@ const MultiSelectDropdown = ({
   );
 };
 
+const shimmerStyle: CSSProperties = {
+  background: 'linear-gradient(90deg, #fce7f3 25%, #fbcfe8 50%, #fce7f3 75%)',
+  backgroundSize: '200% 100%',
+  animation: 'shimmer 1.4s ease-in-out infinite',
+  borderRadius: '8px',
+};
+
+const SkeletonBlock = ({ width = '100%', height = '40px' }: { width?: string; height?: string }) => (
+  <div style={{ ...shimmerStyle, width, height }} />
+);
+
 const JobCardSkeleton = () => (
-  <div className="overflow-hidden rounded-[28px] border-2 border-[#0B1E6B]/15 bg-white" aria-hidden="true">
-    <div className="bj-shimmer h-[190px]" />
-    <div className="space-y-3.5 px-6 pb-6 pt-[22px]">
-      <div className="bj-shimmer h-7 w-1/2 rounded-full" />
-      <div className="bj-shimmer h-7 w-5/6 rounded-full" />
-      <div className="bj-shimmer h-4 w-1/3 rounded-full" />
-      <div className="bj-shimmer h-16 w-full rounded-2xl" />
+  <div style={{ position: 'relative', borderRadius: '28px', overflow: 'hidden', border: '2px solid #0B1E6B', background: '#ffffff' }} aria-hidden="true">
+    <div style={{ ...shimmerStyle, width: '100%', height: '190px', borderRadius: 0 }} />
+    <div style={{ padding: '22px 24px 24px' }}>
+      <SkeletonBlock width="65%" height="24px" />
+      <div style={{ marginTop: '8px' }}><SkeletonBlock width="45%" height="14px" /></div>
+      <div style={{ marginTop: '14px' }}><SkeletonBlock width="80%" height="14px" /></div>
+      <div style={{ marginTop: '16px' }}><SkeletonBlock width="100%" height="40px" /></div>
     </div>
   </div>
 );
@@ -202,6 +213,7 @@ const JobCardSkeleton = () => (
 const BrowseJobs = () => {
   const { user } = useAuthStore();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
   const showToast = (msg: string) => {
@@ -244,6 +256,8 @@ const BrowseJobs = () => {
   const [filterData, setFilterData] = useState<any>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMounted, setDrawerMounted] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const draftRef = useRef(draftFilters);
   draftRef.current = draftFilters;
   const resultsRef = useRef<HTMLElement>(null);
@@ -256,6 +270,44 @@ const BrowseJobs = () => {
       .then(setFilterData)
       .catch(() => fetch('/static/filterOptions.json').then(r => r.json()).then(setFilterData));
   }, []);
+
+  // Apply Hero search params (?search=&category=&city=&gender=) once options load.
+  useEffect(() => {
+    if (!filterData) return;
+    const search = searchParams.get('search');
+    const gender = searchParams.get('gender');
+    const categoryName = searchParams.get('category');
+    const cityName = searchParams.get('city');
+    if (!search && !gender && !categoryName && !cityName) return;
+
+    const initial: any = { ...DEFAULT_FILTERS };
+    if (search) initial.search = search;
+    if (gender) initial.gender = gender;
+    if (categoryName) {
+      const match = filterData.categories?.find((c: any) => c.name === categoryName);
+      if (match) initial.categoryIds = match.id;
+    }
+    if (cityName) {
+      const match = filterData.cities?.find((c: any) => c.name === cityName);
+      if (match) initial.cityIds = [match.id];
+    }
+
+    setDraftFilters(initial);
+    draftRef.current = initial;
+    setAppliedFilters(initial);
+    setPagination(prev => ({ ...prev, page: 1 }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterData, searchParams.toString()]);
+
+  // Arriving from the home Hero with filters: jump straight to the results.
+  useEffect(() => {
+    if (!searchParams.toString()) return;
+    const t = setTimeout(() => {
+      resultsRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    }, 50);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams.toString()]);
 
   useEffect(() => {
     const applyMeta = (d: any) => {
@@ -288,10 +340,14 @@ const BrowseJobs = () => {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setJobs([]);
+    setPagination(prev => ({ ...prev, total: 0, totalPages: 1 }));
     const fetchJobs = async () => {
-      if (!sessionStorage.getItem(cacheKey())) setLoading(true);
       try {
         const res = await getPublicJobs({ ...appliedFilters, page: pagination.page, limit: PAGE_SIZE });
+        if (cancelled) return;
         const data = res.data.data.data;
         const pag = res.data.data.pagination;
         setJobs(data);
@@ -299,12 +355,13 @@ const BrowseJobs = () => {
         sessionStorage.setItem(cacheKey(), JSON.stringify(data));
         sessionStorage.setItem(`browse_jobs_pagination_${JSON.stringify(appliedFilters)}_page_${pagination.page}`, JSON.stringify(pag));
       } catch (err) {
-        console.error(err);
+        if (!cancelled) console.error(err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     fetchJobs();
+    return () => { cancelled = true; };
   }, [appliedFilters, pagination.page]);
 
   // Quick-apply window and the filters drawer: close on Escape, keep the page behind them still.
@@ -332,18 +389,25 @@ const BrowseJobs = () => {
   };
 
   const handleFilterChange = (key: string, value: any) => {
-    setDraftFilters((prev: any) => ({ ...prev, [key]: value || undefined }));
+    setDraftFilters((prev: any) => {
+      const next = { ...prev, [key]: value || undefined };
+      if (key === 'countryIds') delete next.cityIds;
+      return next;
+    });
   };
 
   const handleMultiChange = (key: string, id: string) => {
     setDraftFilters((prev: any) => {
       const current = prev[key] || [];
-      return { ...prev, [key]: current.includes(id) ? current.filter((x: string) => x !== id) : [...current, id] };
+      const next = { ...prev, [key]: current.includes(id) ? current.filter((x: string) => x !== id) : [...current, id] };
+      if (key === 'countryIds') delete next.cityIds;
+      return next;
     });
   };
 
   const handleAutoFilterChange = (key: string, value: any) => {
     const next = { ...draftRef.current, [key]: value || undefined };
+    if (key === 'countryIds') delete next.cityIds;
     setDraftFilters(next);
     setPagination(prev => ({ ...prev, page: 1 }));
     setAppliedFilters(next);
@@ -414,7 +478,7 @@ const BrowseJobs = () => {
   const heroEyebrow = cms?.subHeading || 'Castings & jobs';
   const heroHeading = cms?.pageHeading || 'Open roles right now.';
   const heroDescription = cms?.pageDescription
-    || (pagination.total > 0
+    || (!loading && pagination.total > 0
       ? `${pagination.total} casting calls from casting teams on Yoocasta. Apply in one click.`
       : 'Browse casting calls from casting teams on Yoocasta and apply in one click.');
   const advancedCount = ADVANCED_FILTER_KEYS.filter(key => {
@@ -422,7 +486,7 @@ const BrowseJobs = () => {
     return Array.isArray(value) ? value.length > 0 : !!value;
   }).length;
   const hasFilters = advancedCount > 0
-    || ['categoryIds', 'countryIds', 'gender', 'ageFrom', 'ageTo', 'search'].some(key => !!draftFilters[key]);
+    || ['categoryIds', 'countryIds', 'cityIds', 'gender', 'ageFrom', 'ageTo', 'search'].some(key => !!draftFilters[key]);
   const selectedCountryId = (draftFilters.countryIds || [])[0] || '';
   // The desktop filter row and the phone drawer show the same choices.
   const categoryOptions = (
@@ -452,13 +516,220 @@ const BrowseJobs = () => {
     </>
   );
 
+  const FILTER_GROUPS = [
+    { key: 'projectTypeId', label: 'Project type', single: true, options: fd.projectTypes || [] },
+    { key: 'countryIds', label: 'Country', single: false, options: fd.countries || [] },
+    { key: 'languageIds', label: 'Language', single: false, options: fd.languages || [] },
+    { key: 'nationalityIds', label: 'Nationality', single: false, options: fd.nationalities || [] },
+  ];
+
+  const TOP_AGE_RANGES = [
+    { id: 'below18', label: 'Below 18', from: undefined as number | undefined, to: 17 as number | undefined },
+    { id: '18-25', label: '18–25', from: 18 as number | undefined, to: 25 as number | undefined },
+    { id: '26-35', label: '26–35', from: 26 as number | undefined, to: 35 as number | undefined },
+    { id: '36-50', label: '36–50', from: 36 as number | undefined, to: 50 as number | undefined },
+    { id: '51+', label: '51+', from: 51 as number | undefined, to: undefined as number | undefined },
+  ];
+
+  const groupCount = (g: typeof FILTER_GROUPS[number]) =>
+    g.single ? (draftFilters[g.key] ? 1 : 0) : (draftFilters[g.key]?.length || 0);
+
+  const optionChip = (active: boolean, label: string, onClick: () => void) => (
+    <button
+      key={label}
+      type="button"
+      onClick={onClick}
+      className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition-colors"
+      style={active
+        ? { border: '2px solid #0B1E6B', background: '#FF4FA3', color: '#0B1E6B' }
+        : { border: '2px solid #0B1E6B', background: '#ffffff', color: '#0B1E6B' }}
+    >
+      {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+      {label}
+    </button>
+  );
+
+  // Top-row filters (Category / Country / Gender / Age) auto-apply on pick, like BrowseTalents.
+  const autoApplyTop = (updates: any) => {
+    const next: any = { ...draftRef.current };
+    Object.entries(updates).forEach(([k, v]) => {
+      if (v === undefined) delete next[k];
+      else next[k] = v;
+    });
+    setDraftFilters(next);
+    draftRef.current = next;
+    setPagination(prev => ({ ...prev, page: 1 }));
+    setAppliedFilters(next);
+    setOpenGroup(null);
+  };
+
+  const TOP_LABELS: Record<string, string> = {
+    category: 'Category',
+    countryTop: 'Country',
+    gender: 'Gender',
+    age: 'Age',
+  };
+
+  const showMoreButton = (key: string, total: number) => total > 10 ? (
+    <button
+      type="button"
+      onClick={() => setExpandedGroups(p => ({ ...p, [key]: !p[key] }))}
+      className="rounded-full px-4 py-2 text-sm font-extrabold"
+      style={{ border: '2px dashed #0B1E6B', background: '#FFEAF4', color: '#0B1E6B' }}
+    >
+      {expandedGroups[key] ? 'Show less' : `Show more (${total - 10})`}
+    </button>
+  ) : null;
+
+  const topPanel = () => {
+    let chips: React.ReactNode = null;
+    if (openGroup === 'category') {
+      const cats = (fd.categories || []).filter((c: any) => c.name !== 'Additional Category');
+      chips = (
+        <>
+          {optionChip(!draftFilters.categoryIds, 'Any category', () => autoApplyTop({ categoryIds: undefined }))}
+          {(expandedGroups.category ? cats : cats.slice(0, 10)).map((c: any) => optionChip(
+            String(draftFilters.categoryIds || '') === String(c.id),
+            c.name,
+            () => autoApplyTop({ categoryIds: String(draftFilters.categoryIds || '') === String(c.id) ? undefined : c.id }),
+          ))}
+          {showMoreButton('category', cats.length)}
+        </>
+      );
+    } else if (openGroup === 'countryTop') {
+      chips = (
+        <>
+          {optionChip(!(draftFilters.countryIds?.length), 'Any country', () => autoApplyTop({ countryIds: undefined, cityIds: undefined }))}
+          {(expandedGroups.countryTop ? (fd.countries || []) : (fd.countries || []).slice(0, 10)).map((c: any) => optionChip(
+            (draftFilters.countryIds || []).includes(c.id),
+            c.name,
+            () => autoApplyTop({ countryIds: [c.id], cityIds: undefined }),
+          ))}
+          {showMoreButton('countryTop', (fd.countries || []).length)}
+        </>
+      );
+    } else if (openGroup === 'gender') {
+      chips = (
+        <>
+          {optionChip(!draftFilters.gender, 'Any gender', () => autoApplyTop({ gender: undefined }))}
+          {optionChip(draftFilters.gender === 'male', 'Male', () => autoApplyTop({ gender: 'male' }))}
+          {optionChip(draftFilters.gender === 'female', 'Female', () => autoApplyTop({ gender: 'female' }))}
+          {optionChip(draftFilters.gender === 'both', 'Both', () => autoApplyTop({ gender: 'both' }))}
+        </>
+      );
+    } else if (openGroup === 'age') {
+      const activeRange = TOP_AGE_RANGES.find(r => String(draftFilters.ageFrom ?? '') === String(r.from ?? '') && String(draftFilters.ageTo ?? '') === String(r.to ?? '') && (draftFilters.ageFrom !== undefined || draftFilters.ageTo !== undefined));
+      chips = (
+        <>
+          {optionChip(!draftFilters.ageFrom && !draftFilters.ageTo, 'Any age', () => autoApplyTop({ ageFrom: undefined, ageTo: undefined }))}
+          {TOP_AGE_RANGES.map(r => optionChip(
+            activeRange?.id === r.id,
+            r.label,
+            () => autoApplyTop({ ageFrom: r.from, ageTo: r.to }),
+          ))}
+        </>
+      );
+    }
+    return (
+      <div className="rounded-2xl bg-white px-4 py-3.5" style={{ border: '2px solid #0B1E6B' }}>
+        <div className="mb-3 text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">
+          {TOP_LABELS[openGroup || ''] || 'Filters'}
+        </div>
+        <div className="flex flex-wrap gap-2">{chips}</div>
+      </div>
+    );
+  };
+
+  const isTopGroup = !!openGroup && ['category', 'countryTop', 'gender', 'age'].includes(openGroup);
+
+  const moreFiltersContent = isTopGroup ? (
+    <>
+      <div className="mb-3 font-extrabold text-[#0B1E6B]">{TOP_LABELS[openGroup || '']}</div>
+      {topPanel()}
+    </>
+  ) : (
+    <>
+      <div className="mb-3 font-extrabold text-[#0B1E6B]">{FILTER_GROUPS.find(g => g.key === openGroup)?.label || 'Filters'}</div>
+      <div className="grid gap-4">
+        {FILTER_GROUPS.filter(g => g.key === openGroup).map(g => {
+          const expanded = !!expandedGroups[g.key];
+          const shownOptions = expanded ? g.options : g.options.slice(0, 10);
+          return (
+            <div key={g.key} className="rounded-2xl bg-white px-4 py-3.5" style={{ border: '2px solid #0B1E6B' }}>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">{g.label}</span>
+                {groupCount(g) > 0 && (
+                  <span className="rounded-full bg-[#FF4FA3] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0B1E6B]">{groupCount(g)} selected</span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {g.options.length === 0 && <span className="text-sm text-[#4A5588]">No options</span>}
+                {g.single ? (
+                  <>
+                    {optionChip(!draftFilters.projectTypeId, 'All project types', () => handleFilterChange('projectTypeId', ''))}
+                    {shownOptions.map((o: any) => optionChip(
+                      String(draftFilters.projectTypeId || '') === String(o.id),
+                      o.name,
+                      () => handleFilterChange('projectTypeId', String(draftFilters.projectTypeId || '') === String(o.id) ? '' : o.id),
+                    ))}
+                  </>
+                ) : (
+                  shownOptions.map((o: any) => optionChip(
+                    (draftFilters[g.key] || []).includes(o.id),
+                    o.name,
+                    () => handleMultiChange(g.key, o.id),
+                  ))
+                )}
+                {g.options.length > 10 && (
+                  <button
+                    type="button"
+                    onClick={() => setExpandedGroups(p => ({ ...p, [g.key]: !p[g.key] }))}
+                    className="rounded-full px-4 py-2 text-sm font-extrabold"
+                    style={{ border: '2px dashed #0B1E6B', background: '#FFEAF4', color: '#0B1E6B' }}
+                  >
+                    {expanded ? 'Show less' : `Show more (${g.options.length - 10})`}
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 flex gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            const next = { ...draftFilters };
+            delete next.projectTypeId;
+            delete next.countryIds;
+            delete next.languageIds;
+            delete next.nationalityIds;
+            delete next.cityIds;
+            setDraftFilters(next);
+            draftRef.current = next;
+            setPagination(prev => ({ ...prev, page: 1 }));
+            setAppliedFilters(next);
+          }}
+          className="rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#C71E7B]"
+          style={{ border: '2px solid #0B1E6B' }}
+        >
+          Clear
+        </button>
+        <button
+          type="button"
+          onClick={() => { applyFilters(); setOpenGroup(null); }}
+          className="flex-1 rounded-xl px-5 py-3 text-sm font-extrabold text-white"
+          style={{ background: '#0B1E6B' }}
+        >
+          Apply Filters
+        </button>
+      </div>
+    </>
+  );
+
   return (
     <div className="overflow-x-clip bg-white font-jakarta text-[#0B1E6B]" style={{ minHeight: '100vh' }}>
-      <style>{`
-        @keyframes bjshimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-        .bj-shimmer { background: linear-gradient(90deg, #FFEAF4 25%, #FFD1E8 50%, #FFEAF4 75%); background-size: 200% 100%; animation: bjshimmer 1.4s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .bj-shimmer { animation: none; } }
-      `}</style>
 
       {/* HERO */}
       <section className="relative overflow-hidden bg-[#0B1E6B]">
@@ -483,55 +754,35 @@ const BrowseJobs = () => {
           >
             {/* One wrapping row on larger screens: whatever does not fit beside the dropdowns (the
                 Filter button, search and buttons) continues on the same next line. */}
-            <div className="hidden flex-wrap items-center gap-3 md:flex">
-                <select
-                  aria-label="Category"
-                  value={draftFilters.categoryIds || ''}
-                  onChange={e => handleFilterChange('categoryIds', e.target.value)}
-                  className={`${selectClass} min-w-0 flex-[1_1_170px]`}
-                  style={selectStyle}
-                >
-                  {categoryOptions}
-                </select>
-                <select
-                  aria-label="Country"
-                  value={selectedCountryId}
-                  onChange={e => handleFilterChange('countryIds', e.target.value ? [e.target.value] : undefined)}
-                  className={`${selectClass} min-w-0 flex-[1_1_170px]`}
-                  style={selectStyle}
-                >
-                  <option value="">Any country</option>
-                  {fd.countries?.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </select>
-                <select
-                  aria-label="Gender"
-                  value={draftFilters.gender || ''}
-                  onChange={e => handleFilterChange('gender', e.target.value)}
-                  className={`${selectClass} min-w-0 flex-[1_1_170px]`}
-                  style={selectStyle}
-                >
-                  {genderOptions}
-                </select>
-                <select
-                  aria-label="Age from"
-                  value={draftFilters.ageFrom || ''}
-                  onChange={e => handleFilterChange('ageFrom', e.target.value)}
-                  className={`${selectClass} min-w-0 flex-[1_1_170px]`}
-                  style={selectStyle}
-                >
-                  {ageFromOptions}
-                </select>
-                <select
-                  aria-label="Age to"
-                  value={draftFilters.ageTo || ''}
-                  onChange={e => handleFilterChange('ageTo', e.target.value)}
-                  className={`${selectClass} min-w-0 flex-[1_1_170px]`}
-                  style={selectStyle}
-                >
-                  {ageToOptions}
-                </select>
-                <button type="submit" className={`${pillButton} shrink-0`}>Filter</button>
-                <span className="flex min-w-[200px] flex-[1_1_240px] items-center gap-2 rounded-full border-2 border-[#0B1E6B] bg-white px-4 py-[10px] sm:max-w-[520px]">
+            <div className="hidden flex-col gap-3 md:flex">
+              {/* Row 1: Category / Country / Gender / Age + search + Filter */}
+              <div className="flex flex-wrap items-center gap-3">
+                {[
+                  { key: 'category', label: 'Category', count: draftFilters.categoryIds ? 1 : 0 },
+                  { key: 'countryTop', label: 'Country', count: draftFilters.countryIds?.length || 0 },
+                  { key: 'gender', label: 'Gender', count: draftFilters.gender ? 1 : 0 },
+                  { key: 'age', label: 'Age', count: (draftFilters.ageFrom || draftFilters.ageTo) ? 1 : 0 },
+                ].map(g => {
+                  const isOpen = openGroup === g.key;
+                  return (
+                    <button
+                      key={g.key}
+                      type="button"
+                      onClick={() => setOpenGroup(isOpen ? null : g.key)}
+                      aria-expanded={isOpen}
+                      className="flex min-w-0 flex-[1_1_140px] items-center justify-between gap-2 rounded-full px-4 py-2.5 text-sm font-bold"
+                      style={isOpen
+                        ? { border: '2px solid #0B1E6B', background: '#0B1E6B', color: '#fff' }
+                        : g.count
+                          ? { border: '2px solid #C71E7B', background: '#fff' }
+                          : { border: '2px solid #0B1E6B', background: '#fff' }}
+                    >
+                      <span>{g.count ? `${g.label}: ${g.count}` : g.label}</span>
+                      <span className="text-[11px]">▾</span>
+                    </button>
+                  );
+                })}
+                <span className="flex min-w-[200px] flex-[1_1_240px] items-center gap-2 rounded-full border-2 border-[#0B1E6B] bg-white px-4 py-[10px]">
                   <Search className="h-[18px] w-[18px] shrink-0 text-[#0B1E6B]" />
                   <input
                     type="text"
@@ -542,19 +793,53 @@ const BrowseJobs = () => {
                     className="w-full bg-transparent text-[15px] font-semibold text-[#0B1E6B] outline-none placeholder:text-[#4A5588]"
                   />
                 </span>
-                <button type="button" onClick={resetFilters} className={`${pillOutline} shrink-0`}>
-                  <RotateCcw className="h-4 w-4" />
-                  Reset
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setDrawerMounted(true); setDrawerOpen(true); }}
-                  className={`${pillOutline} shrink-0`}
-                >
-                  <SlidersHorizontal className="h-4 w-4" />
-                  {advancedCount ? `More filters (${advancedCount})` : 'More filters'}
-                </button>
+                <button type="submit" className={`${pillButton} shrink-0`}>Search</button>
               </div>
+
+              {/* Tray for Row-1 filters opens right below Row 1 */}
+              {openGroup && ['category', 'countryTop', 'gender', 'age'].includes(openGroup) && (
+                <div className="rounded-3xl bg-[#FFEAF4] px-5 py-[18px]">
+                  {moreFiltersContent}
+                </div>
+              )}
+
+              {/* Row 2: remaining filters */}
+              <div className="flex flex-wrap items-center gap-3">
+                {[
+                  { key: 'projectTypeId', label: 'Project type' },
+                  { key: 'countryIds', label: 'Country' },
+                  { key: 'languageIds', label: 'Language' },
+                  { key: 'nationalityIds', label: 'Nationality' },
+                ].map(g => {
+                  const count = g.key === 'projectTypeId' ? (draftFilters.projectTypeId ? 1 : 0) : (draftFilters[g.key]?.length || 0);
+                  const isOpen = openGroup === g.key;
+                  return (
+                    <button
+                      key={g.key}
+                      type="button"
+                      onClick={() => setOpenGroup(isOpen ? null : g.key)}
+                      aria-expanded={isOpen}
+                      className="flex min-w-0 flex-[1_1_140px] items-center justify-between gap-2 rounded-full px-4 py-2.5 text-sm font-bold"
+                      style={isOpen
+                        ? { border: '2px solid #0B1E6B', background: '#0B1E6B', color: '#fff' }
+                        : count
+                          ? { border: '2px solid #C71E7B', background: '#fff' }
+                          : { border: '2px solid #0B1E6B', background: '#fff' }}
+                    >
+                      <span>{count ? `${g.label}: ${count}` : g.label}</span>
+                      <span className="text-[11px]">▾</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+              {/* Filter tray for Row-2 filters opens below Row 2 */}
+              {openGroup && !['category', 'countryTop', 'gender', 'age'].includes(openGroup) && (
+                <div className="mt-4 hidden rounded-3xl bg-[#FFEAF4] px-5 py-[18px] md:block">
+                  {moreFiltersContent}
+                </div>
+              )}
 
               {/* Phones: search with one icon that opens the drawer with every filter. */}
               <div className="flex items-center gap-3 md:hidden">
@@ -587,9 +872,16 @@ const BrowseJobs = () => {
       <section ref={resultsRef} aria-busy={loading} className="scroll-mt-28 pb-24 pt-11">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-20">
           <div className="flex flex-wrap items-center justify-between gap-3.5">
-            <h2 className="m-0 font-grotesque text-[26px] font-extrabold leading-tight text-[#0B1E6B] sm:text-[28px]">
-              {pagination.total} matching jobs
-            </h2>
+            <div className="flex flex-wrap items-center gap-4">
+              <h2 className="m-0 font-grotesque text-[26px] font-extrabold leading-tight text-[#0B1E6B] sm:text-[28px]">
+                Showing {pagination.total === 0 ? 0 : (pagination.page - 1) * PAGE_SIZE + 1}-{Math.min(pagination.page * PAGE_SIZE, pagination.total)} of {pagination.total.toLocaleString()} jobs
+              </h2>
+              {hasFilters && (
+                <button type="button" onClick={resetFilters} className="cursor-pointer text-sm font-extrabold text-[#C71E7B] underline underline-offset-2">
+                  Clear all
+                </button>
+              )}
+            </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 text-sm font-bold text-[#0B1E6B]">
               <label className="flex items-center gap-2">
                 Show
