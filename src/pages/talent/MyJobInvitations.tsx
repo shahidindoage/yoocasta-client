@@ -384,7 +384,7 @@ const MyJobInvitations = () => {
               >
                 {paymentOptions}
               </select>
-              <button type="submit" className={`${pillButton} shrink-0`}>Filter</button>
+             
               <span className="flex min-w-[200px] flex-[1_1_240px] items-center gap-2 rounded-full border-2 border-[#0B1E6B] bg-white px-4 py-[10px] sm:max-w-[520px]">
                 <Search className="h-[18px] w-[18px] shrink-0 text-[#0B1E6B]" />
                 <input
@@ -396,6 +396,7 @@ const MyJobInvitations = () => {
                   className="w-full bg-transparent text-[15px] font-semibold text-[#0B1E6B] outline-none placeholder:text-[#4A5588]"
                 />
               </span>
+               <button type="submit" className={`${pillButton} shrink-0`}>Search</button>
               <button type="button" onClick={resetFilters} className={`${pillOutline} shrink-0`}>
                 <RotateCcw className="h-4 w-4" />
                 Reset
