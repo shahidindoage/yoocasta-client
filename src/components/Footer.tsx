@@ -11,7 +11,7 @@ export default function Footer() {
           <div className="max-w-[400px] flex-1 basis-[320px]">
             <div className="inline-block rounded-2xl bg-white px-4 py-2.5">
               <img
-                src="/logo.png"
+                src="/logonew.png"
                 alt="Yoocasta"
                 className="block h-12 w-auto"
                 referrerPolicy="no-referrer"

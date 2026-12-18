@@ -37,7 +37,7 @@ export default function Header() {
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-3.5 sm:px-8 lg:px-20">
         <Link to="/" className="flex items-center" aria-label="Yoocasta home">
           <img
-            src="/logo.png"
+            src="/logonew.png"
             alt="Yoocasta, stars in the making"
             className="block h-12 w-auto sm:h-14"
             referrerPolicy="no-referrer"
