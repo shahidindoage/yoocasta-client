@@ -342,14 +342,14 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
                         key={job.id}
                         to={`/jobs/${job.id}`}
                         className="yc-lift relative flex min-w-0 flex-col rounded-[28px] bg-white"
-                        style={{ border: '2px solid #0B1E6B' }}
+                        style={{ border: '2px solid #0B1E6B', opacity: isExpired ? 0.72 : 1 }}
                       >
                         <div className="relative h-[190px] overflow-hidden rounded-t-[26px] bg-[#0B1E6B]">
                           <img
                             src={img}
                             alt={job.title}
                             onError={(e) => { const fallback = getCategoryImage(job.category?.name); if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback; }}
-                            className="absolute inset-0 block h-full w-full object-cover"
+                            className={`absolute inset-0 block h-full w-full object-cover ${isExpired ? 'grayscale' : ''}`}
                             style={{ objectPosition: '40% 50%' }}
                             referrerPolicy="no-referrer"
                             loading="lazy"
