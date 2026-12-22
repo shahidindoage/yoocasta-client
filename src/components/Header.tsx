@@ -6,7 +6,7 @@ import { useAuthStore } from '../store/authStore';
 const NAV = [
   { label: 'Find Talent', to: '/browse-talents' },
   { label: 'Find Jobs', to: '/browse-jobs' },
-  { label: 'Our Work', to: '/blogs' },
+  { label: 'Our Work', to: '/work' },
   { label: 'Membership', to: '/subscription-plans' },
   { label: 'FAQ', to: '/faq' },
 ];

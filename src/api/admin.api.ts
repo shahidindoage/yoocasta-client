@@ -99,6 +99,11 @@ export const uploadBlogImage = (data: FormData) =>
 export const deleteBlog = (blogId: number) =>
   api.delete(`/admin/blogs/${blogId}`);
 
+export const getWorks = () => api.get('/admin/works');
+export const createWork = (data: FormData) => api.post('/admin/works', data, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const updateWork = (id: string, data: FormData) => api.put(`/admin/works/${id}`, data, { headers: { 'Content-Type': 'multipart/form-data' } });
+export const deleteWork = (id: string) => api.delete(`/admin/works/${id}`);
+
 export const getLanguages = (page: number = 1, limit: number = 20) =>
   api.get('/admin/languages', { params: { page, limit } });
 

@@ -32,7 +32,8 @@ export default function Footer() {
               <div className="font-extrabold text-[#FF4FA3]">Platform</div>
               <Link to="/browse-talents" className="hover:text-[#FF4FA3]">Find Talent</Link>
               <Link to="/browse-jobs" className="hover:text-[#FF4FA3]">Find Jobs</Link>
-              <Link to="/blogs" className="hover:text-[#FF4FA3]">Our Work</Link>
+              <Link to="/work" className="hover:text-[#FF4FA3]">Our Work</Link>
+              <Link to="/blogs" className="hover:text-[#FF4FA3]">Our Blogs</Link>
             </div>
             <div className="flex flex-col gap-3">
               <div className="font-extrabold text-[#FF4FA3]">Company</div>

@@ -60,6 +60,8 @@ import AdminJobEdit from './pages/admin/AdminJobEdit';
 import TalentSubscription from './pages/admin/TalentSubscription';
 import Report from './pages/admin/Report';
 import ManageWork from './pages/admin/ManageWork';
+import ManageBlogs from './pages/admin/ManageBlogs';
+import WorksPage from './pages/WorksPage';
 import ManageLanguage from './pages/admin/ManageLanguage';
 import ManageNationality from './pages/admin/ManageNationality';
 import ManageEthnicity from './pages/admin/ManageEthnicity';
@@ -100,6 +102,7 @@ function App() {
           <Route path="/browse-talents" element={<BrowseTalents />} />
           <Route path="/browse-jobs" element={<BrowseJobs />} />
           <Route path="/blogs" element={<BlogsPage />} />
+          <Route path="/work" element={<WorksPage />} />
           <Route path="/blogs/:blogId" element={<BlogDetailsPage />} />
           <Route path="/subscription-plans" element={<SubscriptionPlans />} />
           <Route path="/about" element={<AboutUs />} />
@@ -127,6 +130,7 @@ function App() {
               <Route path="/admin/jobs/:id/applications" element={<AdminJobApplications />} />
               <Route path="/admin/jobs/:id/edit" element={<AdminJobEdit />} />
               <Route path="/admin/work" element={<ManageWork />} />
+              <Route path="/admin/blogs" element={<ManageBlogs />} />
               <Route path="/admin/language" element={<ManageLanguage />} />
               <Route path="/admin/nationality" element={<ManageNationality />} />
               <Route path="/admin/ethnicity" element={<ManageEthnicity />} />

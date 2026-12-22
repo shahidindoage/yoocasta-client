@@ -120,7 +120,7 @@ export default function BlogDetailsPage() {
           <div className="pointer-events-none absolute -right-[110px] -top-[90px] h-[260px] w-[260px] rounded-full bg-[#FF4FA3] opacity-90 sm:-right-[120px] sm:-top-[170px] sm:h-[460px] sm:w-[460px]" />
           <div className="pointer-events-none absolute -bottom-[170px] -left-[110px] h-[260px] w-[260px] rounded-full bg-white opacity-10 sm:-bottom-[250px] sm:-left-[160px] sm:h-[440px] sm:w-[440px]" />
           <div className="relative mx-auto max-w-[1440px] px-5 pb-20 pt-12 sm:px-8 lg:px-20 lg:pt-16">
-            <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Our work</div>
+            <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Our blogs</div>
             <h1 className="m-0 mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px]">
               Article not found.
             </h1>
@@ -133,7 +133,7 @@ export default function BlogDetailsPage() {
               to="/blogs"
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#FF4FA3] px-6 py-3 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95"
             >
-              <ChevronLeft className="h-4 w-4" /> Back to Our Work
+              <ChevronLeft className="h-4 w-4" /> Back to Our Blogs
             </Link>
           </div>
         </div>
@@ -148,7 +148,7 @@ export default function BlogDetailsPage() {
         <div className="pointer-events-none absolute -right-[110px] -top-[90px] h-[260px] w-[260px] rounded-full bg-[#FF4FA3] opacity-90 sm:-right-[120px] sm:-top-[170px] sm:h-[460px] sm:w-[460px]" />
         <div className="pointer-events-none absolute -bottom-[170px] -left-[110px] h-[260px] w-[260px] rounded-full bg-white opacity-10 sm:-bottom-[250px] sm:-left-[160px] sm:h-[440px] sm:w-[440px]" />
         <div className="relative mx-auto max-w-[1440px] px-5 pb-20 pt-12 sm:px-8 lg:px-20 lg:pt-16">
-          <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Our work</div>
+          <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Our blogs</div>
           <h1 className="m-0 mt-3 max-w-[900px] font-grotesque text-[32px] font-extrabold leading-[1.08] tracking-[-1.5px] text-white sm:text-[44px] lg:text-[56px]">
             {blog.title}
           </h1>
@@ -173,7 +173,7 @@ export default function BlogDetailsPage() {
             to="/blogs"
             className="inline-flex items-center gap-2 rounded-full border-2 border-[#0B1E6B] px-4 py-2 text-[13px] font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
           >
-            <ChevronLeft className="h-4 w-4" /> Back to Our Work
+            <ChevronLeft className="h-4 w-4" /> Back to Our Blogs
           </Link>
 
           <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-3">

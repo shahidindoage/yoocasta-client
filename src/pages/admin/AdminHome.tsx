@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Camera, ChevronRight, FileText, LayoutGrid, ShieldCheck } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
-import { getTalents, getAdminBlogs, getAdminCountries, getEmailTemplates } from '../../api/admin.api';
+import { getTalents, getAdminCountries, getEmailTemplates, getWorks } from '../../api/admin.api';
 
 const fmt = (n: number | null) => (n == null ? '—' : n.toLocaleString('en-US'));
 
@@ -24,8 +24,8 @@ export default function AdminHome() {
         .catch(() => {});
     }
     if (can('work')) {
-      getAdminBlogs(1, 1)
-        .then(res => setWorks(res.data.data.pagination.total))
+      getWorks()
+        .then(res => setWorks((res.data.data || []).length))
         .catch(() => {});
     }
     if (can('country')) {

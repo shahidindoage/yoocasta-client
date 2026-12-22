@@ -52,6 +52,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'CMS', path: '/admin/cms', key: 'cms', icon: FileText },
       { label: 'Work', path: '/admin/work', key: 'work', icon: Settings },
+      { label: 'Blogs', path: '/admin/blogs', key: 'work', icon: FileText },
       { label: 'Templates', path: '/admin/templates', key: 'templates', icon: Mail },
     ],
   },
