@@ -159,8 +159,8 @@ export default function PrivacyPolicy() {
     <div className="overflow-x-clip bg-white font-jakarta text-[#0B1E6B]" style={{ minHeight: '100vh' }}>
       {/* HERO */}
       <section className="relative overflow-hidden bg-[#0B1E6B]">
-        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[380px] w-[380px] rounded-full bg-[#FF4FA3] opacity-90 sm:h-[460px] sm:w-[460px]" />
-        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[360px] w-[360px] rounded-full bg-white opacity-10 sm:h-[440px] sm:w-[440px]" />
+        <div className="pointer-events-none absolute -right-[110px] -top-[90px] h-[260px] w-[260px] rounded-full bg-[#FF4FA3] opacity-90 sm:-right-[120px] sm:-top-[170px] sm:h-[460px] sm:w-[460px]" />
+        <div className="pointer-events-none absolute -bottom-[170px] -left-[110px] h-[260px] w-[260px] rounded-full bg-white opacity-10 sm:-bottom-[250px] sm:-left-[160px] sm:h-[440px] sm:w-[440px]" />
         <div className="relative mx-auto max-w-[1440px] px-5 pb-[120px] pt-12 sm:px-8 lg:px-20 lg:pt-16">
           <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Legal</div>
           <h1 className="m-0 mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">

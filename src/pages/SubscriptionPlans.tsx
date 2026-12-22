@@ -125,8 +125,8 @@ export default function SubscriptionPlans() {
     <div className="bg-white font-jakarta">
       {/* Hero */}
       <section className="relative overflow-hidden bg-[#0B1E6B]">
-        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
-        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+        <div className="pointer-events-none absolute -right-[110px] -top-[90px] h-[260px] w-[260px] rounded-full bg-[#FF4FA3] opacity-90 sm:-right-[120px] sm:-top-[170px] sm:h-[460px] sm:w-[460px]" />
+        <div className="pointer-events-none absolute -bottom-[170px] -left-[110px] h-[260px] w-[260px] rounded-full bg-white opacity-10 sm:-bottom-[250px] sm:-left-[160px] sm:h-[440px] sm:w-[440px]" />
         <div className="relative mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-20 pt-16">
           <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Membership plans</div>
           <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">

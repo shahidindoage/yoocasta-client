@@ -46,7 +46,7 @@ const VerifyEmailOtp = () => {
 
   return (
     <section className="relative overflow-hidden bg-[#0B1E6B] font-jakarta">
-      <div className="pointer-events-none absolute -right-[100px] -top-[140px] h-[420px] w-[420px] rounded-full bg-[#FF4FA3] opacity-90" />
+      <div className="pointer-events-none absolute -right-[70px] -top-[70px] h-[160px] w-[160px] rounded-full bg-[#FF4FA3] opacity-90 sm:-right-[100px] sm:-top-[140px] sm:h-[420px] sm:w-[420px]" />
 
       <div className="relative mx-auto max-w-[560px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-16">
         <div className="text-center text-white">

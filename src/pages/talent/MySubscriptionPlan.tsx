@@ -60,8 +60,8 @@ const MySubscriptionPlan = () => {
     <div className="bg-white font-jakarta text-[#0B1E6B]">
       {/* Hero */}
       <section className="relative overflow-hidden bg-[#0B1E6B] text-white">
-        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
-        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+        <div className="pointer-events-none absolute -right-[110px] -top-[90px] h-[260px] w-[260px] rounded-full bg-[#FF4FA3] opacity-90 sm:-right-[120px] sm:-top-[170px] sm:h-[460px] sm:w-[460px]" />
+        <div className="pointer-events-none absolute -bottom-[170px] -left-[110px] h-[260px] w-[260px] rounded-full bg-white opacity-10 sm:-bottom-[250px] sm:-left-[160px] sm:h-[440px] sm:w-[440px]" />
         <div className="relative mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-[120px] pt-16">
           <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">My subscription</div>
           <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white sm:text-[56px] lg:text-[72px]">
@@ -84,7 +84,7 @@ const MySubscriptionPlan = () => {
             style={{ background: isPremium ? '#0B1E6B' : '#ffffff', color: isPremium ? '#ffffff' : '#0B1E6B' }}
           >
             <div
-              className="pointer-events-none absolute -bottom-[110px] -right-[70px] h-[280px] w-[280px] rounded-full"
+              className="pointer-events-none absolute -bottom-[70px] -right-[50px] h-[160px] w-[160px] rounded-full sm:-bottom-[110px] sm:-right-[70px] sm:h-[280px] sm:w-[280px]"
               style={{ background: isPremium ? '#FF4FA3' : '#FFEAF4' }}
             />
             <div className="relative flex flex-wrap items-center justify-between gap-6">
@@ -138,7 +138,7 @@ const MySubscriptionPlan = () => {
           {/* Upgrade Card for Basic */}
           {!isPremium && (
             <div className="relative mt-9 flex flex-wrap items-center justify-between gap-7 overflow-hidden rounded-[32px] bg-[#FF4FA3] px-6 py-12 sm:px-10 lg:rounded-[40px] lg:px-16 lg:py-14">
-              <div className="pointer-events-none absolute -bottom-[110px] -right-[70px] h-[320px] w-[320px] rounded-full bg-[#0B1E6B]" />
+              <div className="pointer-events-none absolute -bottom-[70px] -right-[50px] h-[160px] w-[160px] rounded-full bg-[#0B1E6B] sm:-bottom-[110px] sm:-right-[70px] sm:h-[320px] sm:w-[320px]" />
               <div className="relative max-w-[560px]">
                 <h2 className="m-0 font-grotesque text-[36px] font-extrabold leading-none tracking-[-2px] text-[#0B1E6B] sm:text-[48px]">
                   Unlock Premium

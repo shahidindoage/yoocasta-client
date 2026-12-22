@@ -97,8 +97,8 @@ export default function Hero() {
 
   return (
     <section id="top" className="relative overflow-hidden bg-[#0B1E6B] font-jakarta text-white">
-      <div className="pointer-events-none absolute -right-[140px] -top-[160px] h-[560px] w-[560px] rounded-full bg-[#FF4FA3] opacity-90" />
-      <div className="pointer-events-none absolute -bottom-[240px] -left-[180px] h-[520px] w-[520px] rounded-full bg-white opacity-10" />
+      <div className="pointer-events-none absolute -right-[110px] -top-[90px] h-[260px] w-[260px] rounded-full bg-[#FF4FA3] opacity-90 sm:-right-[140px] sm:-top-[160px] sm:h-[560px] sm:w-[560px]" />
+      <div className="pointer-events-none absolute -bottom-[170px] -left-[110px] h-[260px] w-[260px] rounded-full bg-white opacity-10 sm:-bottom-[240px] sm:-left-[180px] sm:h-[520px] sm:w-[520px]" />
 
       <div className="relative mx-auto flex max-w-[1440px] flex-col items-stretch gap-8 px-5 pb-16 pt-10 sm:px-8 sm:gap-12 lg:flex-row lg:items-center lg:px-20 lg:pb-24 lg:pt-[72px]">
         <div className="min-w-0 w-full flex-1 basis-full lg:basis-[560px]">

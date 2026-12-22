@@ -60,8 +60,8 @@ const TalentDashboard = () => {
     <div className="bg-white font-jakarta text-[#0B1E6B]">
       {/* Hero */}
       <section className="relative overflow-hidden bg-[#0B1E6B] text-white">
-        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
-        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
+        <div className="pointer-events-none absolute -right-[110px] -top-[90px] h-[260px] w-[260px] rounded-full bg-[#FF4FA3] opacity-90 sm:-right-[120px] sm:-top-[170px] sm:h-[460px] sm:w-[460px]" />
+        <div className="pointer-events-none absolute -bottom-[170px] -left-[110px] h-[260px] w-[260px] rounded-full bg-white opacity-10 sm:-bottom-[250px] sm:-left-[160px] sm:h-[440px] sm:w-[440px]" />
         <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-10 px-[clamp(20px,5.5vw,80px)] pb-[70px] pt-16">
           <div className="min-w-0 flex-1 basis-[420px]">
             <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Talent dashboard</div>
@@ -143,7 +143,7 @@ const TalentDashboard = () => {
             style={{ background: isPremium ? '#0B1E6B' : '#ffffff', color: isPremium ? '#ffffff' : '#0B1E6B' }}
           >
             <div
-              className="pointer-events-none absolute -bottom-[110px] -right-[70px] h-[280px] w-[280px] rounded-full"
+              className="pointer-events-none absolute -bottom-[70px] -right-[50px] h-[160px] w-[160px] rounded-full sm:-bottom-[110px] sm:-right-[70px] sm:h-[280px] sm:w-[280px]"
               style={{ background: isPremium ? '#FF4FA3' : '#FFEAF4' }}
             />
             <div className="relative flex flex-wrap items-center justify-between gap-6">

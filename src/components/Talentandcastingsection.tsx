@@ -424,7 +424,7 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
       <div className="mx-auto max-w-[1440px] px-5 pb-16 sm:px-8 lg:px-20 lg:pb-24">
         <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
           <div className="relative min-w-0 overflow-hidden rounded-[32px] bg-[#FF4FA3] p-8 text-[#0B1E6B] sm:p-10 lg:rounded-[40px] lg:p-[52px]">
-            <div className="pointer-events-none absolute -bottom-[90px] -right-[70px] h-[260px] w-[260px] rounded-full bg-[#0B1E6B] opacity-90" />
+            <div className="pointer-events-none absolute -bottom-[70px] -right-[50px] h-[180px] w-[180px] rounded-full bg-[#0B1E6B] opacity-90 sm:-bottom-[90px] sm:-right-[70px] sm:h-[260px] sm:w-[260px]" />
             <div className="relative max-w-[460px]">
               <h2 className="font-grotesque text-[32px] font-extrabold leading-[1.02] tracking-[-1.5px] sm:text-[38px] lg:text-[46px]">
                 Create a stunning profile.
@@ -442,7 +442,7 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
           </div>
 
           <div className="relative min-w-0 overflow-hidden rounded-[32px] bg-[#0B1E6B] p-8 text-white sm:p-10 lg:rounded-[40px] lg:p-[52px]">
-            <div className="pointer-events-none absolute -bottom-[90px] -right-[70px] h-[260px] w-[260px] rounded-full bg-[#FF4FA3] opacity-90" />
+            <div className="pointer-events-none absolute -bottom-[70px] -right-[50px] h-[180px] w-[180px] rounded-full bg-[#FF4FA3] opacity-90 sm:-bottom-[90px] sm:-right-[70px] sm:h-[260px] sm:w-[260px]" />
             <div className="relative max-w-[480px]">
               <h2 className="font-grotesque text-[32px] font-extrabold leading-[1.02] tracking-[-1.5px] sm:text-[38px] lg:text-[46px]">
                 Casting? Discover some <span className="text-[#FF4FA3]">amazing talent.</span>
