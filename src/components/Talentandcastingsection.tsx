@@ -342,7 +342,7 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
                         key={job.id}
                         to={`/jobs/${job.id}`}
                         className="yc-lift relative flex min-w-0 flex-col rounded-[28px] bg-white"
-                        style={{ border: '2px solid #0B1E6B', opacity: isExpired ? 0.72 : 1 }}
+                        style={{  opacity: isExpired ? 0.72 : 1 }}
                       >
                         <div className="relative h-[190px] overflow-hidden rounded-t-[26px] bg-[#0B1E6B]">
                           <img

@@ -995,7 +995,7 @@ const BrowseTalents = () => {
       {/* CATEGORY STRIP (overlaps hero) — desktop only */}
       <section className="relative z-10 hidden md:block">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-20" style={{ marginTop: '-64px' }}>
-          <div className="rounded-[28px] bg-white p-5 shadow-[0_14px_40px_rgba(11,30,107,0.18)] sm:p-7" style={{ border: '2px solid #0B1E6B' }}>
+          <div className="rounded-[28px] bg-white p-5 shadow-[0_14px_40px_rgba(11,30,107,0.18)] sm:p-7" >
             <div className="grid gap-x-2.5 gap-y-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))' }}>
               {(filterData?.categories?.length
                 ? filterData.categories
@@ -1189,7 +1189,7 @@ const BrowseTalents = () => {
               <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
                 {talents.map((talent, idx) => {
                   const isPremium = talent.plan === 'premium' || talent.plan === 'PREMIUM';
-                  const borderColor = isPremium ? '#FF4FA3' : '#0B1E6B';
+                  const borderColor = '#0B1E6B';
                   return (
                     <div
                       key={talent.id}

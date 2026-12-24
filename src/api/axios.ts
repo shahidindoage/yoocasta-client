@@ -19,7 +19,13 @@ api.interceptors.response.use(
     const isAdminRoute = original?.url?.startsWith('/admin');
 
     if (error.response?.status === 401 && !original._retry) {
-      if (original.url === '/admin/login') return Promise.reject(error);
+      if (
+        original.url === '/admin/login' ||
+        original.url === '/auth/login' ||
+        original.url === '/auth/register' ||
+        original.url === '/auth/signup' ||
+        original.url === '/auth/refresh'
+      ) return Promise.reject(error);
 
       original._retry = true;
       try {

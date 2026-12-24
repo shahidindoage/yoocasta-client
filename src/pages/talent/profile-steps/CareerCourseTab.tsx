@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Briefcase, GraduationCap, Plus, X } from 'lucide-react';
 import {
   addCareerHistory, updateCareerHistory, deleteCareerHistory,
@@ -9,8 +9,8 @@ interface Props {
   existingProfile: any;
 }
 
-const cardClass = 'rounded-[32px] border-2 border-[#0B1E6B] bg-white p-6 sm:p-[30px]';
-const fieldClass = 'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
+const cardClass = 'border-t border-[#0B1E6B]/12 pb-1.5 pt-[30px]';
+const fieldClass = 'w-full rounded-[12px] border-[1.5px] border-transparent bg-[#F1F3FA] px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
 const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
 const chipClass = 'rounded-full bg-[#FFEAF4] px-4 py-[7px] text-xs font-extrabold text-[#C71E7B]';
 const addPillClass = 'flex items-center gap-1.5 rounded-full border-2 border-[#0B1E6B] px-[18px] py-[7px] text-xs font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]';
@@ -140,7 +140,7 @@ const CareerCourseTab = ({ existingProfile }: Props) => {
       {/* Career history */}
       <div className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-grotesque text-[28px] font-extrabold text-[#0B1E6B]">Career history</h2>
+          <h2 className="font-grotesque text-[24px] font-extrabold text-[#0B1E6B]">Career history</h2>
           <div className="flex flex-wrap items-center gap-2">
             <span className={chipClass}>{careers.length} {careers.length === 1 ? 'entry' : 'entries'}</span>
             {!editingCareerId && (
@@ -156,7 +156,7 @@ const CareerCourseTab = ({ existingProfile }: Props) => {
         </div>
 
         {editingCareerId && (
-          <div className="mt-5 space-y-4 rounded-[24px] bg-[#FFEAF4] p-5">
+          <div className="mt-5 space-y-4 rounded-[16px] bg-[#F6F7FC] p-5">
             <div className="flex items-center gap-2 font-grotesque text-lg font-extrabold text-[#0B1E6B]">
               <Briefcase className="h-5 w-5 text-[#C71E7B]" />
               {editingCareerId === 'new' ? 'Add career' : 'Edit career'}
@@ -288,7 +288,7 @@ const CareerCourseTab = ({ existingProfile }: Props) => {
       {/* Courses */}
       <div className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-grotesque text-[28px] font-extrabold text-[#0B1E6B]">Courses & training</h2>
+          <h2 className="font-grotesque text-[24px] font-extrabold text-[#0B1E6B]">Courses & training</h2>
           <div className="flex flex-wrap items-center gap-2">
             <span className={chipClass}>{courses.length} {courses.length === 1 ? 'course' : 'courses'}</span>
             {!editingCourseId && (
@@ -304,7 +304,7 @@ const CareerCourseTab = ({ existingProfile }: Props) => {
         </div>
 
         {editingCourseId && (
-          <div className="mt-5 space-y-4 rounded-[24px] bg-[#FFEAF4] p-5">
+          <div className="mt-5 space-y-4 rounded-[16px] bg-[#F6F7FC] p-5">
             <div className="flex items-center gap-2 font-grotesque text-lg font-extrabold text-[#0B1E6B]">
               <GraduationCap className="h-5 w-5 text-[#C71E7B]" />
               {editingCourseId === 'new' ? 'Add course' : 'Edit course'}
@@ -410,3 +410,4 @@ const CareerCourseTab = ({ existingProfile }: Props) => {
 };
 
 export default CareerCourseTab;
+

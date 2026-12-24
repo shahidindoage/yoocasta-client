@@ -13,9 +13,10 @@ interface Props {
 }
 
 const inputClass =
-  'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3] disabled:cursor-not-allowed disabled:text-[#4A5588]';
+  'w-full rounded-[12px] border-[1.5px] border-transparent bg-[#F1F3FA] px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3] disabled:cursor-not-allowed disabled:text-[#4A5588]';
 const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
-const cardClass = 'min-w-0 rounded-[32px] bg-[#FFEAF4] p-6 sm:px-8 sm:py-[30px]';
+const gridClass = 'grid gap-4';
+const gridStyle = { gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' } as const;
 
 const MultiSelect = ({
   label,
@@ -145,11 +146,17 @@ const Step1BasicInfo = ({ options, onSubmit, loading, existingProfile, isFirstTi
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className={cardClass}>
-          <h2 className="font-grotesque text-2xl font-extrabold text-[#0B1E6B]">Basic info</h2>
-          <div className="mt-[18px] grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <form onSubmit={handleSubmit(onSubmit)} className="mx-auto flex w-full max-w-[1100px] flex-col gap-6">
+      <p className="m-0 max-w-[680px] text-[17px] leading-[1.6] text-[#4A5588]">
+        Start with who you are and where you are based. It takes about two minutes.
+      </p>
+
+      <div className="border-t border-[#0B1E6B]/12 pb-1.5 pt-[30px]">
+        <h2 className="font-grotesque text-[24px] font-extrabold leading-tight text-[#0B1E6B]">Personal</h2>
+        <div className="mt-1.5 text-sm text-[#4A5588]">Personal details and location are now in one section.</div>
+
+        <div className="mt-5">
+          <div className={gridClass} style={gridStyle}>
             <label className="block min-w-0">
               <span className={labelClass}>First name</span>
               <input value={user?.firstName || ''} disabled placeholder="Talent" className={inputClass} />
@@ -168,18 +175,12 @@ const Step1BasicInfo = ({ options, onSubmit, loading, existingProfile, isFirstTi
             </label>
             <label className="block min-w-0">
               <span className={labelClass}>Phone</span>
-              <input value={user?.phone || ''} disabled placeholder="+971 50 000 0000" className={inputClass} />
+              <input value={user?.phone || ''} disabled placeholder="50 000 0000" className={inputClass} />
             </label>
             <label className="block min-w-0">
               <span className={labelClass}>WhatsApp</span>
-              <input type="text" {...register('whatsappNo')} placeholder="+971 00 000 0000" className={inputClass} />
+              <input type="text" {...register('whatsappNo')} placeholder="50 000 0000" className={inputClass} />
             </label>
-          </div>
-        </div>
-
-        <div className={cardClass}>
-          <h2 className="font-grotesque text-2xl font-extrabold text-[#0B1E6B]">Personal</h2>
-          <div className="mt-[18px] grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block min-w-0">
               <span className={labelClass}>Date of birth</span>
               <input
@@ -197,7 +198,7 @@ const Step1BasicInfo = ({ options, onSubmit, loading, existingProfile, isFirstTi
               <input
                 value={dob ? calculateAge(dob) : ''}
                 disabled
-                placeholder="Calculated from date of birth"
+                placeholder="Age"
                 className={inputClass}
               />
             </label>
@@ -220,12 +221,6 @@ const Step1BasicInfo = ({ options, onSubmit, loading, existingProfile, isFirstTi
                 ))}
               </select>
             </label>
-          </div>
-        </div>
-
-        <div className={cardClass}>
-          <h2 className="font-grotesque text-2xl font-extrabold text-[#0B1E6B]">Languages</h2>
-          <div className="mt-[18px] grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="min-w-0">
               <span className={labelClass}>Languages</span>
               <Controller
@@ -233,7 +228,7 @@ const Step1BasicInfo = ({ options, onSubmit, loading, existingProfile, isFirstTi
                 control={control}
                 render={({ field }) => (
                   <MultiSelect
-                    label="Select languages"
+                    label="Select"
                     options={options.languages}
                     selected={field.value || []}
                     onToggle={(id) => handleToggle(id, field.value || [], 'languageIds')}
@@ -241,7 +236,6 @@ const Step1BasicInfo = ({ options, onSubmit, loading, existingProfile, isFirstTi
                 )}
               />
             </div>
-
             <div className="min-w-0">
               <span className={labelClass}>Dialects</span>
               <Controller
@@ -249,7 +243,7 @@ const Step1BasicInfo = ({ options, onSubmit, loading, existingProfile, isFirstTi
                 control={control}
                 render={({ field }) => (
                   <MultiSelect
-                    label="Select dialects"
+                    label="Select"
                     options={options.dialects}
                     selected={field.value || []}
                     onToggle={(id) => handleToggle(id, field.value || [], 'dialectIds')}
@@ -258,15 +252,17 @@ const Step1BasicInfo = ({ options, onSubmit, loading, existingProfile, isFirstTi
               />
             </div>
           </div>
-        </div>
 
-        <div className={cardClass}>
-          <h2 className="font-grotesque text-2xl font-extrabold text-[#0B1E6B]">Location</h2>
-          <div className="mt-[18px] grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="mb-4 mt-[26px] flex items-center gap-3">
+            <span className="text-[15px] font-extrabold text-[#C71E7B]">Where you live</span>
+            <span className="h-px flex-1 bg-[#0B1E6B]/10" />
+          </div>
+
+          <div className={gridClass} style={gridStyle}>
             <label className="block min-w-0">
               <span className={labelClass}>Nationality</span>
               <select {...register('nationalityId')} className={inputClass}>
-                <option value="">Select nationality</option>
+                <option value="">Select</option>
                 {options.nationalities.map((n: any) => (
                   <option key={n.id} value={n.id}>{n.name}</option>
                 ))}
@@ -282,7 +278,7 @@ const Step1BasicInfo = ({ options, onSubmit, loading, existingProfile, isFirstTi
                 }}
                 className={inputClass}
               >
-                <option value="">Select country</option>
+                <option value="">Select</option>
                 {options.countries.map((c: any) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
@@ -291,7 +287,7 @@ const Step1BasicInfo = ({ options, onSubmit, loading, existingProfile, isFirstTi
             <label className="block min-w-0">
               <span className={labelClass}>City</span>
               <select {...register('cityId')} className={inputClass}>
-                <option value="">Select city</option>
+                <option value="">Select</option>
                 {filteredCities.map((c: any) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
@@ -305,24 +301,21 @@ const Step1BasicInfo = ({ options, onSubmit, loading, existingProfile, isFirstTi
         </div>
       </div>
 
-      <div className="mt-9 flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-[#0B1E6B] py-3 pl-6 pr-3 text-white sm:rounded-full sm:pl-[30px]">
-        <span className="text-sm font-semibold text-white/80">Your details are private and secure</span>
-        <div className="flex flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={handleBack}
-            className="rounded-full border-2 border-white px-[26px] py-3 text-sm font-extrabold text-white transition-colors hover:bg-white hover:text-[#0B1E6B]"
-          >
-            ← Back
-          </button>
-          <button
-            type="submit"
-            disabled={loading}
-            className="rounded-full bg-[#FF4FA3] px-[30px] py-3.5 text-sm font-extrabold text-[#0B1E6B] transition-transform active:scale-95 hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-60"
-          >
-            {loading ? 'Saving...' : isFirstTime ? 'Save & next →' : 'Save changes'}
-          </button>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={handleBack}
+          className="rounded-[14px] bg-[#E8EBF8] px-[26px] py-[14px] text-sm font-extrabold text-[#0B1E6B] transition-colors hover:brightness-95"
+        >
+          Back
+        </button>
+        <button
+          type="submit"
+          disabled={loading}
+          className="rounded-[14px] bg-[#FF4FA3] px-8 py-[15px] text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? 'Saving...' : isFirstTime ? 'Save and next' : 'Save changes'}
+        </button>
       </div>
     </form>
   );

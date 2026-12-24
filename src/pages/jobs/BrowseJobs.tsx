@@ -750,7 +750,7 @@ const BrowseJobs = () => {
           <form
             onSubmit={(e) => { e.preventDefault(); applyFilters(); }}
             className="rounded-[28px] bg-white p-5 shadow-[0_14px_40px_rgba(11,30,107,0.18)] sm:p-[26px]"
-            style={{ border: '2px solid #0B1E6B' }}
+        
           >
             {/* One wrapping row on larger screens: whatever does not fit beside the dropdowns (the
                 Filter button, search and buttons) continues on the same next line. */}

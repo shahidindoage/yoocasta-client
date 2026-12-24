@@ -60,7 +60,7 @@ const ProfileSetup = () => {
   const handleStep2 = async (data: any) => {
     try {
       setLoading(true); setError('');
-      await updatePhysicalAttributes(data);
+      await updateCategoriesSkills(data);
       showSuccess('Saved successfully.');
       if (isFirstTime) setActiveTab(3);
     } catch (err: any) {
@@ -71,7 +71,11 @@ const ProfileSetup = () => {
   const handleStep3 = async (data: any) => {
     try {
       setLoading(true); setError('');
-      await updateCategoriesSkills(data);
+      const { attributes, categoryIds, ...physical } = data || {};
+      await updatePhysicalAttributes(physical);
+      if (categoryIds && Array.isArray(attributes)) {
+        await updateCategoriesSkills({ categoryIds, attributes });
+      }
       showSuccess('Saved successfully.');
       if (isFirstTime) setActiveTab(4);
     } catch (err: any) {
@@ -117,10 +121,10 @@ const ProfileSetup = () => {
 
   const TABS = [
     { id: 1, label: 'Basic Info' },
-    { id: 2, label: 'Physical' },
-    { id: 3, label: 'Skills' },
-    { id: 4, label: 'Bio' },
-    { id: 5, label: 'Photo' },
+    { id: 2, label: 'Category' },
+    { id: 3, label: 'Details' },
+    { id: 4, label: 'Bio and social' },
+    { id: 5, label: 'Media' },
   ];
 
   const currentTab = TABS.find(t => t.id === activeTab);
@@ -205,7 +209,8 @@ const ProfileSetup = () => {
               />
             )}
             {activeTab === 2 && (
-              <Step2Physical
+              <Step3Categories
+                options={options}
                 onSubmit={handleStep2}
                 onBack={() => setActiveTab(1)}
                 loading={loading}
@@ -214,7 +219,7 @@ const ProfileSetup = () => {
               />
             )}
             {activeTab === 3 && (
-              <Step3Categories
+              <Step2Physical
                 options={options}
                 onSubmit={handleStep3}
                 onBack={() => setActiveTab(2)}

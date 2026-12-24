@@ -10,7 +10,7 @@ interface Props {
   isFirstTime: boolean;
 }
 
-const CATEGORY_ATTRIBUTES: Record<string, { key: string; label: string; type: 'text' | 'select'; options?: string[] }[]> = {
+export const CATEGORY_ATTRIBUTES: Record<string, { key: string; label: string; type: 'text' | 'select'; options?: string[] }[]> = {
   'Singers': [
     { key: 'singing_language', label: 'Singing Language', type: 'text' },
     { key: 'style_of_songs', label: 'Style of Songs', type: 'text' },
@@ -42,8 +42,19 @@ const CATEGORY_ATTRIBUTES: Record<string, { key: string; label: string; type: 't
   ],
 };
 
-const fieldClass = 'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
-const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
+const CATEGORY_HINTS: Record<string, string> = {
+  'Actors & Extras': 'Film, TV, commercials and background roles',
+  'Models': 'Fashion, commercial and editorial work',
+  'Dancers': 'Stage, music videos and live shows',
+  'Singers': 'Live events, studio and playback',
+  'Photographers': 'Editorial, events and campaigns',
+  'Directors': 'Film, TV and commercial directing',
+  'Cinematographers / Videographers': 'Camera and video production',
+  'Makeup & Hairstylists': 'Beauty, film and event styling',
+  'MC/RJ/VJ/Voice Over': 'Hosting, radio and voice work',
+  'Promoters': 'Brand activations and events',
+  'Hostesses': 'Events, exhibitions and hospitality',
+};
 
 const Step3Categories = ({ options, onSubmit, onBack, loading, existingProfile, isFirstTime }: Props) => {
   const tp = existingProfile?.talentProfile;
@@ -52,149 +63,85 @@ const Step3Categories = ({ options, onSubmit, onBack, loading, existingProfile, 
     tp?.categories?.map((c: any) => c.categoryId) || []
   );
 
-  const [attributes, setAttributes] = useState<Record<string, Record<string, string>>>(() => {
-    const existing: Record<string, Record<string, string>> = {};
-    tp?.attributes?.forEach((attr: any) => {
-      if (!existing[attr.categoryId]) existing[attr.categoryId] = {};
-      existing[attr.categoryId][attr.key] = attr.value;
-    });
-    return existing;
-  });
-
   const toggleCategory = (categoryId: string) => {
     setSelectedCategories(prev =>
-      prev.includes(categoryId)
-        ? prev.filter(id => id !== categoryId)
-        : [...prev, categoryId]
+      prev.includes(categoryId) ? prev.filter(id => id !== categoryId) : [...prev, categoryId]
     );
   };
 
-  const handleAttributeChange = (categoryId: string, key: string, value: string) => {
-    setAttributes(prev => ({
-      ...prev,
-      [categoryId]: { ...(prev[categoryId] || {}), [key]: value }
-    }));
-  };
-
   const handleFormSubmit = () => {
-    const attributesArray: any[] = [];
-    Object.entries(attributes).forEach(([categoryId, attrs]) => {
-      Object.entries(attrs).forEach(([key, value]) => {
-        if (value) attributesArray.push({ categoryId, key, value });
-      });
-    });
-
-    onSubmit({ categoryIds: selectedCategories, attributes: attributesArray });
+    // Category-specific questions are handled on the Details (physical) step.
+    onSubmit({ categoryIds: selectedCategories });
   };
 
   const selectedNames = selectedCategories
     .map(id => options.categories.find((c: any) => c.id === id)?.name)
     .filter(Boolean);
 
-  const categoriesWithFields = selectedCategories
-    .map(categoryId => {
-      const category = options.categories.find((c: any) => c.id === categoryId);
-      return { categoryId, category, fields: CATEGORY_ATTRIBUTES[category?.name] || [] };
-    })
-    .filter(item => item.fields.length > 0);
+  const cats = options.categories.filter((c: any) => c.name !== 'Additional Category');
 
   return (
-    <div>
-      <div className="rounded-[32px] bg-[#FFEAF4] p-6 sm:px-9 sm:py-9">
-        <h2 className="font-grotesque text-[26px] font-extrabold leading-tight text-[#0B1E6B]">Select your categories</h2>
-        <p className="mt-2 text-[15px] text-[#4A5588]">Choose at least one. You can add more later.</p>
+    <form
+      onSubmit={(e) => { e.preventDefault(); handleFormSubmit(); }}
+      className="mx-auto flex w-full max-w-[1100px] flex-col gap-6"
+    >
+      <p className="m-0 max-w-[680px] text-[17px] leading-[1.6] text-[#4A5588]">
+        Pick the category that fits you best. We then show only the questions that matter for it.
+      </p>
 
-        <div className="mt-6 flex flex-wrap gap-3.5">
-          {options.categories.map((cat: any) => {
-            const isSelected = selectedCategories.includes(cat.id);
+      <div>
+        <div className="mb-3.5 text-[16px] font-extrabold text-[#0B1E6B]">Choose your main category</div>
+        <div className="grid gap-3.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}>
+          {cats.map((cat: any) => {
+            const on = selectedCategories.includes(cat.id);
             return (
               <button
-                type="button"
                 key={cat.id}
+                type="button"
                 onClick={() => toggleCategory(cat.id)}
-                aria-pressed={isSelected}
-                className={`rounded-full border-2 px-7 py-4 text-[17px] font-extrabold transition-colors ${
-                  isSelected
-                    ? 'border-[#FF4FA3] bg-[#FF4FA3] text-[#0B1E6B]'
-                    : 'border-[#0B1E6B] bg-white text-[#0B1E6B] hover:border-[#FF4FA3]'
+                aria-pressed={on}
+                className={`flex min-h-[150px] flex-col gap-3.5 rounded-[18px] p-[22px_20px] text-left text-[#0B1E6B] transition-all ${
+                  on ? '' : 'bg-[#F6F7FC] hover:bg-[#FFEAF4]'
                 }`}
+                style={on ? { background: '#FFEAF4', boxShadow: '0 0 0 2px #FF4FA3' } : undefined}
               >
-                {cat.name}
+                <span
+                  className="flex h-11 w-11 items-center justify-center rounded-[12px]"
+                  style={{ background: on ? '#FF4FA3' : '#ffffff' }}
+                >
+                  <span className="text-[22px] font-extrabold leading-none">{cat.name.charAt(0).toUpperCase()}</span>
+                </span>
+                <span className="text-[16px] font-extrabold leading-tight">{cat.name}</span>
+                <span className="text-xs text-[#4A5588]">{CATEGORY_HINTS[cat.name] || 'Show roles and questions for this category'}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="mt-7 text-sm font-extrabold text-[#0B1E6B]">
+        <div className="mt-[22px] rounded-[14px] bg-[#FFEAF4] px-5 py-4 text-[15px] font-bold text-[#0B1E6B]">
           {selectedNames.length > 0
-            ? `${selectedNames.length} selected: ${selectedNames.join(', ')}`
-            : 'No categories selected yet.'}
-        </div>
-
-        {categoriesWithFields.length > 0 && (
-          <div className="mt-8 space-y-5">
-            {categoriesWithFields.map(({ categoryId, category, fields }) => (
-              <div key={categoryId} className="rounded-[24px] border-2 border-[#0B1E6B] bg-white p-5 sm:p-6">
-                <div className="flex items-center gap-3">
-                  <span className="h-3.5 w-1 rounded-full bg-[#FF4FA3]" />
-                  <h3 className="font-grotesque text-lg font-extrabold text-[#0B1E6B]">{category?.name}</h3>
-                </div>
-
-                <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-                  {fields.map(field => (
-                    <div key={field.key} className="space-y-1.5">
-                      <label className={labelClass}>{field.label}</label>
-
-                      {field.type === 'select' ? (
-                        <select
-                          value={attributes[categoryId]?.[field.key] || ''}
-                          onChange={(e) => handleAttributeChange(categoryId, field.key, e.target.value)}
-                          className={`${fieldClass} cursor-pointer`}
-                        >
-                          <option value="">Select...</option>
-                          {field.options?.map(opt => (
-                            <option key={opt} value={opt.toLowerCase()}>{opt}</option>
-                          ))}
-                        </select>
-                      ) : (
-                        <input
-                          type="text"
-                          value={attributes[categoryId]?.[field.key] || ''}
-                          onChange={(e) => handleAttributeChange(categoryId, field.key, e.target.value)}
-                          placeholder={`Enter ${field.label.toLowerCase()}`}
-                          className={fieldClass}
-                        />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="mt-9 flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-[#0B1E6B] py-3 pl-6 pr-3 text-white sm:rounded-full sm:pl-[30px]">
-        <span className="text-sm font-semibold text-white/80">Your details are private and secure</span>
-        <div className="flex flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={onBack}
-            className="rounded-full border-2 border-white px-[26px] py-3 text-sm font-extrabold text-white transition-colors hover:bg-white hover:text-[#0B1E6B]"
-          >
-            ← Back
-          </button>
-          <button
-            type="button"
-            onClick={handleFormSubmit}
-            disabled={loading || selectedCategories.length === 0}
-            className="rounded-full bg-[#FF4FA3] px-[30px] py-3.5 text-sm font-extrabold text-[#0B1E6B] transition-transform active:scale-95 hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-60"
-          >
-            {loading ? 'Saving...' : isFirstTime ? 'Save & next →' : 'Save changes'}
-          </button>
+            ? `Selected: ${selectedNames.join(', ')}. The next screen shows the questions for ${selectedNames.length > 1 ? 'these categories' : 'this category'}.`
+            : 'Select a category to continue.'}
         </div>
       </div>
-    </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="rounded-[14px] bg-[#E8EBF8] px-[26px] py-[14px] text-sm font-extrabold text-[#0B1E6B] transition-colors hover:brightness-95"
+        >
+          Back
+        </button>
+        <button
+          type="submit"
+          disabled={loading || selectedCategories.length === 0}
+          className="rounded-[14px] bg-[#FF4FA3] px-8 py-[15px] text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? 'Saving...' : isFirstTime ? 'Save and next' : 'Save changes'}
+        </button>
+      </div>
+    </form>
   );
 };
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ExternalLink, Play, Plus, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, Facebook, Linkedin, Mail, Maximize, MessageCircle, Phone, Play, Plus, Twitter, X } from 'lucide-react';
 import { getPublicProfile } from '../../api/talent.api';
 import AudioPlayer from '../../components/AudioPlayer';
 import { getPlans } from '../../api/plans.api';
@@ -62,6 +62,9 @@ interface PublicProfile {
     whatsappNo: string | null;
     contactNumber: string | null;
     contactEmail: string | null;
+    facebook: string | null;
+    twitter: string | null;
+    linkedin: string | null;
     views: number;
     city: { name: string; country: { name: string } | null } | null;
     ethnicity: { name: string } | null;
@@ -300,6 +303,127 @@ function VideoSurface({ item, onDuration }: { item: VideoItem; onDuration?: (id:
   );
 }
 
+// Inline casting player: plays in place (no popup); fullscreen via the button at bottom-right.
+function InlineCastingPlayer({ item, onDuration }: { item: VideoItem; onDuration?: (id: string, seconds: number) => void }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [duration, setDuration] = useState(0);
+
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  };
+
+  const goFullscreen = () => {
+    const el = item.kind === 'file' ? videoRef.current : wrapRef.current;
+    el?.requestFullscreen?.().catch(() => {});
+  };
+
+  const fullscreenBtn = (
+    <button
+      type="button"
+      onClick={(e) => { e.stopPropagation(); goFullscreen(); }}
+      aria-label="Full screen"
+      title="Full screen"
+      className="absolute bottom-14 right-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[#FF4FA3] text-[#0B1E6B] shadow-[0_8px_20px_rgba(11,30,107,0.35)] transition hover:brightness-95"
+    >
+      <Maximize className="h-4 w-4" strokeWidth={2.4} />
+    </button>
+  );
+
+  if (item.kind === 'file') {
+    return (
+      <div ref={wrapRef} className="absolute inset-0">
+        <video
+          ref={videoRef}
+          src={item.src}
+          poster={item.thumb || undefined}
+          playsInline
+          preload="metadata"
+          className="absolute inset-0 h-full w-full object-cover"
+          onClick={(e) => { e.stopPropagation(); togglePlay(); }}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => setPlaying(false)}
+          onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
+          onLoadedMetadata={(e) => {
+            const seconds = e.currentTarget.duration;
+            if (Number.isFinite(seconds) && seconds > 0) {
+              setDuration(seconds);
+              onDuration?.(item.id, seconds);
+            }
+          }}
+        />
+        {!playing && (
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); togglePlay(); }}
+            aria-label="Play casting video"
+            className="absolute left-1/2 top-[44%] z-20 flex h-[54px] w-[54px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF4FA3] text-[#0B1E6B] shadow-[0_10px_24px_rgba(11,30,107,0.35)] transition hover:brightness-95"
+          >
+            <Play className="ml-1 h-6 w-6" fill="currentColor" />
+          </button>
+        )}
+        {duration > 0 && (
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-gradient-to-t from-[rgba(11,30,107,0.85)] to-transparent" />
+        )}
+        {duration > 0 && (
+          <span className="pointer-events-none absolute bottom-3 left-3 z-20 flex items-center gap-1.5 text-[12px] font-bold text-white">
+            <Play className="h-3 w-3" fill="currentColor" />
+            {playing || current > 0 ? formatTime(current) : formatTime(duration)}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); goFullscreen(); }}
+          aria-label="Full screen"
+          title="Full screen"
+          className="absolute bottom-3 right-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[#FF4FA3] text-[#0B1E6B] shadow-[0_8px_20px_rgba(11,30,107,0.35)] transition hover:brightness-95"
+        >
+          <Maximize className="h-4 w-4" strokeWidth={2.4} />
+        </button>
+      </div>
+    );
+  }
+  if (item.kind === 'youtube') {
+    const id = getYoutubeId(item.src);
+    if (!id) return <VideoSurface item={item} onDuration={onDuration} />;
+    return (
+      <div ref={wrapRef} className="absolute inset-0">
+        <iframe
+          src={`https://www.youtube.com/embed/${id}`}
+          title={item.title || 'Casting video'}
+          className="absolute inset-0 h-full w-full"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+        />
+        {fullscreenBtn}
+      </div>
+    );
+  }
+  if (item.kind === 'vimeo') {
+    const id = getVimeoId(item.src);
+    if (!id) return <VideoSurface item={item} onDuration={onDuration} />;
+    return (
+      <div ref={wrapRef} className="absolute inset-0">
+        <iframe
+          src={`https://player.vimeo.com/video/${id}`}
+          title={item.title || 'Casting video'}
+          className="absolute inset-0 h-full w-full"
+          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+          allowFullScreen
+        />
+        {fullscreenBtn}
+      </div>
+    );
+  }
+  return <VideoSurface item={item} onDuration={onDuration} />;
+}
+
 const PlayBadge = ({ size, top = '50%' }: { size: number; top?: string }) => (
   <span
     className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#FF4FA3] text-[#0B1E6B]"
@@ -310,10 +434,10 @@ const PlayBadge = ({ size, top = '50%' }: { size: number; top?: string }) => (
 );
 
 const navPill = (active: boolean) =>
-  `rounded-full border-2 px-[18px] py-[9px] text-[13px] font-bold transition-colors ${
+  `rounded-xl  px-[18px] py-[9px] text-[13px] font-bold transition-colors ${
     active
-      ? 'border-[#FF4FA3] bg-[#FF4FA3] text-[#0B1E6B]'
-      : 'border-[#0B1E6B] bg-white text-[#0B1E6B] hover:border-[#FF4FA3]'
+      ? ' bg-[#FF4FA3] text-[#0B1E6B]'
+      : ' bg-[#eef0fa] text-[#0B1E6B]'
   }`;
 
 const detailTile = 'rounded-2xl bg-[#FFEAF4] px-4 py-3.5';
@@ -486,6 +610,12 @@ const PublicTalentProfile = () => {
   const career = tp?.careerHistory ?? [];
   const courses = tp?.courses ?? [];
   const bio = (tp?.bioDescription || tp?.description || '').trim();
+  const socials = [
+    { label: 'Facebook', value: tp?.facebook, Icon: Facebook },
+    { label: 'X', value: tp?.twitter, Icon: Twitter },
+    { label: 'LinkedIn', value: tp?.linkedin, Icon: Linkedin },
+  ].filter(s => s.value && s.value.trim());
+  const socialHref = (v: string) => (/^https?:\/\//i.test(v.trim()) ? v.trim() : `https://${v.trim()}`);
   const skills = (tp?.skillDescription || '').trim();
   const skillTags = skills ? splitSkills(skills) : null;
   const categories = tp?.categories ?? [];
@@ -677,6 +807,7 @@ const PublicTalentProfile = () => {
     { label: 'Contact email', value: tp?.contactEmail || null, href: tp?.contactEmail ? `mailto:${tp.contactEmail}` : null, external: false },
   ].filter((c) => c.value && c.value.trim());
   const isGuest = !user;
+  const isAdmin = user?.role === 'ADMIN';
 
   const withThumbs = (list: VideoItem[]): VideoItem[] =>
     list.map((v) => ({
@@ -722,7 +853,7 @@ const PublicTalentProfile = () => {
 
   return (
     <div className="bg-white font-jakarta text-[#0B1E6B]">
-      <section className="border-b-2 border-[#0B1E6B] bg-[#FFEAF4]">
+      <section className="border-b-1 border-[#0B1E6B]/15 bg-[#FFEAF4]">
         <nav aria-label="Breadcrumb" className="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] py-4 text-[14px] font-bold">
           <Link to="/" className="text-[#4A5588] transition-colors hover:text-[#0B1E6B]">Home</Link>
           <span className="text-[#4A5588]"> / </span>
@@ -736,8 +867,8 @@ const PublicTalentProfile = () => {
         <div className="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-9">
           <div className="flex flex-wrap items-stretch gap-7">
             {/* Photo card */}
-            <div className="flex min-w-[280px] flex-[0_1_380px] flex-col gap-4 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-[18px] shadow-[0_14px_40px_rgba(11,30,107,0.12)]">
-              <div className="relative flex min-h-[440px] flex-auto flex-col justify-end overflow-hidden rounded-[24px] border-[5px] border-[#FF4FA3] bg-[#0B1E6B]">
+            <div className="flex min-w-[280px] flex-[0_1_380px] flex-col gap-4 rounded-[32px] bg-white p-[18px] shadow-[0_14px_40px_rgba(11,30,107,0.12)]">
+              <div className="relative flex min-h-[440px] flex-auto flex-col justify-end overflow-hidden rounded-[24px]  bg-[#0B1E6B]">
                 {profile.image ? (
                   <img
                     src={profile.image}
@@ -786,37 +917,18 @@ const PublicTalentProfile = () => {
                 </div>
               </div>
 
-              {contacts.length > 0 ? (
-                <div className="rounded-[20px] bg-[#FFEAF4] px-[18px] py-4">
-                  <div className="text-[11px] font-extrabold uppercase tracking-[1px] text-[#C71E7B]">Contact details</div>
-                  <div className="mt-1">
-                    {contacts.map((c) => (
-                      <div key={c.label} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-[#0B1E6B]/15 py-2.5 last:border-b-0 last:pb-0">
-                        <span className="shrink-0 text-[12px] font-bold text-[#4A5588]">{c.label}</span>
-                        <a
-                          href={c.href ?? undefined}
-                          target={c.external ? '_blank' : undefined}
-                          rel={c.external ? 'noreferrer' : undefined}
-                          className="text-[14px] font-extrabold text-[#0B1E6B] [overflow-wrap:anywhere] hover:text-[#C71E7B] hover:underline"
-                        >
-                          {c.value}
-                        </a>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : isGuest ? (
+              {contacts.length === 0 && isGuest && (
                 <Link
                   to="/signup/recruiter"
                   className="block rounded-full bg-[#0B1E6B] px-4 py-3.5 text-center text-[14px] font-extrabold text-white transition hover:brightness-110"
                 >
                   Create company profile to contact member
                 </Link>
-              ) : null}
+              )}
             </div>
 
             {/* Details card */}
-            <div className="min-w-0 flex-[1_1_600px] rounded-[32px] border-2 border-[#0B1E6B] bg-white px-[30px] py-7">
+            <div className="min-w-0 flex-[1_1_600px] border-t-1 border-[#0B1E6B]/15 bg-white px-[30px] py-7">
               <div className={selectedCast ? 'grid items-start gap-7 min-[761px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]' : ''}>
                 {selectedCast && (
                   <div className="min-w-0">
@@ -840,26 +952,16 @@ const PublicTalentProfile = () => {
                         ))}
                       </div>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => openVideo(selectedCast, castLabel(safeCastIndex), 'Casting video')}
-                      aria-label={`Play casting video: ${castLabel(safeCastIndex)}`}
-                      className="group mx-auto mt-3.5 block w-full max-w-[360px] text-left text-[#0B1E6B] transition-transform duration-200 hover:-translate-y-1.5 min-[761px]:mx-0 min-[761px]:max-w-none"
-                    >
-                      <span className="relative block aspect-square overflow-hidden rounded-[22px] border-4 border-[#0B1E6B] bg-[#0B1E6B] shadow-[0_16px_30px_rgba(11,30,107,0)] transition-shadow duration-200 group-hover:shadow-[0_16px_30px_rgba(11,30,107,0.3)]">
-                        <VideoSurface item={selectedCast} onDuration={recordFileDuration} />
-                        <span className="absolute left-2.5 top-2.5 flex items-center gap-1.5 rounded-full bg-[#FF4FA3] px-2.5 py-[5px] text-[10px] font-extrabold uppercase tracking-[0.6px] text-[#0B1E6B]">
+                    <div className="mx-auto mt-3.5 block w-full max-w-[360px] text-left text-[#0B1E6B] min-[761px]:mx-0 min-[761px]:max-w-none">
+                      <span className="relative block aspect-square overflow-hidden rounded-[22px] border-4 border-[#0B1E6B] bg-[#0B1E6B] shadow-[0_16px_30px_rgba(11,30,107,0)]">
+                        <InlineCastingPlayer key={selectedCast.id} item={selectedCast} onDuration={recordFileDuration} />
+                        <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 flex items-center gap-1.5 rounded-full bg-[#FF4FA3] px-2.5 py-[5px] text-[10px] font-extrabold uppercase tracking-[0.6px] text-[#0B1E6B]">
                           <span className="inline-block h-[7px] w-[7px] rounded-full bg-[#0B1E6B]" />
                           Casting video
                         </span>
-                        <PlayBadge size={54} top="44%" />
-                        <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-[rgba(11,30,107,0.92)] to-transparent px-2.5 pb-2 pt-[26px] text-[11px] font-bold text-white">
-                          <Play className="h-3 w-3" fill="currentColor" />
-                          <span>{selectedCast.duration ? formatTime(selectedCast.duration) : 'Play video'}</span>
-                        </span>
                       </span>
                       <span className="mt-2 block text-[13px] font-extrabold">{castLabel(safeCastIndex)}</span>
-                    </button>
+                    </div>
                   </div>
                 )}
 
@@ -876,7 +978,7 @@ const PublicTalentProfile = () => {
                 </div>
               </div>
 
-              <div className="mt-[26px] border-t-2 border-[#0B1E6B]/15 pt-[26px]">
+              <div className="mt-[26px] border-t-1 border-[#0B1E6B]/15 pt-[26px]">
                 <h2 className={sectionHeading}>Physical details</h2>
                 <div className="mt-4 grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))' }}>
                   {physicalTiles.map((tile) => (
@@ -903,8 +1005,8 @@ const PublicTalentProfile = () => {
                   {categoryNames.map((category, i) => (
                     <span
                       key={category}
-                      className={`rounded-full border-2 px-[18px] py-[9px] text-[14px] font-bold ${
-                        i === 0 ? 'border-[#FF4FA3] bg-[#FF4FA3]' : 'border-[#0B1E6B] bg-white'
+                      className={`rounded-xl px-[18px] py-[9px] text-[14px] font-bold ${
+                        i === 0 ? ' bg-[#FF4FA3]' : ' bg-[#eef0fa]'
                       }`}
                     >
                       {category}
@@ -917,6 +1019,77 @@ const PublicTalentProfile = () => {
                   <h2 className="m-0 mt-4 font-grotesque text-[24px] font-extrabold leading-tight">About</h2>
                   <p className="m-0 mt-2.5 max-w-[900px] whitespace-pre-line text-[16px] leading-[1.7]">{bio}</p>
                 </>
+              )}
+              {contacts.length > 0 && (
+                <div className="mt-6">
+                  <div className="text-[12px] font-extrabold uppercase tracking-[1.4px] text-[#0B1E6B]">Contact details</div>
+                  <div className="mt-3 flex flex-wrap gap-2.5">
+                    {contacts.map((c) => {
+                      const Icon = c.label.includes('WhatsApp') ? MessageCircle : /mail/i.test(c.label) ? Mail : Phone;
+                      const tile = (
+                        <>
+                          <Icon className="h-5 w-5 shrink-0" strokeWidth={2.2} />
+                          <span className="text-sm font-extrabold text-[#0B1E6B]">{c.value}</span>
+                        </>
+                      );
+                      return c.href ? (
+                        <a
+                          key={c.label}
+                          href={c.href}
+                          target={c.external ? '_blank' : undefined}
+                          rel={c.external ? 'noreferrer' : undefined}
+                          aria-label={`${c.label}: ${c.value}`}
+                          title={`${c.label}: ${c.value}`}
+                          className="flex items-center gap-3 rounded-[12px] bg-[#DCE6F5] px-4 py-3 text-[#0B1E6B] transition-colors hover:bg-[#FF4FA3]"
+                        >
+                          {tile}
+                        </a>
+                      ) : (
+                        <span
+                          key={c.label}
+                          aria-label={`${c.label}: ${c.value}`}
+                          title={`${c.label}: ${c.value}`}
+                          className="flex items-center gap-3 rounded-[12px] bg-[#DCE6F5] px-4 py-3 text-[#0B1E6B] transition-colors hover:bg-[#FF4FA3]"
+                        >
+                          {tile}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+              {socials.length > 0 && (
+                <div className="mt-6 border-t border-[#0B1E6B]/15 pt-5">
+                  <div className="text-[12px] font-extrabold uppercase tracking-[1.4px] text-[#4A5588]">Social</div>
+                  <div className="mt-3 flex flex-wrap gap-2.5">
+                    {socials.map(({ label, value, Icon }) => {
+                      const cls = 'flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#DCE6F5] text-[#0B1E6B] transition-colors';
+                      return isAdmin ? (
+                        <a
+                          key={label}
+                          href={socialHref(value as string)}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={label}
+                          title={label}
+                          className={`${cls} hover:bg-[#FF4FA3]`}
+                        >
+                          <Icon className="h-5 w-5" strokeWidth={2.2} />
+                        </a>
+                      ) : (
+                        <span
+                          key={label}
+                          role="img"
+                          aria-label={label}
+                          title={label}
+                          className={`${cls} select-none`}
+                        >
+                          <Icon className="h-5 w-5" strokeWidth={2.2} />
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
             </div>
           )}
@@ -944,7 +1117,7 @@ const PublicTalentProfile = () => {
           {(photos.length > 0 || videoViews.length > 0 || audios.length > 0) && (
             <div className="mt-[22px] flex flex-col gap-6">
               {photos.length > 0 && (
-                <section id="photos" aria-label="Photos" className="scroll-mt-28 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-[30px]">
+                <section id="photos" aria-label="Photos" className="scroll-mt-28 border-t-1 border-[#0B1E6B]/15 bg-white p-[30px]">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="m-0 font-grotesque text-[26px] font-extrabold leading-tight">Photos</h2>
                     <div className="flex flex-wrap items-center gap-2">
@@ -962,14 +1135,14 @@ const PublicTalentProfile = () => {
                       </span>
                     </div>
                   </div>
-                  <div className="mt-5 columns-1 gap-[18px] min-[561px]:columns-2 min-[901px]:columns-3">
+                  <div className="mt-5 columns-1 gap-[10px] min-[561px]:columns-2 min-[901px]:columns-3">
                     {visiblePhotos.map((photo, i) => (
                       <button
                         key={photo.id}
                         type="button"
                         onClick={() => setLightbox(i)}
                         aria-label={`Open photo ${i + 1} of ${photos.length}`}
-                        className="group relative mb-[18px] block w-full cursor-pointer overflow-hidden rounded-[22px] border-0 bg-[#FFEAF4] p-0 transition-[transform,box-shadow] duration-200 [break-inside:avoid] hover:-translate-y-1.5 hover:shadow-[0_16px_30px_rgba(11,30,107,0.3)]"
+                        className="group relative mb-[10px] block w-full cursor-pointer overflow-hidden rounded-[22px] border-0 bg-[#FFEAF4] p-0 transition-[transform,box-shadow] duration-200 [break-inside:avoid] hover:-translate-y-1.5 hover:shadow-[0_16px_30px_rgba(11,30,107,0.3)]"
                       >
                         <img src={photo.url!} alt={`${name}, photo ${i + 1}`} loading="lazy" className="block h-auto w-full" />
                         <span className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#FF4FA3] text-[#0B1E6B] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
@@ -995,7 +1168,7 @@ const PublicTalentProfile = () => {
               )}
 
               {videoViews.length > 0 && (
-                <section id="videos" aria-label="Videos" className="scroll-mt-28 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-[30px]">
+                <section id="videos" aria-label="Videos" className="scroll-mt-28 border-t-1 border-[#0B1E6B]/15 bg-white p-[30px]">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="m-0 font-grotesque text-[26px] font-extrabold leading-tight">Videos</h2>
                     <span className="rounded-full bg-[#FFEAF4] px-4 py-[7px] text-[12px] font-extrabold text-[#C71E7B]">
@@ -1029,7 +1202,7 @@ const PublicTalentProfile = () => {
               )}
 
               {audios.length > 0 && (
-                <section id="audios" aria-label="Audios" className="scroll-mt-28 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-[30px]">
+                <section id="audios" aria-label="Audios" className="scroll-mt-28 border-t-1 border-[#0B1E6B]/15 bg-white p-[30px]">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="m-0 font-grotesque text-[26px] font-extrabold leading-tight">Audios</h2>
                     <span className="rounded-full bg-[#FFEAF4] px-4 py-[7px] text-[12px] font-extrabold text-[#C71E7B]">

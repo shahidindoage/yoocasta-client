@@ -90,7 +90,7 @@ function App() {
         <Routes>
           {/* Public routes */}
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={!isAuthenticated ? <Login /> : (!user?.isEmailVerified ? <Navigate to="/verify-email-otp" /> : <Navigate to={`/dashboard/${user?.role?.toLowerCase()}`} />)} />
+          <Route path="/login" element={!isAuthenticated ? <Login /> : (user?.role === 'ADMIN' ? <Navigate to="/admin" /> : (!user?.isEmailVerified ? <Navigate to="/verify-email-otp" /> : <Navigate to={`/dashboard/${user?.role?.toLowerCase()}`} />))} />
           <Route path="/signup/talent" element={!isAuthenticated ? <Signup /> : (!user?.isEmailVerified ? <Navigate to="/verify-email-otp" /> : <Navigate to="/dashboard/talent" />)} />
           <Route path="/signup/recruiter" element={!isAuthenticated ? <Signup /> : (!user?.isEmailVerified ? <Navigate to="/verify-email-otp" /> : <Navigate to="/dashboard/recruiter" />)} />
           <Route path="/forgot-password" element={<ForgotPassword />} />

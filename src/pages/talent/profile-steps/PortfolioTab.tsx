@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Upload, Plus, X, Play } from 'lucide-react';
+import { Plus, X, Play } from 'lucide-react';
 import AudioPlayer from '../../../components/AudioPlayer';
 import {
   uploadPortfolioMedia,
@@ -21,8 +21,8 @@ export type MediaCounts = { photos: number; videos: number; casting: number; aud
 const MEDIA_TABS = ['All', 'Images', 'Videos', 'Audio'];
 const MEDIA_TYPES = ['VIDEO', 'VIDEO_LINK', 'CASTING_VIDEO', 'ACTING_VIDEO'];
 
-const cardClass = 'rounded-[32px] border-2 border-[#0B1E6B] bg-white p-6 sm:p-[30px]';
-const fieldClass = 'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
+const cardClass = 'border-t border-[#0B1E6B]/12 pb-1.5 pt-[30px]';
+const fieldClass = 'w-full rounded-[12px] border-[1.5px] border-transparent bg-[#F1F3FA] px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
 const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
 
 const SpecRow = ({ label, value }: { label: string; value: string }) => (
@@ -49,14 +49,11 @@ const UploadPanel = ({
     type="button"
     onClick={onChoose}
     disabled={disabled}
-    className="flex w-full flex-col items-center gap-2.5 rounded-[28px] border-[3px] border-dashed border-[#0B1E6B] bg-[#FFEAF4] px-5 py-7 text-center transition-colors hover:border-[#FF4FA3] disabled:cursor-not-allowed disabled:opacity-50"
+    className="flex w-full flex-col items-center rounded-[16px] border-2 border-dashed border-[#0B1E6B]/20 bg-[#F6F7FC] px-[26px] py-[26px] text-center transition-colors hover:border-[#FF4FA3] disabled:cursor-not-allowed disabled:opacity-50"
   >
-    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#FF4FA3] text-[#0B1E6B]">
-      <Upload className="h-6 w-6" />
-    </span>
-    <span className="font-grotesque text-[21px] font-extrabold text-[#0B1E6B]">{title}</span>
-    <span className="text-sm text-[#4A5588]">{hint}</span>
-    <span className="mt-1 rounded-full bg-[#0B1E6B] px-[26px] py-3 text-sm font-extrabold text-white">{action}</span>
+    <span className="text-[16px] font-extrabold text-[#0B1E6B]">{title}</span>
+    <span className="mt-1.5 text-[13px] text-[#4A5588]">{hint}</span>
+    <span className="mt-3.5 inline-block rounded-[12px] bg-[#0B1E6B] px-[22px] py-[11px] text-sm font-extrabold text-white">{action}</span>
   </button>
 );
 
@@ -70,7 +67,7 @@ const AddTile = ({
   <button
     type="button"
     onClick={onClick}
-    className={`flex items-center justify-center rounded-[18px] border-[3px] border-dashed border-[#0B1E6B] bg-[#FFEAF4] transition-colors hover:border-[#FF4FA3] ${className}`}
+    className={`flex items-center justify-center rounded-[12px] border-2 border-dashed border-[#0B1E6B]/20 bg-[#F6F7FC] transition-colors hover:border-[#FF4FA3] ${className}`}
   >
     <Plus className="h-6 w-6 text-[#0B1E6B]" />
   </button>
@@ -367,7 +364,7 @@ const PortfolioTab = ({ existingProfile, showSummary = true, showLibrary = true,
       {/* Photos */}
       <div className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-grotesque text-[28px] font-extrabold text-[#0B1E6B]">Photos</h2>
+          <h2 className="font-grotesque text-[24px] font-extrabold text-[#0B1E6B]">Photos</h2>
           <span className="rounded-full bg-[#FFEAF4] px-4 py-[7px] text-xs font-extrabold text-[#C71E7B]">{currentImages} of {limits.maxPhotos} photos</span>
         </div>
         <div className="mt-[22px] flex flex-wrap gap-7">
@@ -420,7 +417,7 @@ const PortfolioTab = ({ existingProfile, showSummary = true, showLibrary = true,
       {/* Videos */}
       <div className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-grotesque text-[28px] font-extrabold text-[#0B1E6B]">Videos</h2>
+          <h2 className="font-grotesque text-[24px] font-extrabold text-[#0B1E6B]">Videos</h2>
           <span className="flex items-center gap-2">
             <button
               type="button"
@@ -434,7 +431,7 @@ const PortfolioTab = ({ existingProfile, showSummary = true, showLibrary = true,
         </div>
 
         {showLinkForm && (
-          <div className="mt-5 space-y-4 rounded-[24px] bg-[#FFEAF4] p-5">
+          <div className="mt-5 space-y-4 rounded-[16px] bg-[#F6F7FC] p-5">
             <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-12">
               <div className="space-y-1.5 md:col-span-5">
                 <label className={labelClass}>Video URL</label>
@@ -541,7 +538,7 @@ const PortfolioTab = ({ existingProfile, showSummary = true, showLibrary = true,
       {/* Casting video */}
       <div className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-grotesque text-[28px] font-extrabold text-[#0B1E6B]">Casting video</h2>
+          <h2 className="font-grotesque text-[24px] font-extrabold text-[#0B1E6B]">Casting video</h2>
           <span className="rounded-full bg-[#FFEAF4] px-4 py-[7px] text-xs font-extrabold text-[#C71E7B]">{currentCasting} of {limits.maxCasting}</span>
         </div>
         <div className="mt-[22px] flex flex-wrap gap-7">
@@ -590,7 +587,7 @@ const PortfolioTab = ({ existingProfile, showSummary = true, showLibrary = true,
       {/* Audios */}
       <div className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-grotesque text-[28px] font-extrabold text-[#0B1E6B]">Audios</h2>
+          <h2 className="font-grotesque text-[24px] font-extrabold text-[#0B1E6B]">Audios</h2>
           <span className="rounded-full bg-[#FFEAF4] px-4 py-[7px] text-xs font-extrabold text-[#C71E7B]">{currentAudios} of {limits.maxAudios} audio</span>
         </div>
         <div className="mt-[22px] flex flex-wrap gap-7">
@@ -611,7 +608,7 @@ const PortfolioTab = ({ existingProfile, showSummary = true, showLibrary = true,
             </div>
 
             {showAudioForm && (
-              <div className="mt-4 space-y-4 rounded-[24px] bg-[#FFEAF4] p-5">
+              <div className="mt-4 space-y-4 rounded-[16px] bg-[#F6F7FC] p-5">
                 <div className="space-y-1.5">
                   <label className={labelClass}>Audio title</label>
                   <input type="text" placeholder="Audio title" value={audioTitle} onChange={(e) => setAudioTitle(e.target.value)} className={fieldClass} />
@@ -673,7 +670,7 @@ const PortfolioTab = ({ existingProfile, showSummary = true, showLibrary = true,
       {showLibrary && media.length > 0 && (
         <div className={cardClass}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-grotesque text-[28px] font-extrabold text-[#0B1E6B]">Media library</h2>
+            <h2 className="font-grotesque text-[24px] font-extrabold text-[#0B1E6B]">Media library</h2>
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
             {MEDIA_TABS.map(tab => (

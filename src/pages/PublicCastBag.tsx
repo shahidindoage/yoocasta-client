@@ -6,15 +6,13 @@ import { Check, Link2, MessageSquareText, Star, X } from 'lucide-react';
 type FeedbackStep = 'login' | 'loading' | 'form' | 'taken' | 'done';
 
 const inputClass =
-  'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
+  'w-full rounded-[14px] border-[1.5px] border-transparent bg-[#F1F3FA] px-4 py-3 text-[15px] text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588]/50 focus:border-[#FF4FA3]';
 const fieldLabel = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
 const stepLabel = 'text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]';
 const submitPill =
-  'w-full cursor-pointer rounded-full bg-[#FF4FA3] px-6 py-4 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95 disabled:pointer-events-none disabled:opacity-60';
+  'w-full cursor-pointer rounded-[14px] bg-[#FF4FA3] px-6 py-[13px] text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95 disabled:pointer-events-none disabled:opacity-60';
 const errorBox =
   'rounded-2xl border-2 border-[#FF4FA3] bg-[#FFEAF4] px-5 py-3 text-sm font-bold text-[#C71E7B]';
-
-const shortId = (id?: string) => (id ? `YC${id.replace(/-/g, '').slice(0, 8).toUpperCase()}` : 'YC00000000');
 
 export default function PublicCastBag() {
   const { token } = useParams<{ token: string }>();
@@ -23,6 +21,15 @@ export default function PublicCastBag() {
   const [error, setError] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [zcardLoading, setZcardLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
 
   const [feedbackTalent, setFeedbackTalent] = useState<any>(null);
   const [fbStep, setFbStep] = useState<FeedbackStep>('login');
@@ -213,26 +220,63 @@ export default function PublicCastBag() {
     <div className="bg-white font-jakarta text-[#0B1E6B]">
       {/* Hero */}
       <section className="relative overflow-hidden bg-[#0B1E6B] text-white">
-        <div className="pointer-events-none absolute -right-[120px] -top-[170px] h-[460px] w-[460px] rounded-full bg-[#FF4FA3] opacity-90" />
-        <div className="pointer-events-none absolute -bottom-[250px] -left-[160px] h-[440px] w-[440px] rounded-full bg-white opacity-10" />
-        <div className="relative mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-[70px] pt-16">
-          <div className="flex flex-wrap items-start justify-between gap-8">
-            <div className="min-w-0 flex-1 basis-[420px]">
-              <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Cast bag</div>
-              <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white [overflow-wrap:anywhere] sm:text-[56px] lg:text-[72px]">
-                {data.name}
-              </h1>
-              <p className="mt-4 text-[17px] font-bold leading-[1.6] text-[#FFD1E8]">
-                {data.talentCount} Talent{data.talentCount !== 1 ? 's' : ''}
-              </p>
-            </div>
+        <div className="pointer-events-none absolute -right-[70px] -top-[110px] h-[240px] w-[240px] rounded-full bg-[#FF4FA3] opacity-90 sm:-right-[120px] sm:-top-[200px] sm:h-[520px] sm:w-[520px]" />
+        <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-10 px-[clamp(20px,4vw,64px)] pb-16 pt-14">
+          <div className="min-w-0 flex-1 basis-[520px]">
+            <div className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Cast Bag</div>
+            <h1 className="mt-3 font-grotesque text-[40px] font-extrabold leading-none tracking-[-2px] text-white [overflow-wrap:anywhere] sm:text-[56px] lg:text-[68px]">
+              {data.name}
+            </h1>
+            <p className="mt-[18px] max-w-[560px] text-[17px] leading-[1.65] text-white">
+              Our shortlist for you. Click a face's speech bubble to open its comments for the casting team. We update this page as new talent comes in.
+            </p>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-wrap gap-9 text-white">
+            {(data.companyName || data.preparedFor) && (
+              <div>
+                <div className="text-[12px] font-extrabold tracking-[1px] text-[#FFD1E8]">PREPARED FOR</div>
+                <div className="mt-1.5 text-[17px] font-extrabold">{data.companyName || data.preparedFor}</div>
+              </div>
+            )}
+            {(data.shootDates || data.shootDate) && (
+              <div>
+                <div className="text-[12px] font-extrabold tracking-[1px] text-[#FFD1E8]">SHOOT DATES</div>
+                <div className="mt-1.5 text-[17px] font-extrabold">{data.shootDates || data.shootDate}</div>
+              </div>
+            )}
+            <div>
+              <div className="text-[12px] font-extrabold tracking-[1px] text-[#FFD1E8]">TALENTS</div>
+              <div className="mt-1.5 text-[17px] font-extrabold">{data.talentCount} shortlisted</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div className="mx-auto max-w-[1440px] px-[clamp(20px,4vw,64px)] pb-20 pt-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-5">
+            <div className="flex items-center gap-3 text-[15px] font-bold">
+              <span>{data.talents.length} talents</span>
+              {(() => {
+                const n = data.talents.filter((t: any) => t.isNew || t.addedToday).length;
+                return n > 0 ? <span className="text-[#C71E7B]">· {n} added today by Yoocasta</span> : null;
+              })()}
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="hidden text-sm font-semibold text-[#4A5588] lg:inline">Private link · shared by the Yoocasta casting team</span>
+              <button
+                type="button"
+                onClick={copyLink}
+                className="rounded-[14px] bg-[#0B1E6B] px-5 py-[11px] text-sm font-extrabold text-white transition hover:brightness-125"
+              >
+                {copied ? 'Copied ✓' : 'Copy link'}
+              </button>
               {selectedIds.size > 0 && (
                 <button
                   type="button"
                   onClick={() => setSelectedIds(new Set())}
-                  className="rounded-full border-2 border-white/40 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-white/10"
+                  className="rounded-[14px] border-2 border-[#0B1E6B] bg-white px-5 py-[11px] text-sm font-extrabold text-[#0B1E6B] transition-colors hover:bg-[#FFEAF4]"
                 >
                   Deselect ({selectedIds.size})
                 </button>
@@ -242,18 +286,14 @@ export default function PublicCastBag() {
                   type="button"
                   onClick={generateZCard}
                   disabled={zcardLoading}
-                  className="rounded-full bg-[#FF4FA3] px-6 py-3.5 text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95 disabled:pointer-events-none disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-[14px] bg-[#E8EBF8] px-5 py-[11px] text-sm font-extrabold text-[#0B1E6B] transition hover:brightness-95 disabled:pointer-events-none disabled:opacity-60"
                 >
-                  {zcardLoading ? 'Generating...' : 'Zcard Export'}
+                  {zcardLoading ? 'Generating...' : 'Download PDF'}
                 </button>
               )}
             </div>
           </div>
-        </div>
-      </section>
 
-      <section>
-        <div className="mx-auto max-w-[1440px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-12">
           {/* Talent Grid */}
           {data.talents.length === 0 ? (
             <div className="rounded-[28px] bg-[#FFEAF4] px-7 py-12 text-center">
@@ -261,18 +301,19 @@ export default function PublicCastBag() {
             </div>
           ) : (
             <div
-              className="grid gap-[30px]"
-              style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(310px, 100%), 1fr))' }}
+              className="grid gap-2"
+              style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(210px, 100%), 1fr))' }}
             >
               {data.talents.map((talent: any) => {
-                const isPremium = talent.plan === 'premium' || talent.plan === 'PREMIUM';
-                const borderColor = isPremium ? '#FF4FA3' : '#0B1E6B';
                 const isSelected = selectedIds.has(talent.id);
+                const isNew = talent.isNew || talent.addedToday;
+                const meta = [talent.age ? `${talent.age}` : null, talent.gender, talent.height ? `${talent.height} cm` : null, talent.city || talent.country]
+                  .filter(Boolean).join(' · ');
                 return (
                   <div key={talent.id} className="tc group relative min-w-0 cursor-pointer">
                     <div
                       className="ph relative block overflow-hidden"
-                      style={{ aspectRatio: '4 / 5', borderRadius: '26px', background: '#0B1E6B', border: `5px solid ${borderColor}`, boxSizing: 'border-box' }}
+                      style={{ aspectRatio: '4 / 5', borderRadius: '14px', background: '#0B1E6B', boxSizing: 'border-box' }}
                     >
                       <img
                         src={talent.image || 'https://via.placeholder.com/400x600?text=No+Photo'}
@@ -282,7 +323,13 @@ export default function PublicCastBag() {
                         referrerPolicy="no-referrer"
                         loading="lazy"
                       />
-                      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(11,30,107,0) 40%, rgba(11,30,107,0.97) 100%)' }} />
+                      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(11,30,107,0) 50%, rgba(11,30,107,0.96) 100%)' }} />
+
+                      {isNew && (
+                        <span className="absolute left-3 top-12 z-30 rounded-[8px] bg-[#FF4FA3] px-2.5 py-1.5 text-[11px] font-extrabold text-[#0B1E6B]">
+                          Added today
+                        </span>
+                      )}
 
                       {/* Select toggle */}
                       <button
@@ -300,45 +347,25 @@ export default function PublicCastBag() {
                         </svg>
                       </button>
 
-                      {/* Feedback badge (top-right corner) */}
+                      {/* Feedback button (top-right corner) */}
                       <button
                         type="button"
+                        aria-label={`Comments on ${talent.firstName}`}
+                        title="Comments"
                         onClick={(e) => { e.preventDefault(); e.stopPropagation(); openFeedback(talent); }}
-                        className="absolute right-3 top-3 z-40 inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-[12px] font-extrabold text-[#0B1E6B] transition hover:brightness-95"
-                        style={{ background: '#FF4FA3', border: '2px solid #0B1E6B', transform: 'rotate(-4deg)', boxShadow: '-4px 4px 0 #0B1E6B' }}
+                        className="absolute right-2.5 top-2.5 z-40 flex cursor-pointer items-center gap-1.5 rounded-[12px] bg-white px-[11px] py-[9px] text-[#0B1E6B] shadow-[0_6px_18px_rgba(8,22,100,0.3)] transition hover:brightness-95"
                       >
-                        <MessageSquareText className="h-3.5 w-3.5 text-[#0B1E6B]" strokeWidth={2.4} />
-                        Feedback
+                        <MessageSquareText className="h-[18px] w-[18px] text-[#0B1E6B]" strokeWidth={2.2} />
                       </button>
 
                       {/* Bottom info */}
-                      <div className="absolute inset-x-3.5 bottom-3.5 z-20 text-white">
+                      <div className="absolute inset-x-3 bottom-3 z-20 text-white">
                         <Link to={`/talent/${talent.username}`} onClick={(e) => e.stopPropagation()} className="block">
-                          <span className="block font-grotesque text-[28px] font-extrabold leading-none text-white">{talent.firstName}</span>
+                          <span className="block font-grotesque text-[24px] font-extrabold leading-none text-white">{talent.firstName}</span>
                         </Link>
-                        <span className="mt-2 block h-1 w-[34px] rounded-full bg-[#FF4FA3]" />
-                        <span className="mt-2 flex items-center gap-2">
-                          <span className="text-xs font-bold text-[#FFD1E8]">ID {shortId(talent.id)}</span>
-                          {isPremium && (
-                            <span
-                              className="inline-flex items-center gap-1 rounded-lg px-2 py-[3px] text-[10px] font-extrabold leading-none text-[#0B1E6B]"
-                              style={{ background: '#FF4FA3', border: '2px solid #0B1E6B', boxShadow: '-3px 3px 0 #0B1E6B' }}
-                            >
-                              <svg width="10" height="10" viewBox="0 0 24 24" fill="#0B1E6B" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
-                              Premium
-                            </span>
-                          )}
-                        </span>
-                        <span className="mt-2 flex gap-2">
-                          <span className="min-w-0 flex-1 rounded-xl bg-white/15 px-2.5 py-1.5">
-                            <span className="block text-[9px] font-extrabold tracking-[1px] text-[#FFD1E8]">AGE</span>
-                            <span className="mt-0.5 block truncate text-[13px] font-extrabold text-white">{talent.age ?? '—'}</span>
-                          </span>
-                          <span className="min-w-0 flex-1 rounded-xl bg-white/15 px-2.5 py-1.5">
-                            <span className="block text-[9px] font-extrabold tracking-[1px] text-[#FFD1E8]">COUNTRY</span>
-                            <span className="mt-0.5 block truncate text-[13px] font-extrabold text-white">{talent.country || '—'}</span>
-                          </span>
-                        </span>
+                        {meta && (
+                          <span className="mt-1.5 block truncate text-xs font-bold text-[#FFD1E8]">{meta}</span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -359,14 +386,22 @@ export default function PublicCastBag() {
             role="dialog"
             aria-modal="true"
             aria-label={`Feedback for ${feedbackTalent.firstName} ${feedbackTalent.lastName || ''}`}
-            className="max-h-[92vh] w-full max-w-[560px] overflow-y-auto rounded-[32px] border-2 border-[#0B1E6B] bg-white p-6 shadow-2xl sm:p-[30px]"
+            className="flex max-h-[90vh] w-full max-w-[460px] flex-col gap-4 overflow-y-auto rounded-[20px] bg-white p-7 shadow-[0_30px_80px_rgba(0,0,0,0.4)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className={stepLabel}>Feedback</div>
-                <div className="mt-1 font-grotesque text-[26px] font-extrabold leading-[1.15] text-[#0B1E6B] [overflow-wrap:anywhere]">
-                  {feedbackTalent.firstName} {feedbackTalent.lastName || ''}
+              <div className="flex min-w-0 items-center gap-3.5">
+                <img
+                  src={feedbackTalent.image || 'https://via.placeholder.com/400x600?text=No+Photo'}
+                  alt=""
+                  className="h-14 w-14 flex-none rounded-[14px] object-cover object-[50%_20%]"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="min-w-0">
+                  <div className="font-grotesque text-[24px] font-extrabold leading-none text-[#0B1E6B] [overflow-wrap:anywhere]">
+                    {feedbackTalent.firstName} {feedbackTalent.lastName || ''}
+                  </div>
+                  <div className="mt-1 text-xs font-bold text-[#4A5588]">Feedback for this talent</div>
                 </div>
               </div>
               <button

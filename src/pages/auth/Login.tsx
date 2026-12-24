@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { login } from '../../api/auth.api';
+import { adminLogin } from '../../api/admin.api';
 import { useAuthStore } from '../../store/authStore';
 
 const schema = z.object({
@@ -33,11 +34,40 @@ const Login = () => {
     try {
       setLoading(true);
       setError('');
-      const res = await login(data);
-      const { user, accessToken, refreshToken } = res.data.data;
-      setAuth(user, accessToken, refreshToken);
+      let user: any;
+      try {
+        // Talent / company accounts take priority (also when the email is shared with an admin).
+        const res = await login(data);
+        const payload = res.data.data;
+        user = payload.user;
+        setAuth(user, payload.accessToken, payload.refreshToken);
+      } catch (firstErr: any) {
+        // Fallback: only the main admin (SUPER_ADMIN) can sign in here. Sub-admins must use /admin/login.
+        let adminRes: any;
+        try {
+          adminRes = await adminLogin(data.email, data.password);
+        } catch {
+          throw firstErr;
+        }
+        const { user: adminUser, accessToken, refreshToken } = adminRes.data.data;
+        if (adminUser.adminRole !== 'SUPER_ADMIN') {
+          throw { response: { data: { message: 'Sub-admin accounts must sign in via /admin/login.' } } };
+        }
+        user = {
+          id: adminUser.id,
+          email: adminUser.email,
+          role: 'ADMIN',
+          name: adminUser.name,
+          firstName: adminUser.name,
+          adminRole: adminUser.adminRole,
+          permissions: adminUser.permissions,
+          isEmailVerified: true,
+        };
+        setAuth(user, accessToken, refreshToken);
+      }
 
-      if (user.role === 'TALENT') navigate('/dashboard/talent');
+      if (user.role === 'ADMIN' || user.adminRole) navigate('/admin');
+      else if (user.role === 'TALENT') navigate('/dashboard/talent');
       else if (user.role === 'RECRUITER') navigate('/dashboard/recruiter');
       else navigate('/');
     } catch (err: any) {
