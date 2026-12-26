@@ -139,9 +139,9 @@ const ProfileSetup = () => {
   const currentTab = TABS.find(t => t.id === activeTab);
 
   return (
-    <div className="w-full min-h-screen bg-white font-jakarta text-[#0B1E6B]">
+    <div className="w-full min-h-screen overflow-x-clip bg-white font-jakarta text-[#0B1E6B]">
       <section className="relative overflow-hidden bg-[#0B1E6B]">
-        <div className="absolute -right-[100px] -top-[160px] h-[440px] w-[440px] rounded-full bg-[#FF4FA3] opacity-90" />
+        <div className="absolute -right-[50px] -top-[80px] h-[160px] w-[160px] rounded-full bg-[#FF4FA3] opacity-90 sm:-right-[100px] sm:-top-[160px] sm:h-[440px] sm:w-[440px]" />
         <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-9 px-4 pb-14 pt-12 text-white sm:px-8 lg:px-20">
           <div>
             <p className="text-[13px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">
@@ -157,7 +157,7 @@ const ProfileSetup = () => {
             </div>
           </div>
 
-          <div className="flex w-full max-w-[640px] items-start overflow-x-auto pb-1">
+          <div className="scrollbar-none flex w-full max-w-[640px] items-start overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
             {TABS.map((tab, idx) => {
               const isActive = activeTab === tab.id;
               const isCompleted = activeTab > tab.id;
