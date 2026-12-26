@@ -46,10 +46,16 @@ const ProfileSetup = () => {
     setTimeout(() => setSuccessMsg(''), 3000);
   };
 
+  const reloadProfile = async () => {
+    const profileRes = await getMyProfile();
+    setExistingProfile(profileRes.data.data);
+  };
+
   const handleStep1 = async (data: any) => {
     try {
       setLoading(true); setError('');
       await updateBasicInfo(data);
+      await reloadProfile();
       showSuccess('Saved successfully.');
       if (isFirstTime) setActiveTab(2);
     } catch (err: any) {
@@ -61,6 +67,7 @@ const ProfileSetup = () => {
     try {
       setLoading(true); setError('');
       await updateCategoriesSkills(data);
+      await reloadProfile();
       showSuccess('Saved successfully.');
       if (isFirstTime) setActiveTab(3);
     } catch (err: any) {
@@ -76,6 +83,7 @@ const ProfileSetup = () => {
       if (categoryIds && Array.isArray(attributes)) {
         await updateCategoriesSkills({ categoryIds, attributes });
       }
+      await reloadProfile();
       showSuccess('Saved successfully.');
       if (isFirstTime) setActiveTab(4);
     } catch (err: any) {
@@ -87,6 +95,7 @@ const ProfileSetup = () => {
     try {
       setLoading(true); setError('');
       await updateBioDescription(data);
+      await reloadProfile();
       showSuccess('Saved successfully.');
       if (isFirstTime) setActiveTab(5);
     } catch (err: any) {
