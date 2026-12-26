@@ -14,7 +14,7 @@ const QUICK_ACTIONS = [
 ];
 
 const cardClass =
-  'yc-lift group flex h-full flex-col rounded-[28px] border-2 border-[#0B1E6B] bg-white p-7 text-left';
+  'yc-lift group flex h-full flex-col  border-t-1 border-[#0B1E6B]/15 bg-white p-7 text-left';
 const iconBoxClass =
   'flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#FF4FA3]';
 const cardTitleClass =
@@ -193,7 +193,7 @@ const TalentDashboard = () => {
 
           <div className="mt-8 grid grid-cols-1 gap-[22px] sm:grid-cols-2 lg:grid-cols-4">
             {QUICK_ACTIONS.map((item) => (
-              <Link key={item.to} to={item.to} className={cardClass}>
+              <Link key={item.to} to={item.to} className={cardClass} style={{ boxShadow: 'rgba(11, 30, 107, 0.09) 0px 10px 34px' }}>
                 <span className={iconBoxClass}>
                   <item.icon className="h-6 w-6 text-[#0B1E6B]" strokeWidth={2.2} />
                 </span>
@@ -207,6 +207,7 @@ const TalentDashboard = () => {
               type="button"
               onClick={() => navigate('/forgot-password')}
               className={`${cardClass} cursor-pointer`}
+              style={{ boxShadow: 'rgba(11, 30, 107, 0.09) 0px 10px 34px' }}
             >
               <span className={iconBoxClass}>
                 <Lock className="h-6 w-6 text-[#0B1E6B]" strokeWidth={2.2} />
@@ -220,6 +221,7 @@ const TalentDashboard = () => {
               type="button"
               onClick={() => { clearAuth(); navigate('/login'); }}
               className={`${cardClass} cursor-pointer`}
+              style={{ boxShadow: 'rgba(11, 30, 107, 0.09) 0px 10px 34px' }}
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#FFEAF4]">
                 <LogOut className="h-6 w-6 text-[#C71E7B]" strokeWidth={2.2} />

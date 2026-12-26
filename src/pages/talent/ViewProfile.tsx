@@ -160,8 +160,8 @@ const ViewProfile = () => {
           {/* Photo + contact, and details */}
           <div className={`${!profile.profileCompleted ? 'mt-9 ' : ''}flex flex-wrap items-stretch gap-7`}>
             {/* Photo card */}
-            <div className="flex min-w-[280px] flex-[0_1_380px] flex-col gap-4 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-[18px] shadow-[0_14px_40px_rgba(11,30,107,0.12)]">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[24px] border-[5px] border-[#FF4FA3] bg-[#0B1E6B]">
+            <div className="flex min-w-[280px] flex-[0_1_380px] flex-col gap-4 rounded-[32px]  bg-white p-[18px] shadow-[0_14px_40px_rgba(11,30,107,0.12)]">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[24px]  bg-[#0B1E6B]">
                 {profile.image ? (
                   <img
                     src={profile.image}
@@ -191,7 +191,7 @@ const ViewProfile = () => {
             </div>
 
             {/* Details card */}
-            <div className="min-w-0 flex-[1_1_600px] rounded-[32px] border-2 border-[#0B1E6B] bg-white px-[30px] py-7">
+            <div className="min-w-0 flex-[1_1_600px] border-t-1 border-[#0B1E6B]/15 bg-white px-[30px] py-7">
               <h2 className={sectionHeading}>Basic Info</h2>
               <div className="mt-4 grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
                 {personalTiles.map((tile) => (
@@ -234,8 +234,8 @@ const ViewProfile = () => {
                 {tp.categories.map((c: any, i: number) => (
                   <span
                     key={c.category.id}
-                    className={`rounded-full border-2 px-[18px] py-[9px] text-[14px] font-bold ${
-                      i === 0 ? 'border-[#FF4FA3] bg-[#FF4FA3] text-[#0B1E6B]' : 'border-[#0B1E6B] bg-white text-[#0B1E6B]'
+                    className={`rounded-full  px-[18px] py-[9px] text-[14px] font-bold ${
+                      i === 0 ? 'border-[#FF4FA3] bg-[#FF4FA3] text-[#0B1E6B]' : 'bg-[#eef0fa]'
                     }`}
                   >
                     {c.category.name}
@@ -262,7 +262,7 @@ const ViewProfile = () => {
           </div>
 
           {/* Bio */}
-          <div className="mt-9 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-[30px]">
+          <div className="mt-9 border-t-1 border-[#0B1E6B]/15 bg-white p-[30px]">
             <h2 className={sectionHeading}>Bio</h2>
             <div className="mt-5 grid grid-cols-1 gap-[18px] md:grid-cols-2">
               <div className="rounded-[20px] bg-[#FFEAF4] px-5 py-[18px]">
@@ -303,7 +303,7 @@ const ViewProfile = () => {
 
           {/* Portfolio */}
           {tp?.media?.length > 0 && (
-            <div className="mt-9 rounded-[32px] border-2 border-[#0B1E6B] bg-white p-[30px]">
+            <div className="mt-9 border-t-1 border-[#0B1E6B]/15 bg-white p-[30px]">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="m-0 font-grotesque text-[26px] font-extrabold leading-tight text-[#0B1E6B]">Portfolio</h2>
                 <span className="rounded-full bg-[#FFEAF4] px-4 py-[7px] text-[12px] font-extrabold text-[#C71E7B]">

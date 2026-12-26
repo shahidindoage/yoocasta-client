@@ -367,7 +367,7 @@ const PublicJobPage = () => {
               <button
                 type="button"
                 onClick={handleShare}
-                className="rounded-full border-2 border-[#0B1E6B] px-[18px] py-[7px] transition-colors hover:bg-[#FFEAF4]"
+                className="rounded-full bg-[#eef0fa] px-[18px] py-[7px] transition-colors hover:bg-[#FFEAF4]"
               >
                 {shareCopied ? 'Link copied' : 'Share'}
               </button>
@@ -417,10 +417,10 @@ const PublicJobPage = () => {
                       key={role.id}
                       type="button"
                       onClick={() => setSelectedRoleIndex(idx)}
-                      className={`rounded-full border-2 px-[18px] py-[9px] text-sm font-bold transition-colors ${
+                      className={`rounded-full  px-[18px] py-[9px] text-sm font-bold transition-colors ${
                         idx === selectedRoleIndex
                           ? 'border-[#FF4FA3] bg-[#FF4FA3] text-[#0B1E6B]'
-                          : 'border-[#0B1E6B] bg-white text-[#0B1E6B] hover:border-[#FF4FA3] hover:text-[#C71E7B]'
+                          : 'bg-[#eef0fa] text-[#0B1E6B] hover:border-[#FF4FA3] hover:text-[#C71E7B]'
                       }`}
                     >
                       {role.title || `Role ${idx + 1}`}
@@ -429,7 +429,7 @@ const PublicJobPage = () => {
                 </div>
 
                 {selectedRole && (
-                  <div className="mt-[18px] rounded-[28px] border-2 border-[#0B1E6B] p-6 sm:p-7">
+                  <div className="mt-[18px] border-t-1 border-[#0B1E6B]/15 p-6 sm:p-7">
                     <h3 className="font-grotesque text-[22px] font-extrabold leading-tight">{roleHeader}</h3>
 
                     {selectedRole.description && (
@@ -545,7 +545,7 @@ const PublicJobPage = () => {
               </div>
 
               {job.company && (
-                <div className="rounded-[32px] border-2 border-[#0B1E6B] bg-white p-7">
+                <div className="border-t-1 border-[#0B1E6B]/15 bg-white p-7">
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="font-grotesque text-[22px] font-extrabold">About company</h2>
                     {job.company.user?.isVerified && (

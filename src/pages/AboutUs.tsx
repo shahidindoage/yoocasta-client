@@ -103,7 +103,7 @@ export default function AboutUs() {
       {/* Feature cards */}
       <div className="mx-auto grid max-w-[1440px] grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-[22px] px-[clamp(20px,5.5vw,80px)] pb-24 pt-14">
         {FEATURES.map((f) => (
-          <div key={f.title} className="rounded-[28px] border-2 border-[#0B1E6B] bg-white p-7">
+          <div key={f.title} className="border-t-1 border-[#0B1E6B]/15 bg-white p-7">
             <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#FF4FA3]">
               <Check className="h-6 w-6 text-[#0B1E6B]" strokeWidth={2.5} />
             </div>

@@ -20,7 +20,7 @@ const DEFAULT_PHONE = '+971 58 222 4178 · 04 884 8938';
 const DEFAULT_EMAIL = 'casting@yoocasta.com\nmanagement@yoocasta.com';
 
 const fieldClass =
-  'w-full rounded-[14px] border-2 border-[#0B1E6B] bg-white px-4 py-[13px] text-[15px] font-semibold text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588] focus:border-[#C71E7B]';
+  'w-full rounded-[14px] border-1 border-[#0B1E6B]/15 bg-white px-4 py-[13px] text-[15px] font-semibold text-[#0B1E6B] outline-none transition-colors placeholder:text-[#4A5588] focus:border-[#C71E7B]';
 const labelClass = 'mb-1.5 block text-[13px] font-extrabold text-[#0B1E6B]';
 const pinkButton =
   'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#FF4FA3] px-10 py-[15px] text-[15px] font-extrabold text-[#0B1E6B] no-underline transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100';
@@ -118,7 +118,7 @@ export default function ContactUs() {
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-stretch gap-7 px-5 pb-24 sm:px-8 lg:px-20" style={{ marginTop: '-64px' }}>
           <div
             className="flex min-w-0 flex-[1_1_560px] flex-col rounded-[32px] bg-white p-6 shadow-[0_14px_40px_rgba(11,30,107,0.18)] sm:p-9"
-            style={{ border: '2px solid #0B1E6B' }}
+          
           >
             {submitted ? (
               <div role="status" className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">

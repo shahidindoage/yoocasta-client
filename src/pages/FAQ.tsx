@@ -52,7 +52,7 @@ const companyFaqs = [
 function FaqItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean; onToggle: () => void }) {
   return (
     <div
-      className="rounded-[24px] border-2 border-[#0B1E6B] px-6 py-6 sm:px-7"
+      className="border-t-1 border-[#0B1E6B]/15 px-6 py-6 sm:px-7"
       style={{ background: open ? '#FFEAF4' : '#ffffff' }}
     >
       <button
@@ -149,11 +149,11 @@ export default function FAQ() {
             <button
               type="button"
               onClick={() => switchTab('talents')}
-              className="rounded-full px-[18px] py-[9px] text-[14px] font-bold text-[#0B1E6B]"
+              className="rounded-xl px-[18px] py-[9px] text-[14px] font-bold text-[#0B1E6B]"
               style={
                 tab === 'talents'
                   ? { background: '#FF4FA3', border: '2px solid #FF4FA3' }
-                  : { background: '#ffffff', border: '2px solid #0B1E6B' }
+                  : { background: '#eef0fa'}
               }
             >
               Talents
@@ -161,11 +161,11 @@ export default function FAQ() {
             <button
               type="button"
               onClick={() => switchTab('company')}
-              className="rounded-full px-[18px] py-[9px] text-[14px] font-bold text-[#0B1E6B]"
+              className="rounded-xl px-[18px] py-[9px] text-[14px] font-bold text-[#0B1E6B]"
               style={
                 tab === 'company'
                   ? { background: '#FF4FA3', border: '2px solid #FF4FA3' }
-                  : { background: '#ffffff', border: '2px solid #0B1E6B' }
+                  : { background: '#eef0fa'}
               }
             >
               Company

@@ -142,7 +142,7 @@ export default function SubscriptionPlans() {
       <section>
         <div className="mx-auto flex max-w-[1440px] flex-wrap justify-center gap-8 px-[clamp(20px,5.5vw,80px)] pb-10 pt-[72px]">
           {/* Basic */}
-          <div className="relative flex max-w-[560px] flex-1 basis-[420px] flex-col rounded-[36px] border-2 border-[#0B1E6B] bg-white p-7 text-[#0B1E6B] sm:p-10">
+          <div className="relative flex max-w-[560px] flex-1 basis-[420px] flex-col  border-t-1 border-[#0B1E6B]/15 bg-white p-7 text-[#0B1E6B] sm:p-10">
             <div className="text-[14px] font-extrabold uppercase tracking-[1.4px] text-[#C71E7B]">Basic</div>
             <div className="mt-2.5 font-grotesque text-[56px] font-extrabold leading-none sm:text-[72px]">Free</div>
             <div className="mt-[22px]">
@@ -152,14 +152,14 @@ export default function SubscriptionPlans() {
             </div>
 
             {isTalent && effectivePlanSlug === 'basic' ? (
-              <div className="mt-[26px] block rounded-full bg-[#0B1E6B]/10 p-4 text-center font-extrabold text-[#0B1E6B]/50">
+              <div className="mt-[26px] block rounded-xl bg-[#0B1E6B]/10 p-4 text-center font-extrabold text-[#0B1E6B]/50">
                 Activated
               </div>
             ) : isTalent && effectivePlanSlug === 'premium' ? null : (
               <button
                 type="button"
                 onClick={() => navigate('/signup/talent')}
-                className="mt-[26px] block w-full rounded-full bg-[#0B1E6B] p-4 text-center font-extrabold text-white transition hover:opacity-90"
+                className="mt-[26px] block w-full rounded-xl bg-[#0B1E6B] p-4 text-center font-extrabold text-white transition hover:opacity-90"
               >
                 Start free
               </button>
@@ -167,8 +167,8 @@ export default function SubscriptionPlans() {
           </div>
 
           {/* Premium */}
-          <div className="relative flex max-w-[560px] flex-1 basis-[420px] flex-col rounded-[36px] border-2 border-[#0B1E6B] bg-[#0B1E6B] p-7 text-white sm:p-10">
-            <span className="absolute -top-4 right-7 rounded-full bg-[#FF4FA3] px-[18px] py-2 text-[12px] font-extrabold text-[#0B1E6B]">
+          <div className="relative flex max-w-[560px] flex-1 basis-[420px] flex-col  bg-[#0B1E6B] p-7 text-white sm:p-10">
+            <span className="absolute -top-4 right-7 rounded-xl bg-[#FF4FA3] px-[18px] py-2 text-[12px] font-extrabold text-[#0B1E6B]">
               Most popular
             </span>
             <div className="text-[14px] font-extrabold uppercase tracking-[1.4px] text-[#FF4FA3]">Premium</div>
@@ -183,14 +183,14 @@ export default function SubscriptionPlans() {
             </div>
 
             {isTalent && effectivePlanSlug === 'premium' ? (
-              <div className="mt-[26px] block rounded-full border border-white/20 bg-white/20 p-4 text-center font-extrabold text-white">
+              <div className="mt-[26px] block rounded-xl border border-white/20 bg-white/20 p-4 text-center font-extrabold text-white">
                 Activated
               </div>
             ) : (
               <button
                 type="button"
                 onClick={() => (isAuthenticated ? alert('Payment integration coming soon.') : navigate('/login'))}
-                className="mt-[26px] block w-full rounded-full bg-[#FF4FA3] p-4 text-center font-extrabold text-[#0B1E6B] transition hover:brightness-95"
+                className="mt-[26px] block w-full rounded-xl bg-[#FF4FA3] p-4 text-center font-extrabold text-[#0B1E6B] transition hover:brightness-95"
               >
                 {isAuthenticated ? 'Upgrade' : 'Buy Premium'}
               </button>
@@ -207,7 +207,7 @@ export default function SubscriptionPlans() {
           <div className="mt-8 text-center">
             <Link
               to="/browse-jobs"
-              className="inline-block rounded-full border-2 border-[#0B1E6B] px-8 py-[15px] font-extrabold text-[#0B1E6B] transition hover:bg-[#FFEAF4]"
+              className="inline-block rounded-xl bg-[#eef0fa] px-8 py-[15px] font-extrabold text-[#0B1E6B] transition hover:bg-[#FFEAF4]"
             >
               View castings &amp; jobs →
             </Link>

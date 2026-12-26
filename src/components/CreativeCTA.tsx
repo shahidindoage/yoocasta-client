@@ -13,13 +13,13 @@ export default function CreativeCTA() {
           <div className="relative flex flex-wrap gap-3.5">
             <Link
               to="/signup/talent"
-              className="rounded-full bg-[#0B1E6B] px-[30px] py-4 text-[15px] font-extrabold text-white"
+              className="rounded-xl bg-[#0B1E6B] px-[30px] py-4 text-[15px] font-extrabold text-white"
             >
               Join as talent
             </Link>
             <Link
               to="/signup/recruiter"
-              className="rounded-full bg-white px-[30px] py-4 text-[15px] font-extrabold text-[#0B1E6B]"
+              className="rounded-xl bg-white px-[30px] py-4 text-[15px] font-extrabold text-[#0B1E6B]"
             >
               Join as recruiter
             </Link>

@@ -177,7 +177,7 @@ export default function PrivacyPolicy() {
         <div className="mx-auto max-w-[1440px] px-5 pb-24 sm:px-8 lg:px-20" style={{ marginTop: '-64px' }}>
           <div
             className="mx-auto max-w-[980px] rounded-[32px] bg-white p-6 shadow-[0_14px_40px_rgba(11,30,107,0.18)] sm:p-10 lg:p-12"
-            style={{ border: '2px solid #0B1E6B' }}
+           
           >
             <div className={legalBodyClass} dangerouslySetInnerHTML={{ __html: body }} />
           </div>

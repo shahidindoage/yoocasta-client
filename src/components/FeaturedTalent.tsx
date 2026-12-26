@@ -107,11 +107,11 @@ export default function FeaturedTalent({ talents, loading = false, selectedCateg
         <div
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
-          className="mt-12 flex flex-wrap items-center gap-8 rounded-[32px] p-5 sm:gap-11 sm:p-7 lg:rounded-[44px]"
-          style={{ border: '2px solid #0B1E6B', boxShadow: '0 20px 50px rgba(11,30,107,0.12)' }}
+          className="mt-12 flex flex-wrap items-center gap-8  p-5 sm:gap-11 sm:p-7 border-t-1 border-[#0B1E6B]/15"
+          style={{ boxShadow: 'rgba(11, 30, 107, 0.12) 0px 20px 50px' }}
         >
           <div className="relative min-w-[240px] flex-[0_1_460px]">
-            <div className="overflow-hidden rounded-[28px] bg-[#0B1E6B] lg:rounded-[34px]" style={{ aspectRatio: '1 / 1', border: '6px solid #FF4FA3' }}>
+            <div className="overflow-hidden rounded-xl bg-[#0B1E6B] lg:rounded-[34px]" style={{ aspectRatio: '1 / 1', border: '6px solid #FF4FA3' }}>
               <img
                 key={current.id}
                 src={current.profileImage}
@@ -132,15 +132,15 @@ export default function FeaturedTalent({ talents, loading = false, selectedCateg
             </h3>
 
             <div className="mt-5 flex flex-wrap gap-3">
-              <div className="flex-[1_1_140px] rounded-[20px] px-4 py-3" style={{ border: '2px solid #0B1E6B' }}>
+              <div className="flex-[1_1_140px] rounded-[20px] px-4 py-3"   style={{ boxShadow: 'rgba(11, 30, 107, 0.09) 0px 10px 34px' }}>
                 <div className="text-[11px] font-extrabold tracking-[1px] text-[#4A5588]">ID</div>
                 <div className="mt-0.5 font-extrabold text-[#0B1E6B]">{shortId(current.id)}</div>
               </div>
-              <div className="flex-[0_1_100px] rounded-[20px] px-4 py-3" style={{ border: '2px solid #0B1E6B' }}>
+              <div className="flex-[0_1_100px] rounded-[20px] px-4 py-3"   style={{ boxShadow: 'rgba(11, 30, 107, 0.09) 0px 10px 34px' }}>
                 <div className="text-[11px] font-extrabold tracking-[1px] text-[#4A5588]">AGE</div>
                 <div className="mt-0.5 font-extrabold text-[#0B1E6B]">{age ?? '—'}</div>
               </div>
-              <div className="flex-[1_1_180px] rounded-[20px] px-4 py-3" style={{ border: '2px solid #0B1E6B' }}>
+              <div className="flex-[1_1_180px] rounded-[20px] px-4 py-3"   style={{ boxShadow: 'rgba(11, 30, 107, 0.09) 0px 10px 34px' }}>
                 <div className="text-[11px] font-extrabold tracking-[1px] text-[#4A5588]">COUNTRY</div>
                 <div className="mt-0.5 font-extrabold text-[#0B1E6B]">{country}</div>
               </div>
@@ -160,15 +160,15 @@ export default function FeaturedTalent({ talents, loading = false, selectedCateg
             <div className="mt-6 flex flex-wrap gap-3">
               <button
                 onClick={goProfile}
-                className="rounded-full bg-[#FF4FA3] px-[30px] py-4 text-[15px] font-extrabold text-[#0B1E6B]"
+                className="rounded-xl bg-[#FF4FA3] px-[30px] py-4 text-[15px] font-extrabold text-[#0B1E6B]"
               >
                 View full profile
               </button>
               <button
                 onClick={handleZCard}
                 disabled={downloading}
-                className="inline-flex items-center gap-2.5 rounded-full px-[26px] py-3.5 text-[15px] font-extrabold text-[#0B1E6B] disabled:opacity-60"
-                style={{ border: '2px solid #0B1E6B' }}
+                className="inline-flex bg-[#eef0fa] items-center gap-2.5 rounded-xl px-[26px] py-3.5 text-[15px] font-extrabold text-[#0B1E6B] disabled:opacity-60"
+                
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1E6B" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />

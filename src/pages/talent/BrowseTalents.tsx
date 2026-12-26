@@ -785,7 +785,7 @@ const BrowseTalents = () => {
                       className="rounded-full px-4 py-2 text-sm font-bold"
                       style={on
                         ? { border: '2px solid #FF4FA3', background: '#FF4FA3', color: '#0B1E6B' }
-                        : { border: '2px solid #0B1E6B', background: '#ffffff', color: '#0B1E6B' }}
+                        : { border: '1px solid rgba(11, 30, 107, 0.15)', background: '#ffffff', color: '#0B1E6B' }}
                     >
                       {v}
                     </button>
@@ -831,7 +831,7 @@ const BrowseTalents = () => {
     const expanded = !!expandedOptions[key];
     const shown = expanded ? allOpts : allOpts.slice(0, 10);
     return (
-      <div className="rounded-2xl bg-white px-4 py-3.5" style={{ border: '2px solid #0B1E6B' }}>
+      <div className="rounded-2xl bg-white px-4 py-3.5" style={{ border: "1px solid rgba(11, 30, 107, 0.15)" }}>
         <div className="mb-2.5 text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">
           {DEFS[key].label}
         </div>
@@ -847,7 +847,7 @@ const BrowseTalents = () => {
                 className="rounded-full px-4 py-2 text-sm font-bold"
                 style={on
                   ? { border: '2px solid #FF4FA3', background: '#FF4FA3', color: '#0B1E6B' }
-                  : { border: '2px solid #0B1E6B', background: '#fff', color: '#0B1E6B' }}
+                  : { border: '1px solid rgba(11, 30, 107, 0.15)', background: '#fff', color: '#0B1E6B' }}
               >
                 {opt.label}
               </button>
@@ -901,7 +901,7 @@ const BrowseTalents = () => {
         const found = profCategories.find(c => c.category === openProf);
         if (!found) return null;
         return (
-          <div className="mt-4 rounded-2xl bg-white px-4 py-3.5" style={{ border: '2px solid #0B1E6B' }}>
+          <div className="mt-4 rounded-2xl bg-white px-4 py-3.5" style={{ border: '1px solid rgba(11, 30, 107, 0.15)' }}>
             <div className="mb-3 text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">{openProf}</div>
             {renderProfFields(found.fieldKeys, found.fields)}
           </div>
@@ -928,10 +928,10 @@ const BrowseTalents = () => {
                 className="flex w-full items-center justify-between gap-2 rounded-full px-4 py-2.5 text-sm font-bold"
                 style={
                   isOpen
-                    ? { border: '2px solid #0B1E6B', background: '#0B1E6B', color: '#fff' }
+                    ? { border: '1px solid rgba(11, 30, 107, 0.15)', background: '#0B1E6B', color: '#fff' }
                     : sel.length
                     ? { border: '2px solid #C71E7B', background: '#fff' }
-                    : { border: '2px solid #0B1E6B', background: '#fff' }
+                    : { border: '1px solid rgba(11, 30, 107, 0.15)', background: '#fff' }
                 }
               >
                 <span>{sel.length ? `${label}: ${sel.length}` : label}</span>
@@ -954,7 +954,7 @@ const BrowseTalents = () => {
             type="button"
             onClick={() => { const next = { ...draftFilters }; delete next.professional; applyDraft(next); }}
             className="rounded-xl px-5 py-3 text-sm font-extrabold"
-            style={{ background: '#fff', color: '#C71E7B', border: '2px solid #0B1E6B' }}
+            style={{ background: '#fff', color: '#C71E7B', border: '1px solid rgba(11, 30, 107, 0.15)' }}
           >
             Clear
           </button>
@@ -1032,7 +1032,7 @@ const BrowseTalents = () => {
 
             {/* FILTER BAR */}
             <div className="flex flex-wrap items-center gap-2 py-1.5">
-              <span className="flex min-w-[200px] flex-1 items-center gap-2 rounded-full px-4 py-2.5 text-sm text-[#4A5588] sm:max-w-[280px]" style={{ border: '2px solid #0B1E6B' }}>
+              <span className="flex min-w-[200px] flex-1 items-center gap-2 rounded-full px-4 py-2.5 text-sm text-[#4A5588] sm:max-w-[280px]" style={{ border: "1px solid rgba(11, 30, 107, 0.15)" }}>
                 <Search className="h-4 w-4 flex-none text-[#0B1E6B]" />
                 <input
                   type="text"
@@ -1056,10 +1056,10 @@ const BrowseTalents = () => {
                       className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-[#0B1E6B] transition-colors"
                       style={
                         isOpen
-                          ? { border: '2px solid #0B1E6B', background: '#0B1E6B', color: '#ffffff' }
+                          ? { border: '1px solid rgba(11, 30, 107, 0.15)', background: '#0B1E6B', color: '#ffffff' }
                           : sel.length
-                          ? { border: '2px solid #C71E7B', background: '#FFEAF4' }
-                          : { border: '2px solid #0B1E6B', background: '#ffffff' }
+                          ? { border: '1px solid rgba(11, 30, 107, 0.15)', background: '#FFEAF4' }
+                          : { border: '1px solid rgba(11, 30, 107, 0.15)', background: '#ffffff' }
                       }
                     >
                       {sel.length ? `${label}: ${sel.length}` : label}
@@ -1083,7 +1083,7 @@ const BrowseTalents = () => {
                   }
                 }}
                 className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-[#0B1E6B]"
-                style={showMore ? { border: '2px solid #0B1E6B', background: '#0B1E6B', color: '#fff' } : { border: '2px solid #0B1E6B', background: '#fff' }}
+                style={showMore ? { border: '2px solid #0B1E6B', background: '#0B1E6B', color: '#fff' } : { border: '1px solid rgba(11, 30, 107, 0.15)', background: '#fff' }}
               >
                 More filters<span className="text-[11px]">▾</span>
               </button>
@@ -1100,7 +1100,7 @@ const BrowseTalents = () => {
                     setAppliedFilters((prev: any) => ({ ...prev, sort: val }));
                   }}
                   className="cursor-pointer rounded-full text-sm font-bold text-[#4A5588] outline-none"
-                  style={{ border: '2px solid #0B1E6B', padding: '6px 12px', background: '#fff' }}
+                  style={{border: "1px solid rgba(11, 30, 107, 0.15)",  padding: '6px 12px', background: '#fff' }}
                 >
                   <option value="newest">Best match</option>
                   <option value="most_viewed">Most viewed</option>
@@ -1199,7 +1199,7 @@ const BrowseTalents = () => {
                     >
                       <div
                         className="ph relative block overflow-hidden"
-                        style={{ aspectRatio: '4 / 5', borderRadius: '26px', background: '#0B1E6B', border: `5px solid ${borderColor}`, boxSizing: 'border-box' }}
+                        style={{ aspectRatio: '4 / 5', borderRadius: '26px', background: '#0B1E6B', boxSizing: 'border-box' }}
                         onClick={() => navigate(`/talent/${talent.username}`)}
                       >
                         <img

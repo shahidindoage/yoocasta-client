@@ -5,7 +5,7 @@ import { useAuthStore } from '../../store/authStore';
 import { getRecruiterProfile } from '../../api/recruiter.api';
 
 const cardClass =
-  'yc-lift group flex h-full flex-col rounded-[28px] border-2 border-[#0B1E6B] bg-white p-7 text-left';
+  'yc-lift group flex h-full flex-col border-t-1 border-[#0B1E6B]/15 bg-white p-7 text-left';
 const iconBoxClass =
   'flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#FF4FA3]';
 const cardTitleClass =
@@ -161,7 +161,7 @@ const RecruiterDashboard = () => {
               { to: "/dashboard/recruiter/post-job", icon: PlusCircle, title: "Post a New Job", desc: "Create a new casting call or job posting.", action: "Post Now →" },
               { to: "/dashboard/recruiter/sent-invitations", icon: Send, title: "Sent Invitations", desc: "Track invitations sent to talents.", action: "View Invitations →" },
             ].map((item) => (
-              <Link key={item.to} to={item.to} className={cardClass}>
+              <Link key={item.to} to={item.to} className={cardClass} style={{ boxShadow: 'rgba(11, 30, 107, 0.09) 0px 10px 34px' }}>
                 <span className={iconBoxClass}>
                   <item.icon className="h-6 w-6 text-[#0B1E6B]" strokeWidth={2.2} />
                 </span>
@@ -175,6 +175,7 @@ const RecruiterDashboard = () => {
               type="button"
               onClick={() => navigate('/forgot-password')}
               className={`${cardClass} cursor-pointer`}
+              style={{ boxShadow: 'rgba(11, 30, 107, 0.09) 0px 10px 34px' }}
             >
               <span className={iconBoxClass}>
                 <Lock className="h-6 w-6 text-[#0B1E6B]" strokeWidth={2.2} />
@@ -188,6 +189,7 @@ const RecruiterDashboard = () => {
               type="button"
               onClick={() => { useAuthStore.getState().clearAuth(); navigate('/login'); }}
               className={`${cardClass} cursor-pointer`}
+              style={{ boxShadow: 'rgba(11, 30, 107, 0.09) 0px 10px 34px' }}
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#FFEAF4]">
                 <LogOut className="h-6 w-6 text-[#C71E7B]" strokeWidth={2.2} />

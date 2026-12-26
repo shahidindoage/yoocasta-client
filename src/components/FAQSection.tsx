@@ -51,11 +51,11 @@ export default function FAQSection() {
             return (
               <div
                 key={idx}
-                className="rounded-3xl"
+                className=""
                 style={
                   isOpen
                     ? { border: '2px solid #0B1E6B', background: '#0B1E6B', padding: '26px 30px' }
-                    : { border: '2px solid #0B1E6B', padding: '24px 30px' }
+                    : { borderTop: "1px solid rgba(11, 30, 107, 0.15)", padding: '24px 30px' }
                 }
               >
                 <button

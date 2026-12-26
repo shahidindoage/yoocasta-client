@@ -227,7 +227,7 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
               Browse open casting calls, or explore talent by craft.
             </p>
 
-            <div className="mt-[30px] flex w-full max-w-[520px] flex-col gap-2.5 rounded-[24px] bg-white p-2 sm:mt-[30px] sm:w-auto sm:max-w-none sm:flex-row sm:rounded-full lg:inline-flex" style={{ border: '2px solid #0B1E6B' }}>
+            <div className="mt-[30px] flex w-full max-w-[520px] flex-col gap-2.5 rounded-[24px] bg-[#eef0fa] p-2 sm:mt-[30px] sm:w-auto sm:max-w-none sm:flex-row sm:rounded-full lg:inline-flex">
               <button
                 type="button"
                 onClick={() => setTab('jobs')}
@@ -297,7 +297,7 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
               <div className="mt-[30px] text-center">
                 <Link
                   to="/browse-talents"
-                  className="inline-block w-full rounded-full bg-[#0B1E6B] px-8 py-[15px] text-sm font-extrabold text-white sm:w-auto sm:text-[15px]"
+                  className="inline-block w-full rounded-xl bg-[#0B1E6B] px-8 py-[15px] text-sm font-extrabold text-white sm:w-auto sm:text-[15px]"
                 >
                   Browse the full talent pool →
                 </Link>
@@ -389,7 +389,7 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
                               <>
                                 <span
                                   onClick={(e) => handleQuickApply(e, job)}
-                                  className="cursor-pointer rounded-full bg-[#FF4FA3] px-[22px] py-[11px] text-sm font-extrabold text-[#0B1E6B]"
+                                  className="cursor-pointer rounded-xl bg-[#FF4FA3] px-[22px] py-[11px] text-sm font-extrabold text-[#0B1E6B]"
                                 >
                                   Quick apply
                                 </span>
@@ -411,7 +411,7 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
               <div className="mt-[30px] text-center">
                 <Link
                   to="/browse-jobs"
-                  className="inline-block w-full rounded-full bg-[#0B1E6B] px-8 py-[15px] text-sm font-extrabold text-white sm:w-auto sm:text-[15px]"
+                  className="inline-block w-full rounded-xl bg-[#0B1E6B] px-8 py-[15px] text-sm font-extrabold text-white sm:w-auto sm:text-[15px]"
                 >
                   See all casting calls →
                 </Link>
@@ -434,7 +434,7 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
               </p>
               <Link
                 to="/signup/talent"
-                className="mt-6 inline-block rounded-full bg-[#0B1E6B] px-[30px] py-4 text-[15px] font-extrabold text-white sm:mt-7"
+                className="mt-6 inline-block rounded-xl bg-[#0B1E6B] px-[30px] py-4 text-[15px] font-extrabold text-white sm:mt-7"
               >
                 Create profile
               </Link>
@@ -453,13 +453,13 @@ export default function TalentAndCastingSection({ selectedCategory, onSelectCate
               <div className="mt-6 flex flex-wrap gap-3 sm:mt-7">
                 <Link
                   to="/signup/recruiter"
-                  className="rounded-full bg-[#FF4FA3] px-7 py-4 text-[15px] font-extrabold text-[#0B1E6B]"
+                  className="rounded-xl bg-[#FF4FA3] px-7 py-4 text-[15px] font-extrabold text-[#0B1E6B]"
                 >
                   Place a casting call
                 </Link>
                 <Link
                   to="/browse-talents"
-                  className="rounded-full px-7 py-3.5 text-[15px] font-extrabold text-white"
+                  className="rounded-xl px-7 py-3.5 text-[15px] font-extrabold text-white"
                   style={{ border: '2px solid #ffffff' }}
                 >
                   Search from talent pool

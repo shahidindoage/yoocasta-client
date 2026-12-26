@@ -92,7 +92,7 @@ const selectStyle: CSSProperties = {
 const selectClass =
   'w-full cursor-pointer appearance-none rounded-full border-2 border-[#0B1E6B] bg-white py-3 pl-5 pr-10 text-[15px] font-semibold text-[#0B1E6B] outline-none transition-colors focus:border-[#C71E7B]';
 const smallSelectClass =
-  'cursor-pointer appearance-none rounded-full border-2 border-[#0B1E6B] bg-white py-2 pl-4 pr-9 text-sm font-bold text-[#0B1E6B] outline-none transition-colors focus:border-[#C71E7B]';
+  'cursor-pointer appearance-none rounded-full border-1 border-[#0B1E6B]/15 bg-white py-2 pl-4 pr-9 text-sm font-bold text-[#0B1E6B] outline-none transition-colors focus:border-[#C71E7B]';
 const pillButton =
   'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FF4FA3] px-5 py-3 text-[15px] font-extrabold text-[#0B1E6B] transition hover:brightness-95';
 const pillOutline =
@@ -631,7 +631,7 @@ const BrowseJobs = () => {
       );
     }
     return (
-      <div className="rounded-2xl bg-white px-4 py-3.5" style={{ border: '2px solid #0B1E6B' }}>
+      <div className="rounded-2xl bg-white px-4 py-3.5" style={{ border: '1px solid rgba(11, 30, 107, 0.15)' }}>
         <div className="mb-3 text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">
           {TOP_LABELS[openGroup || ''] || 'Filters'}
         </div>
@@ -655,7 +655,7 @@ const BrowseJobs = () => {
           const expanded = !!expandedGroups[g.key];
           const shownOptions = expanded ? g.options : g.options.slice(0, 10);
           return (
-            <div key={g.key} className="rounded-2xl bg-white px-4 py-3.5" style={{ border: '2px solid #0B1E6B' }}>
+            <div key={g.key} className="rounded-2xl bg-white px-4 py-3.5" style={{ border: '1px solid rgba(11, 30, 107, 0.15)' }}>
               <div className="mb-3 flex items-center justify-between gap-2">
                 <span className="text-[12px] font-extrabold uppercase tracking-[1.2px] text-[#C71E7B]">{g.label}</span>
                 {groupCount(g) > 0 && (
@@ -772,17 +772,17 @@ const BrowseJobs = () => {
                       aria-expanded={isOpen}
                       className="flex min-w-0 flex-[1_1_140px] items-center justify-between gap-2 rounded-full px-4 py-2.5 text-sm font-bold"
                       style={isOpen
-                        ? { border: '2px solid #0B1E6B', background: '#0B1E6B', color: '#fff' }
+                        ? { border: '1px solid rgba(11, 30, 107, 0.15)', background: '#0B1E6B', color: '#fff' }
                         : g.count
                           ? { border: '2px solid #C71E7B', background: '#fff' }
-                          : { border: '2px solid #0B1E6B', background: '#fff' }}
+                          : { border: '1px solid rgba(11, 30, 107, 0.15)', background: '#fff' }}
                     >
                       <span>{g.count ? `${g.label}: ${g.count}` : g.label}</span>
                       <span className="text-[11px]">▾</span>
                     </button>
                   );
                 })}
-                <span className="flex min-w-[200px] flex-[1_1_240px] items-center gap-2 rounded-full border-2 border-[#0B1E6B] bg-white px-4 py-[10px]">
+                <span className="flex min-w-[200px] flex-[1_1_240px] items-center gap-2 rounded-full border-1 border-[#0B1E6B]/15 bg-white px-4 py-[10px]">
                   <Search className="h-[18px] w-[18px] shrink-0 text-[#0B1E6B]" />
                   <input
                     type="text"
@@ -821,10 +821,10 @@ const BrowseJobs = () => {
                       aria-expanded={isOpen}
                       className="flex min-w-0 flex-[1_1_140px] items-center justify-between gap-2 rounded-full px-4 py-2.5 text-sm font-bold"
                       style={isOpen
-                        ? { border: '2px solid #0B1E6B', background: '#0B1E6B', color: '#fff' }
+                        ? { border: '1px solid rgba(11, 30, 107, 0.15)', background: '#0B1E6B', color: '#fff' }
                         : count
                           ? { border: '2px solid #C71E7B', background: '#fff' }
-                          : { border: '2px solid #0B1E6B', background: '#fff' }}
+                          : { border: '1px solid rgba(11, 30, 107, 0.15)', background: '#fff' }}
                     >
                       <span>{count ? `${g.label}: ${count}` : g.label}</span>
                       <span className="text-[11px]">▾</span>
@@ -939,7 +939,7 @@ const BrowseJobs = () => {
                   <article key={job.id} className="group relative">
                     <div
                       className="yc-lift flex h-full min-w-0 flex-col overflow-hidden rounded-[28px] bg-white"
-                      style={{ border: '2px solid #0B1E6B', opacity: isExpired ? 0.72 : 1 }}
+                      style={{ border: "1px solid rgba(11, 30, 107, 0.10)",boxShadow: 'rgba(11, 30, 107, 0.09) 0px 10px 34px', opacity: isExpired ? 0.72 : 1 }}
                     >
                       <div className="relative h-[190px] shrink-0 bg-[#0B1E6B]">
                         <img
